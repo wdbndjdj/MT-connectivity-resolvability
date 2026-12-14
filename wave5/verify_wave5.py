@@ -29,10 +29,12 @@ from scipy.stats import chi2, ncx2
 
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent.parent if HERE.name == "shards" else HERE.parent
-PROJECT = ROOT / "MT-connectivity-GJI" if HERE.name == "shards" else HERE
+STANDALONE = (HERE.parent / "field_profile_demo.py").is_file()
+ROOT = HERE.parent if STANDALONE else (HERE.parent.parent if HERE.name == "shards" else HERE.parent)
+PROJECT = HERE.parent if STANDALONE else (ROOT / "MT-connectivity-GJI" if HERE.name == "shards" else HERE)
 RELEASE = ROOT / "wave4_baseline_release"
 TABLES = HERE / "generated_tables"
+DEFAULT_PREVIEW = (HERE / "fig12_preview.png") if STANDALONE else (ROOT / "wave5_work" / "fig12_preview.png")
 PDF_HASH = "4597473d63d67fab5d249d9b3a98d02b99e082b6f780c2f109201fd47822b06e"
 # SHA256 of the sorted lines "<sha256>  <relative POSIX path>\n" for all
 # 133 original CSV/NPZ files, including their case-sensitive filenames.
@@ -74,22 +76,30 @@ def sha(path):
 
 
 def check_baseline(baseline_dir=PROJECT / "data", release=RELEASE):
-    """Pin the original PDF and the full Wave 4 CSV/NPZ inventory."""
-    require(sha(release / "MT_connectivity_PEPI_final.pdf") == PDF_HASH,
-            "Wave 4 baseline manuscript SHA-256 mismatch")
-    original = release / "github_repo" / "data"
-    names = sorted(p.relative_to(original).as_posix() for p in original.rglob("*")
-                   if p.is_file() and p.suffix.lower() in (".csv", ".npz"))
-    lines = []
-    for name in names:
-        expected = sha(original / name)
-        require(sha(baseline_dir / name) == expected, "Wave 4 changed: " + name)
-        lines.append(f"{expected}  {name}\n")
+    """Pin the original PDF (when present) and the full 133-file Wave 4 CSV/NPZ inventory."""
+    pdf_verified = None
+    if release is not None and (release / "MT_connectivity_PEPI_final.pdf").is_file():
+        require(sha(release / "MT_connectivity_PEPI_final.pdf") == PDF_HASH,
+                "Wave 4 baseline manuscript SHA-256 mismatch")
+        pdf_verified = PDF_HASH
+        original = release / "github_repo" / "data"
+        names = sorted(p.relative_to(original).as_posix() for p in original.rglob("*")
+                       if p.is_file() and p.suffix.lower() in (".csv", ".npz"))
+        lines = []
+        for name in names:
+            expected = sha(original / name)
+            require(sha(baseline_dir / name) == expected, "Wave 4 changed: " + name)
+            lines.append(f"{expected}  {name}\n")
+    else:
+        names = sorted(p.relative_to(baseline_dir).as_posix() for p in baseline_dir.rglob("*")
+                       if p.is_file() and p.suffix.lower() in (".csv", ".npz")
+                       and not p.name.startswith("wave5_"))
+        lines = [f"{sha(baseline_dir / name)}  {name}\n" for name in names]
     require(len(lines) == 133 and hashlib.sha256("".join(lines).encode()).hexdigest() == DATA_HASH,
-            "Wave 4 inventory or digest changed")
+            f"Wave 4 inventory or digest changed (count={len(lines)})")
     for name, expected in INPUT_HASHES.items():
         require(sha(baseline_dir / name) == expected, "Wave 4 source changed: " + name)
-    return {"pdf_sha256": PDF_HASH, "csv_npz_count": len(lines), "inventory_sha256": DATA_HASH}
+    return {"pdf_sha256": pdf_verified, "csv_npz_count": len(lines), "inventory_sha256": DATA_HASH}
 
 
 def finite(value, label):
@@ -898,7 +908,7 @@ def main():
     ap.add_argument("--data-dir", type=Path, help="optional separate staged Wave 5 data directory")
     ap.add_argument("--tables-dir", type=Path, default=TABLES)
     ap.add_argument("--highlights", type=Path, help="revised Highlights.txt (defaults to project root)")
-    ap.add_argument("--preview", type=Path, default=ROOT / "wave5_work" / "fig12_preview.png")
+    ap.add_argument("--preview", type=Path, default=DEFAULT_PREVIEW)
     ap.add_argument("--data-only", action="store_true", help="skip manuscript/highlights checks")
     ap.add_argument("--stored-only", action="store_true", help="skip fresh forward solves")
     ap.add_argument("--baseline-only", action="store_true", help="only verify preserved Wave 4 files")

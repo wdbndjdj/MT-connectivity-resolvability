@@ -19,10 +19,17 @@ import sys
 
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
-ROOT = HERE if (HERE / "plot_fig12.py").is_file() else HERE.parents[1] / "MT-connectivity-GJI"
+if (HERE / "plot_fig12.py").is_file():
+    ROOT = HERE
+    PREVIEW = HERE / "fig12_preview.png"
+elif (HERE.parent / "plot_fig12.py").is_file():
+    ROOT = HERE.parent
+    PREVIEW = HERE / "fig12_preview.png"
+else:
+    ROOT = HERE.parents[1] / "MT-connectivity-GJI"
+    PREVIEW = ROOT.parent / "wave5_work" / "fig12_preview.png"
 DATA = ROOT / "data"
 PDF = ROOT / "figures" / "fig12.pdf"
-PREVIEW = ROOT.parent / "wave5_work" / "fig12_preview.png"
 
 # Reuse the original publication graphics rather than maintaining a second
 # implementation of their scales, risk checks and screened denominators.
