@@ -1,0 +1,7 @@
+# Third-party data attribution
+
+Peacock, J. R. and Pepin, J. D. (2024). Magnetotelluric and TEM Data from the Umatilla Indian Reservation Geothermal Resources Assessment, Phase 2, 2020. U.S. Geological Survey data release. [DOI and metadata](https://doi.org/10.5066/P9DQJTL9). The [release page](https://www.usgs.gov/data/magnetotelluric-and-tem-data-umatilla-indian-reservation-geothermal-resources-assessment-phase) identifies the public-domain dedication [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+
+The file edis.zip is the unmodified EDI component from [ScienceBase](https://www.sciencebase.gov/catalog/item/60dcb4c5d34e3a6dca21f73d), SHA-256 c5d26888a3b19cb6776476807fc3fef92668ac53164c4a06687b7eb2c59f1c0f. We use relative uncertainty proxies and missing-data patterns for the survey-design calculation (Text S1, Section S9). Separately, we fit the observed impedances at eight stations to test whether a local path decision is warranted (Section S13). All fits fail the absolute screen; we do not assign a geological connectivity label at Umatilla.
+
+From the project root, use **python -B field.py --extract --cache data/source** for offline re-extraction. The script checks the archive hash before parsing. The release description mentions 19 MT stations. The archive contains 23 EDI identifiers with 22 distinct coordinate pairs, as documented in [the audit](../field_notes.md).

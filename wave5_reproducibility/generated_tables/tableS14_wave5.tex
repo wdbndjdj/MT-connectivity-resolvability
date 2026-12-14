@@ -1,0 +1,18 @@
+\begin{table}[!htbp]
+\caption{Fixed-model checks on the observed profile. Prime denotes doubled forward resolution, not a new inversion. Both contrasts are disconnected minus connected WRMS, computed before rounding at the selected model parameters.}
+\label{tab:meshfield}
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Errors & Penalty & $\Delta W$ & $\Delta W'$ & $W'_{\rm free}$ & $W'_{\rm C}$ & $W'_{\rm D}$\\
+\midrule
+Reported & $L_2$ & $-0.385614$ & $-0.395738$ & 53.5872 & 53.9987 & 53.6030\\
+Reported & IRLS & $-0.411976$ & $-0.445587$ & 53.2079 & 53.6415 & 53.1960\\
+5\% floor & $L_2$ & $-0.008818$ & $-0.009200$ & 6.2691 & 6.2847 & 6.2755\\
+5\% floor & IRLS & $-0.004363$ & $-0.004675$ & 6.2339 & 6.2370 & 6.2323\\
+10\% floor & $L_2$ & $-0.003923$ & $-0.004090$ & 3.3644 & 3.3722 & 3.3681\\
+10\% floor & IRLS & $+0.003241$ & $+0.003069$ & 3.3453 & 3.3453 & 3.3484\\
+\bottomrule
+\end{tabular*}
+\end{table}

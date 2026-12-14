@@ -1,0 +1,55 @@
+\begin{table}[!htbp]
+\caption{Mesh sensitivity of three-dimensional blind tests}
+\label{tab:mesh3d}
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.04}
+\textbf{Forced missed-bridge rates at $H/z_t=1$}\par\smallskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrccc@{}}
+\toprule
+Case & Data & Base (\%) & Fine (\%) & $\Delta$ (pp) & Rank B/F & Test B/F & Changed?\\
+\midrule
+S1 & Joint & $13.51$ & $20.23$ & $+6.71$ & 1/1 & F/F & No\\
+S2 & Joint & $58.78$ & $66.04$ & $+7.25$ & 2/2 & F/F & No\\
+S3 & Joint & $89.94$ & $93.03$ & $+3.10$ & 3/3 & F/F & No\\
+S4 & Joint & $99.98$ & $99.99$ & $+0.01$ & 4/4 & F/F & No\\
+Centre & Joint & $46.81$ & $54.85$ & $+8.04$ & -- & F/F & No\\
+S1 & TM & $45.51$ & $57.53$ & $+12.02$ & 1/1 & F/F & No\\
+S2 & TM & $90.87$ & $93.74$ & $+2.87$ & 2/2 & F/F & No\\
+S3 & TM & $98.05$ & $98.83$ & $+0.78$ & 3/3 & F/F & No\\
+S4 & TM & $100.00$ & $100.00$ & $+1.00\times10^{-5}$ & 4/4 & F/F & No\\
+S1 & TE & $4.24\times10^{-15}$ & $4.35\times10^{-16}$ & $-3.80\times10^{-15}$ & 4/4 & F/F & No\\
+S2 & TE & $2.19\times10^{-141}$ & $1.34\times10^{-143}$ & $-2.18\times10^{-141}$ & 3/3 & F/F & No\\
+S3 & TE & $1.96\times10^{-271}$ & $6.52\times10^{-274}$ & $-1.95\times10^{-271}$ & 1/1 & F/F & No\\
+S4 & TE & $1.08\times10^{-181}$ & $9.68\times10^{-183}$ & $-9.83\times10^{-182}$ & 2/2 & F/F & No\\
+\bottomrule
+\end{tabular*}
+\par\medskip\textbf{Joint data at the same aspect ratio}
+\par\smallskip\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{False bridge} & \multicolumn{3}{c}{Forced error}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Case & Base (\%) & Fine (\%) & $\Delta$ (pp) & Base (\%) & Fine (\%) & $\Delta$ (pp)\\
+\midrule
+S1 & $1.56\times10^{-20}$ & $6.09\times10^{-22}$ & $-1.50\times10^{-20}$ & $6.76$ & $10.11$ & $+3.36$\\
+S2 & $5.61\times10^{-15}$ & $7.68\times10^{-16}$ & $-4.85\times10^{-15}$ & $29.39$ & $33.02$ & $+3.63$\\
+S3 & $2.30\times10^{-24}$ & $1.49\times10^{-25}$ & $-2.15\times10^{-24}$ & $44.97$ & $46.52$ & $+1.55$\\
+S4 & $2.49\times10^{-6}$ & $1.16\times10^{-6}$ & $-1.33\times10^{-6}$ & $49.99$ & $49.99$ & $+5.42\times10^{-3}$\\
+Centre & $3.04\times10^{-21}$ & $2.05\times10^{-22}$ & $-2.84\times10^{-21}$ & $23.40$ & $27.42$ & $+4.02$\\
+\bottomrule
+\end{tabular*}
+\par\smallskip\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{Withheld} & \multicolumn{3}{c}{Error if issued}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Case & Base (\%) & Fine (\%) & $\Delta$ (pp) & Base (\%) & Fine (\%) & $\Delta$ (pp)\\
+\midrule
+S1 & $100.00$ & $100.00$ & $+0.00$ & $2.26\times10^{-8}$ & $2.64\times10^{-7}$ & $+2.42\times10^{-7}$\\
+S2 & $100.00$ & $100.00$ & $+0.00$ & $58.74$ & $79.43$ & $+20.69$\\
+S3 & $100.00$ & $100.00$ & $+0.00$ & $98.80$ & $99.75$ & $+0.95$\\
+S4 & $100.00$ & $100.00$ & $+0.00$ & $98.97$ & $99.13$ & $+0.16$\\
+Centre & $100.00$ & $100.00$ & $+0.00$ & $6.12$ & $22.84$ & $+16.72$\\
+\bottomrule
+\end{tabular*}
+\par\smallskip\raggedright\footnotesize The two-dimensional templates are fixed. Differences are fine minus base in percentage points (pp), before rounding. The joint scenario order is unchanged; the operational conclusion is unchanged in all rows. B/F denotes base/fine. Ranks run from smallest to largest unrounded miss rate within each mode. The centred M000--M013 control is not ranked. S1: 1~\ohm\ roof bridge; S2: 3~\ohm\ basal bridge; S3: line at $y=H/2$; S4: competing weak seam. The test passes (P) only if each truth has forced error at most 5\% and withholding at most 10\%; F denotes failure. Changed? refers to this test, not to equality of the rates. Withholding rounded to 100\% need not mean zero probability of issue. The mesh differences quantify numerical sensitivity, not universal critical values.
+\end{table}

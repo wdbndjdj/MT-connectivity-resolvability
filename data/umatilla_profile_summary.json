@@ -1,0 +1,4609 @@
+{
+  "study": "USGS Umatilla observed-profile decidability demonstration",
+  "verdicts": [
+    "abstain_absolute_misfit"
+  ],
+  "provenance": {
+    "citation": "Peacock, J. R. and Pepin, J. D. (2024). Magnetotelluric and TEM Data from the Umatilla Indian Reservation Geothermal Resources Assessment, Phase 2, 2020. USGS data release (CC0 1.0).",
+    "doi": "https://doi.org/10.5066/P9DQJTL9",
+    "archive": "data/source/edis.zip",
+    "archive_sha256": "c5d26888a3b19cb6776476807fc3fef92668ac53164c4a06687b7eb2c59f1c0f",
+    "table_sha256_lf": {
+      "field_files.csv": "aae162484f02b3a87cf8d55c389a2f85219bfb67ef11520546d0a988ac88ac10",
+      "field_edi.csv": "e29bc75f4842e03b8c18e885b6487d5d109dd3f384bc285e93b0597c9057ea28"
+    },
+    "n_edi": 23,
+    "raw_table_sha256": {
+      "field_files.csv": "d8266134fd0cbc7fd0e762b6de37643f211016928af3491f31b98d8511367fd5",
+      "field_edi.csv": "fe65ec582a6ec5aa613bc1a6d4c32d3635b1b91f54488491bacbed9fad65dcc6"
+    },
+    "output_sha256": {
+      "umatilla_profile_demo.csv": "04db34c174a92e9dad7a1eda453debbadc64c21de0d4710826f7ce73d05aab58",
+      "umatilla_profile_models.npz": "802f2aeb64a65c3a7e8d6824f9cbd8f36a08cc2f840839951defdc44d957d7ec"
+    },
+    "code_sha256": {
+      "field_profile_demo.py": "d5b41426ff78951a56d3fc5f954d4662c3e08f4fc24c17dae2892ce0efeab823",
+      "field.py": "18c9d0789f3b392e6aa2893fcf3f20b111c247d28754f779a6d5512d44c16fca",
+      "smooth_operators.py": "ae092e31f274954230bdef23e4893ea453579318574a033450c3838a801d4109",
+      "smooth_sensitivity.py": "f502dbf26c4690be15d7e8254cca659543c8a51db56f74c17c7fa39bfcb69ab8",
+      "smooth_inversion_compare.py": "08f2da7cbadc1db10bfac0995b9f3a89108d977fd2b3a6d3753cbaba48e956da",
+      "forward_te.py": "5ff73a8bfb9544e0d0497ebb1b957d6fee05324606dc143e63941afa9feba0b6",
+      "forward_tm.py": "2385c4794e5f8c1ca1f832d4de24f32eedc248b4c979f60de850ac7363be757b",
+      "pilot/mt2d_pair.py": "77fa8f09e48252ebd45253e96509ecdfca1904db3085041d6c0568e87858acfb",
+      "offgrid_forward.py": "ebd2d885996bcc2a622fc858699adab375f6526b72d526aa449eac6764f9f053",
+      "inversion_ensemble.py": "66fee58db6a1500b721433dc280fd9b69639e1b83d76e2e05e970e528024fa6a",
+      "robust.py": "eacb34d6f1ed17782028aaaa9ebbb81865193cf49ddec3adf15ce24e77ef63c4"
+    },
+    "python": "3.13.12",
+    "numpy": "2.3.5",
+    "scipy": "1.16.3",
+    "pinned_environment": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "NUMBA_NUM_THREADS": "1",
+      "SOURCE_DATE_EPOCH": "0"
+    },
+    "build": "python -B field_profile_demo.py",
+    "replay": "python -B field_profile_demo.py --replay",
+    "replay_refined": "python -B field_profile_demo.py --replay-refined",
+    "scope": "Independent field responses, not synthetic means with transplanted errors. This is the same public archive used elsewhere for uncertainty profiles. It supplies neither a connectivity label nor an independent validation of risk."
+  },
+  "profile": {
+    "rule": "Modal exact period grid in [0.01,10] s; >=80% valid full tensors with both native off-diagonal relative errors <=0.20; one per coordinate. Maximize count (8-12) with PCA spacings 0.20-3 km; tie-break by minimum RMS cross-track offset. No fit, skew, phase or resistivity cut.",
+    "candidate_ids": [
+      "um205",
+      "um207",
+      "um208",
+      "um209",
+      "um210",
+      "um211",
+      "um213",
+      "um216",
+      "um219",
+      "um220",
+      "um232"
+    ],
+    "archive_audit": {
+      "um201": {
+        "native_grid": false,
+        "good_pairs": 6,
+        "available": 21,
+        "lon": -118.59448055555555,
+        "lat": 45.64537222222222
+      },
+      "um202": {
+        "native_grid": false,
+        "good_pairs": 17,
+        "available": 20,
+        "lon": -118.60591944444444,
+        "lat": 45.64518611111111
+      },
+      "um203": {
+        "native_grid": false,
+        "good_pairs": 20,
+        "available": 20,
+        "lon": -118.60581666666667,
+        "lat": 45.63926388888889
+      },
+      "um204": {
+        "native_grid": false,
+        "good_pairs": 18,
+        "available": 20,
+        "lon": -118.59746666666666,
+        "lat": 45.64133611111111
+      },
+      "um205": {
+        "native_grid": true,
+        "good_pairs": 19,
+        "available": 20,
+        "lon": -118.61006388888889,
+        "lat": 45.64209722222222
+      },
+      "um207": {
+        "native_grid": true,
+        "good_pairs": 20,
+        "available": 20,
+        "lon": -118.60453888888888,
+        "lat": 45.6418
+      },
+      "um208": {
+        "native_grid": true,
+        "good_pairs": 20,
+        "available": 20,
+        "lon": -118.57347222222222,
+        "lat": 45.653686111111114
+      },
+      "um209": {
+        "native_grid": true,
+        "good_pairs": 18,
+        "available": 20,
+        "lon": -118.57850277777777,
+        "lat": 45.66094722222222
+      },
+      "um210": {
+        "native_grid": true,
+        "good_pairs": 20,
+        "available": 20,
+        "lon": -118.57872222222223,
+        "lat": 45.66413055555556
+      },
+      "um211": {
+        "native_grid": true,
+        "good_pairs": 20,
+        "available": 20,
+        "lon": -118.56379722222222,
+        "lat": 45.659508333333335
+      },
+      "um212": {
+        "native_grid": true,
+        "good_pairs": 14,
+        "available": 20,
+        "lon": -118.57326666666667,
+        "lat": 45.65949166666667
+      },
+      "um213": {
+        "native_grid": true,
+        "good_pairs": 17,
+        "available": 20,
+        "lon": -118.57110277777778,
+        "lat": 45.663986111111114
+      },
+      "um214": {
+        "native_grid": true,
+        "good_pairs": 14,
+        "available": 20,
+        "lon": -118.57326666666667,
+        "lat": 45.65949166666667
+      },
+      "um216": {
+        "native_grid": true,
+        "good_pairs": 18,
+        "available": 20,
+        "lon": -118.531875,
+        "lat": 45.66348611111111
+      },
+      "um217": {
+        "native_grid": true,
+        "good_pairs": 9,
+        "available": 20,
+        "lon": -118.46270555555556,
+        "lat": 45.68
+      },
+      "um218": {
+        "native_grid": true,
+        "good_pairs": 14,
+        "available": 20,
+        "lon": -118.46183611111111,
+        "lat": 45.67862777777778
+      },
+      "um219": {
+        "native_grid": true,
+        "good_pairs": 17,
+        "available": 20,
+        "lon": -118.56862222222222,
+        "lat": 45.65694722222222
+      },
+      "um220": {
+        "native_grid": true,
+        "good_pairs": 19,
+        "available": 20,
+        "lon": -118.57135555555556,
+        "lat": 45.667625
+      },
+      "um221": {
+        "native_grid": false,
+        "good_pairs": 12,
+        "available": 21,
+        "lon": -118.62138055555556,
+        "lat": 45.65390555555555
+      },
+      "um222": {
+        "native_grid": false,
+        "good_pairs": 19,
+        "available": 21,
+        "lon": -118.57330555555555,
+        "lat": 45.66404166666667
+      },
+      "um225": {
+        "native_grid": false,
+        "good_pairs": 19,
+        "available": 21,
+        "lon": -118.64285555555556,
+        "lat": 45.641888888888886
+      },
+      "um227": {
+        "native_grid": false,
+        "good_pairs": 9,
+        "available": 21,
+        "lon": -118.62131944444444,
+        "lat": 45.630341666666666
+      },
+      "um232": {
+        "native_grid": true,
+        "good_pairs": 20,
+        "available": 20,
+        "lon": -118.52085277777778,
+        "lat": 45.68016111111111
+      }
+    },
+    "n_unique_locations": 22,
+    "survey_azimuth_deg": 68.75658186258785,
+    "projection": "WGS84 ellipsoid, local EN tangent at mean unique lon/lat; centred PCA, positive x eastward, positive offset to left, x0 at first projection",
+    "pca_variance_fraction": 0.9740543843642229,
+    "profile_azimuth_deg": 60.942887303766604,
+    "strike_frame_deg": 150.9428873037666,
+    "rms_offset_km": 0.41906292362711894,
+    "max_abs_offset_km": 0.8073867554912827,
+    "span_km": 8.13224951576912,
+    "gaps_km": [
+      0.3603800576234679,
+      2.7585579114945404,
+      0.5064757079153419,
+      0.21093154108047507,
+      0.25603597293409575,
+      2.3897019472993577,
+      1.650166377421841
+    ],
+    "stations": [
+      {
+        "id": "um205",
+        "lon": -118.61006388888889,
+        "lat": 45.64209722222222,
+        "elev_m": 494.0,
+        "x_km": 0.0,
+        "offset_km": 0.07430604397015747,
+        "sha256": "2335cd5f23f2c7f258c092e78d6170a7ec815213606db421bc75af86ec7a0dc2",
+        "zrot_deg": 345.8,
+        "n_pairs": 19,
+        "tensor": {
+          "n": 19,
+          "beta_abs_deg_q10_q25_q50_q75_q90": [
+            1.173723546917249,
+            1.407760164087358,
+            1.9248955534052457,
+            2.3928777424136145,
+            3.9215106371737565
+          ],
+          "median_abs_beta_deg": 1.9248955534052457,
+          "max_abs_beta_deg": 4.093677927480885,
+          "fraction_abs_beta_gt3": 0.15789473684210525,
+          "fraction_abs_beta_gt5": 0.0,
+          "strike": {
+            "n": 19,
+            "mean_mod90_deg": 3.3443577461394183,
+            "resultant_R4": 0.2813738562065246,
+            "bins_deg": [
+              0,
+              10,
+              20,
+              30,
+              40,
+              50,
+              60,
+              70,
+              80,
+              90
+            ],
+            "counts": [
+              4,
+              2,
+              1,
+              3,
+              2,
+              0,
+              0,
+              3,
+              4
+            ]
+          },
+          "median_ellipticity": 0.07731634559859563,
+          "median_strike_mismatch_deg": 23.239622191633103
+        }
+      },
+      {
+        "id": "um207",
+        "lon": -118.60453888888888,
+        "lat": 45.6418,
+        "elev_m": 499.9,
+        "x_km": 0.3603800576234679,
+        "offset_km": -0.16392019592689847,
+        "sha256": "c3eacb87d33bdd8efc20ed358a110475f5e13bd50a8dfe58ef3adeadf4b2f9eb",
+        "zrot_deg": 345.8,
+        "n_pairs": 20,
+        "tensor": {
+          "n": 20,
+          "beta_abs_deg_q10_q25_q50_q75_q90": [
+            4.6395615122472735,
+            5.127893111056532,
+            5.691945510153586,
+            7.185191407672098,
+            8.992574806151488
+          ],
+          "median_abs_beta_deg": 5.691945510153586,
+          "max_abs_beta_deg": 10.79836281954372,
+          "fraction_abs_beta_gt3": 0.95,
+          "fraction_abs_beta_gt5": 0.8,
+          "strike": {
+            "n": 20,
+            "mean_mod90_deg": 7.939136789188303,
+            "resultant_R4": 0.6597909968706535,
+            "bins_deg": [
+              0,
+              10,
+              20,
+              30,
+              40,
+              50,
+              60,
+              70,
+              80,
+              90
+            ],
+            "counts": [
+              3,
+              8,
+              3,
+              0,
+              0,
+              0,
+              0,
+              4,
+              2
+            ]
+          },
+          "median_ellipticity": 0.23803447684792362,
+          "median_strike_mismatch_deg": 37.647418059229395
+        }
+      },
+      {
+        "id": "um208",
+        "lon": -118.57347222222222,
+        "lat": 45.653686111111114,
+        "elev_m": 484.1,
+        "x_km": 3.1189379691180084,
+        "offset_km": -0.18582873158110771,
+        "sha256": "7eddadaf4d87500165f7919569603aad0172807aac27595205b19e2c83780e02",
+        "zrot_deg": 345.8,
+        "n_pairs": 20,
+        "tensor": {
+          "n": 20,
+          "beta_abs_deg_q10_q25_q50_q75_q90": [
+            0.9104723891108171,
+            1.7298690107014114,
+            2.028479019327871,
+            3.2587536790064258,
+            6.87913070523708
+          ],
+          "median_abs_beta_deg": 2.028479019327871,
+          "max_abs_beta_deg": 7.0924907066527,
+          "fraction_abs_beta_gt3": 0.3,
+          "fraction_abs_beta_gt5": 0.2,
+          "strike": {
+            "n": 20,
+            "mean_mod90_deg": 24.599384700752918,
+            "resultant_R4": 0.14224327518176627,
+            "bins_deg": [
+              0,
+              10,
+              20,
+              30,
+              40,
+              50,
+              60,
+              70,
+              80,
+              90
+            ],
+            "counts": [
+              2,
+              1,
+              6,
+              2,
+              1,
+              1,
+              4,
+              3,
+              0
+            ]
+          },
+          "median_ellipticity": 0.08059390875672173,
+          "median_strike_mismatch_deg": 29.88499890899137
+        }
+      },
+      {
+        "id": "um219",
+        "lon": -118.56862222222222,
+        "lat": 45.65694722222222,
+        "elev_m": 496.0,
+        "x_km": 3.6254136770333503,
+        "offset_km": -0.052572391946211605,
+        "sha256": "e091be1e644290380661a931be4996eefb6bd65b8d78b3fd047de234bb204c86",
+        "zrot_deg": 345.8,
+        "n_pairs": 17,
+        "tensor": {
+          "n": 17,
+          "beta_abs_deg_q10_q25_q50_q75_q90": [
+            1.3621055793205812,
+            3.060151628696731,
+            5.280901384697728,
+            6.141759244578848,
+            6.403433202607472
+          ],
+          "median_abs_beta_deg": 5.280901384697728,
+          "max_abs_beta_deg": 7.409319499108935,
+          "fraction_abs_beta_gt3": 0.7647058823529411,
+          "fraction_abs_beta_gt5": 0.5294117647058824,
+          "strike": {
+            "n": 17,
+            "mean_mod90_deg": 44.59548642483256,
+            "resultant_R4": 0.09918920255263271,
+            "bins_deg": [
+              0,
+              10,
+              20,
+              30,
+              40,
+              50,
+              60,
+              70,
+              80,
+              90
+            ],
+            "counts": [
+              1,
+              4,
+              3,
+              1,
+              0,
+              3,
+              5,
+              0,
+              0
+            ]
+          },
+          "median_ellipticity": 0.12894240814865376,
+          "median_strike_mismatch_deg": 22.455253437589732
+        }
+      },
+      {
+        "id": "um213",
+        "lon": -118.57110277777778,
+        "lat": 45.663986111111114,
+        "elev_m": 460.2,
+        "x_km": 3.8363452181138253,
+        "offset_km": 0.7252002035797585,
+        "sha256": "1ffa9baf0eab834aa754553bbdaedd4d96e042ef4e3d6e3392de1068dcb63517",
+        "zrot_deg": 345.8,
+        "n_pairs": 17,
+        "tensor": {
+          "n": 17,
+          "beta_abs_deg_q10_q25_q50_q75_q90": [
+            3.1519735543145315,
+            3.977840054886929,
+            6.497000962833201,
+            7.98060749677203,
+            10.83068347647485
+          ],
+          "median_abs_beta_deg": 6.497000962833201,
+          "max_abs_beta_deg": 14.321725019854705,
+          "fraction_abs_beta_gt3": 0.8823529411764706,
+          "fraction_abs_beta_gt5": 0.5294117647058824,
+          "strike": {
+            "n": 17,
+            "mean_mod90_deg": 27.33196663621643,
+            "resultant_R4": 0.11429584944862042,
+            "bins_deg": [
+              0,
+              10,
+              20,
+              30,
+              40,
+              50,
+              60,
+              70,
+              80,
+              90
+            ],
+            "counts": [
+              0,
+              2,
+              6,
+              0,
+              2,
+              0,
+              2,
+              3,
+              2
+            ]
+          },
+          "median_ellipticity": 0.1598935451191044,
+          "median_strike_mismatch_deg": 21.74941149250739
+        }
+      },
+      {
+        "id": "um211",
+        "lon": -118.56379722222222,
+        "lat": 45.659508333333335,
+        "elev_m": 476.0,
+        "x_km": 4.092381191047921,
+        "offset_km": 0.013657709094091659,
+        "sha256": "15d12361587b6c37c2b8226903b916e5e08df692e78fb2b0af9398f03f3628c0",
+        "zrot_deg": 345.8,
+        "n_pairs": 20,
+        "tensor": {
+          "n": 20,
+          "beta_abs_deg_q10_q25_q50_q75_q90": [
+            5.191131611314634,
+            5.544869830681025,
+            7.23949576730043,
+            10.795283716240455,
+            22.26360578124933
+          ],
+          "median_abs_beta_deg": 7.23949576730043,
+          "max_abs_beta_deg": 25.84167480989255,
+          "fraction_abs_beta_gt3": 1.0,
+          "fraction_abs_beta_gt5": 0.9,
+          "strike": {
+            "n": 20,
+            "mean_mod90_deg": 23.5544189978243,
+            "resultant_R4": 0.5031781208431246,
+            "bins_deg": [
+              0,
+              10,
+              20,
+              30,
+              40,
+              50,
+              60,
+              70,
+              80,
+              90
+            ],
+            "counts": [
+              1,
+              7,
+              3,
+              3,
+              3,
+              1,
+              0,
+              1,
+              1
+            ]
+          },
+          "median_ellipticity": 0.14513727944299115,
+          "median_strike_mismatch_deg": 35.281300978286424
+        }
+      },
+      {
+        "id": "um216",
+        "lon": -118.531875,
+        "lat": 45.66348611111111,
+        "elev_m": 502.5,
+        "x_km": 6.482083138347279,
+        "offset_km": -0.8073867554912827,
+        "sha256": "44faae9d6be4c0d79d56fbd0e63611120c7ccaad3fcf51c521a034fdd16e6f7c",
+        "zrot_deg": 345.8,
+        "n_pairs": 18,
+        "tensor": {
+          "n": 18,
+          "beta_abs_deg_q10_q25_q50_q75_q90": [
+            0.43996192709881976,
+            0.7213751353500829,
+            1.411132210231043,
+            2.359444341895623,
+            3.072954422137223
+          ],
+          "median_abs_beta_deg": 1.411132210231043,
+          "max_abs_beta_deg": 22.561845078010943,
+          "fraction_abs_beta_gt3": 0.1111111111111111,
+          "fraction_abs_beta_gt5": 0.05555555555555555,
+          "strike": {
+            "n": 18,
+            "mean_mod90_deg": 41.93334684586246,
+            "resultant_R4": 0.575017009980862,
+            "bins_deg": [
+              0,
+              10,
+              20,
+              30,
+              40,
+              50,
+              60,
+              70,
+              80,
+              90
+            ],
+            "counts": [
+              0,
+              3,
+              0,
+              4,
+              6,
+              4,
+              0,
+              1,
+              0
+            ]
+          },
+          "median_ellipticity": 0.10390068182601803,
+          "median_strike_mismatch_deg": 17.88861248940981
+        }
+      },
+      {
+        "id": "um232",
+        "lon": -118.52085277777778,
+        "lat": 45.68016111111111,
+        "elev_m": 489.75,
+        "x_km": 8.13224951576912,
+        "offset_km": 0.39654411830149316,
+        "sha256": "dc68ee47d5378e605daffb247a765b9b29245e8bf6ed687f12babce38f40cfc3",
+        "zrot_deg": 345.8,
+        "n_pairs": 19,
+        "tensor": {
+          "n": 19,
+          "beta_abs_deg_q10_q25_q50_q75_q90": [
+            0.8066174558377314,
+            1.480001124603891,
+            3.88502593898301,
+            4.649243830263944,
+            5.475266372351071
+          ],
+          "median_abs_beta_deg": 3.88502593898301,
+          "max_abs_beta_deg": 8.155898533707184,
+          "fraction_abs_beta_gt3": 0.5789473684210527,
+          "fraction_abs_beta_gt5": 0.21052631578947367,
+          "strike": {
+            "n": 19,
+            "mean_mod90_deg": 40.474614381436204,
+            "resultant_R4": 0.23229109017849392,
+            "bins_deg": [
+              0,
+              10,
+              20,
+              30,
+              40,
+              50,
+              60,
+              70,
+              80,
+              90
+            ],
+            "counts": [
+              4,
+              0,
+              1,
+              5,
+              3,
+              2,
+              2,
+              2,
+              0
+            ]
+          },
+          "median_ellipticity": 0.10223255703660157,
+          "median_strike_mismatch_deg": 26.471129118964967
+        }
+      }
+    ],
+    "periods_s": [
+      0.012279593574923696,
+      0.017313630883085206,
+      0.02441138058562902,
+      0.03441885823009971,
+      0.04852891862525339,
+      0.06842341504001402,
+      0.0964736935532419,
+      0.13602325671233967,
+      0.1917862182040026,
+      0.2704092752544687,
+      0.3812639280478715,
+      0.5375636004934834,
+      0.7579386494139618,
+      1.0686567049338385,
+      1.5067541005936158,
+      2.1244502984852667,
+      2.995371551878038,
+      4.223327889463684,
+      5.9546883941336795,
+      8.395819217862273
+    ],
+    "retained_stations_per_period": [
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      6,
+      5,
+      3
+    ],
+    "n_pairs": 150,
+    "n_data": 600,
+    "n_pairs_excluded": 10,
+    "excluded_pairs": [
+      {
+        "station": "um219",
+        "period_s": 4.223327889463684,
+        "relative_error_te_tm": [
+          0.23177112797714877,
+          0.15462727351980796
+        ]
+      },
+      {
+        "station": "um213",
+        "period_s": 4.223327889463684,
+        "relative_error_te_tm": [
+          0.2501424507591297,
+          0.12026294386615446
+        ]
+      },
+      {
+        "station": "um219",
+        "period_s": 5.9546883941336795,
+        "relative_error_te_tm": [
+          0.360544260383931,
+          0.24155604606769226
+        ]
+      },
+      {
+        "station": "um213",
+        "period_s": 5.9546883941336795,
+        "relative_error_te_tm": [
+          0.3676621115951038,
+          0.16495078565953084
+        ]
+      },
+      {
+        "station": "um216",
+        "period_s": 5.9546883941336795,
+        "relative_error_te_tm": [
+          0.49198077066510554,
+          0.09102627427175075
+        ]
+      },
+      {
+        "station": "um205",
+        "period_s": 8.395819217862273,
+        "relative_error_te_tm": [
+          0.22497499535424595,
+          0.2161429693771532
+        ]
+      },
+      {
+        "station": "um219",
+        "period_s": 8.395819217862273,
+        "relative_error_te_tm": [
+          0.3232547962138727,
+          0.21992871975007458
+        ]
+      },
+      {
+        "station": "um213",
+        "period_s": 8.395819217862273,
+        "relative_error_te_tm": [
+          0.398867667660989,
+          0.1843475140724223
+        ]
+      },
+      {
+        "station": "um216",
+        "period_s": 8.395819217862273,
+        "relative_error_te_tm": [
+          0.5842342012970315,
+          0.14458762922912652
+        ]
+      },
+      {
+        "station": "um232",
+        "period_s": 8.395819217862273,
+        "relative_error_te_tm": [
+          0.20691490914505578,
+          0.13885285706089565
+        ]
+      }
+    ],
+    "relief_m": 42.30000000000001
+  },
+  "phase_tensor_diagnostics": {
+    "definition": "Phi=Re(Z)^(-1) Im(Z); beta=atan2(Phi12-Phi21,Phi11+Phi22)/2; strike=(atan2(Phi12+Phi21,Phi11-Phi22)/2-beta) mod 90, clockwise from N. Ellipticity=(smax-smin)/(smax+smin) from singular values; R4=|mean exp(4i strike)|.",
+    "all_native": {
+      "n": 160,
+      "beta_abs_deg_q10_q25_q50_q75_q90": [
+        0.9352945993227759,
+        1.7528259204854595,
+        3.932437886118394,
+        6.151417724549441,
+        9.03322086086565
+      ],
+      "median_abs_beta_deg": 3.932437886118394,
+      "max_abs_beta_deg": 25.84167480989255,
+      "fraction_abs_beta_gt3": 0.575,
+      "fraction_abs_beta_gt5": 0.39375,
+      "strike": {
+        "n": 160,
+        "mean_mod90_deg": 22.62256714619138,
+        "resultant_R4": 0.1686916365909256,
+        "bins_deg": [
+          0,
+          10,
+          20,
+          30,
+          40,
+          50,
+          60,
+          70,
+          80,
+          90
+        ],
+        "counts": [
+          16,
+          30,
+          24,
+          18,
+          17,
+          12,
+          16,
+          17,
+          10
+        ]
+      },
+      "median_ellipticity": 0.11822256478207956,
+      "median_strike_mismatch_deg": 28.061579289553876
+    },
+    "retained": {
+      "n": 150,
+      "beta_abs_deg_q10_q25_q50_q75_q90": [
+        0.9795344461991393,
+        1.777905002957556,
+        4.076544121975116,
+        6.170734684490626,
+        8.932345721898717
+      ],
+      "median_abs_beta_deg": 4.076544121975116,
+      "max_abs_beta_deg": 25.84167480989255,
+      "fraction_abs_beta_gt3": 0.5933333333333334,
+      "fraction_abs_beta_gt5": 0.4066666666666667,
+      "strike": {
+        "n": 150,
+        "mean_mod90_deg": 23.241373818176804,
+        "resultant_R4": 0.17679770213983706,
+        "bins_deg": [
+          0,
+          10,
+          20,
+          30,
+          40,
+          50,
+          60,
+          70,
+          80,
+          90
+        ],
+        "counts": [
+          15,
+          27,
+          23,
+          18,
+          17,
+          11,
+          13,
+          17,
+          9
+        ]
+      },
+      "median_ellipticity": 0.1140549234280884,
+      "median_strike_mismatch_deg": 27.841282622662035
+    },
+    "by_period": [
+      {
+        "period_s": 0.012279593574923696,
+        "n": 8,
+        "median_abs_beta_deg": 3.77266301587349,
+        "fraction_abs_beta_gt3": 0.625,
+        "strike": {
+          "n": 8,
+          "mean_mod90_deg": 36.25418577363017,
+          "resultant_R4": 0.21917350002057864,
+          "bins_deg": [
+            0,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90
+          ],
+          "counts": [
+            0,
+            1,
+            2,
+            1,
+            1,
+            1,
+            0,
+            2,
+            0
+          ]
+        }
+      },
+      {
+        "period_s": 0.017313630883085206,
+        "n": 8,
+        "median_abs_beta_deg": 1.3956220665742856,
+        "fraction_abs_beta_gt3": 0.375,
+        "strike": {
+          "n": 8,
+          "mean_mod90_deg": 77.61283524048261,
+          "resultant_R4": 0.3811525776855313,
+          "bins_deg": [
+            0,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90
+          ],
+          "counts": [
+            1,
+            0,
+            0,
+            1,
+            1,
+            0,
+            1,
+            3,
+            1
+          ]
+        }
+      },
+      {
+        "period_s": 0.02441138058562902,
+        "n": 8,
+        "median_abs_beta_deg": 3.087322845901249,
+        "fraction_abs_beta_gt3": 0.5,
+        "strike": {
+          "n": 8,
+          "mean_mod90_deg": 78.59810424890124,
+          "resultant_R4": 0.6251485085270383,
+          "bins_deg": [
+            0,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90
+          ],
+          "counts": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      {
+        "period_s": 0.03441885823009971,
+        "n": 8,
+        "median_abs_beta_deg": 3.838829069405739,
+        "fraction_abs_beta_gt3": 0.5,
+        "strike": {
+          "n": 8,
+          "mean_mod90_deg": 80.29779649486781,
+          "resultant_R4": 0.41377738084162624,
+          "bins_deg": [
+            0,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90
+          ],
+          "counts": [
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            2,
+            2
+          ]
+        }
+      },
+      {
+        "period_s": 0.04852891862525339,
+        "n": 8,
+        "median_abs_beta_deg": 3.716038090721322,
+        "fraction_abs_beta_gt3": 0.5,
+        "strike": {
+          "n": 8,
+          "mean_mod90_deg": 43.5149721518956,
+          "resultant_R4": 0.11757316283031358,
+          "bins_deg": [
+            0,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90
+          ],
+          "counts": [
+            0,
+            2,
+            0,
+            1,
+            2,
+            0,
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      {
+        "period_s": 0.06842341504001402,
+        "n": 8,
+        "median_abs_beta_deg": 3.342143246897558,
+        "fraction_abs_beta_gt3": 0.5,
+        "strike": {
+          "n": 8,
+          "mean_mod90_deg": 37.5887691343948,
+          "resultant_R4": 0.339618110866599,
+          "bins_deg": [
+            0,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90
+          ],
+          "counts": [
+            0,
+            2,
+            1,
+            1,
+            1,
+            2,
+            0,
+            1,
+            0
+          ]
+        }
+      },
+      {
+        "period_s": 0.0964736935532419,
+        "n": 8,
+        "median_abs_beta_deg": 3.1258913292483603,
+        "fraction_abs_beta_gt3": 0.5,
+        "strike": {
+          "n": 8,
+          "mean_mod90_deg": 42.275459198951275,
+          "resultant_R4": 0.15498782396194116,
+          "bins_deg": [
+            0,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90
+          ],
+          "counts": [
+            0,
+            1,
+            2,
+            1,
+            0,
+            2,
+            1,
+            1,
+            0
+          ]
+        }
+      },
+      {
+        "period_s": 0.13602325671233967,
+        "n": 8,
+        "median_abs_beta_deg": 2.8380545136223683,
+        "fraction_abs_beta_gt3": 0.5,
+        "strike": {
+          "n": 8,
+          "mean_mod90_deg": 34.88196036086382,
+          "resultant_R4": 0.2766711233750393,
+          "bins_deg": [
+            0,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90
+          ],
+          "counts": [
+            0,
+            1,
+            3,
+            0,
+            1,
+            1,
+            2,
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "period_s": 0.1917862182040026,
+        "n": 8,
+        "median_abs_beta_deg": 4.569875336041971,
+        "fraction_abs_beta_gt3": 0.5,
+        "strike": {
+          "n": 8,
+          "mean_mod90_deg": 26.792981554479034,
+          "resultant_R4": 0.6508579694708045,
+          "bins_deg": [
+            0,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90
+          ],
+          "counts": [
+            0,
+            4,
+            1,
+            2,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "period_s": 0.2704092752544687,
+        "n": 8,
+        "median_abs_beta_deg": 5.0257837933824145,
+        "fraction_abs_beta_gt3": 0.625,
+        "strike": {
+          "n": 8,
+          "mean_mod90_deg": 22.962026424089164,
+          "resultant_R4": 0.4548041675021817,
+          "bins_deg": [
+            0,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90
+          ],
+          "counts": [
+            1,
+            2,
+            2,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "period_s": 0.3812639280478715,
+        "n": 8,
+        "median_abs_beta_deg": 5.300431002549688,
+        "fraction_abs_beta_gt3": 0.625,
+        "strike": {
+          "n": 8,
+          "mean_mod90_deg": 27.03949916511527,
+          "resultant_R4": 0.5130764143738785,
+          "bins_deg": [
+            0,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90
+          ],
+          "counts": [
+            1,
+            1,
+            3,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "period_s": 0.5375636004934834,
+        "n": 8,
+        "median_abs_beta_deg": 4.8341487382835355,
+        "fraction_abs_beta_gt3": 0.875,
+        "strike": {
+          "n": 8,
+          "mean_mod90_deg": 31.03818056113156,
+          "resultant_R4": 0.7637676986900304,
+          "bins_deg": [
+            0,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90
+          ],
+          "counts": [
+            0,
+            2,
+            1,
+            3,
+            2,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "period_s": 0.7579386494139618,
+        "n": 8,
+        "median_abs_beta_deg": 4.282669947638604,
+        "fraction_abs_beta_gt3": 0.875,
+        "strike": {
+          "n": 8,
+          "mean_mod90_deg": 20.72828992905711,
+          "resultant_R4": 0.7395185344702823,
+          "bins_deg": [
+            0,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90
+          ],
+          "counts": [
+            1,
+            4,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "period_s": 1.0686567049338385,
+        "n": 8,
+        "median_abs_beta_deg": 2.2075939888221057,
+        "fraction_abs_beta_gt3": 0.375,
+        "strike": {
+          "n": 8,
+          "mean_mod90_deg": 19.930449871310824,
+          "resultant_R4": 0.7360635845585701,
+          "bins_deg": [
+            0,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90
+          ],
+          "counts": [
+            2,
+            1,
+            4,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "period_s": 1.5067541005936158,
+        "n": 8,
+        "median_abs_beta_deg": 3.1788810307039173,
+        "fraction_abs_beta_gt3": 0.5,
+        "strike": {
+          "n": 8,
+          "mean_mod90_deg": 11.078380653840899,
+          "resultant_R4": 0.6383341034701275,
+          "bins_deg": [
+            0,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90
+          ],
+          "counts": [
+            3,
+            2,
+            2,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "period_s": 2.1244502984852667,
+        "n": 8,
+        "median_abs_beta_deg": 2.103155542192383,
+        "fraction_abs_beta_gt3": 0.375,
+        "strike": {
+          "n": 8,
+          "mean_mod90_deg": 16.85815165197123,
+          "resultant_R4": 0.5751851790553731,
+          "bins_deg": [
+            0,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90
+          ],
+          "counts": [
+            3,
+            2,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "period_s": 2.995371551878038,
+        "n": 8,
+        "median_abs_beta_deg": 4.2471869868517445,
+        "fraction_abs_beta_gt3": 0.75,
+        "strike": {
+          "n": 8,
+          "mean_mod90_deg": 37.09068158652975,
+          "resultant_R4": 0.25834682834625183,
+          "bins_deg": [
+            0,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90
+          ],
+          "counts": [
+            1,
+            1,
+            0,
+            2,
+            2,
+            0,
+            1,
+            0,
+            1
+          ]
+        }
+      },
+      {
+        "period_s": 4.223327889463684,
+        "n": 6,
+        "median_abs_beta_deg": 8.505128655885269,
+        "fraction_abs_beta_gt3": 0.8333333333333334,
+        "strike": {
+          "n": 6,
+          "mean_mod90_deg": 58.63724521629348,
+          "resultant_R4": 0.45501408506440577,
+          "bins_deg": [
+            0,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90
+          ],
+          "counts": [
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      {
+        "period_s": 5.9546883941336795,
+        "n": 5,
+        "median_abs_beta_deg": 5.591763870365667,
+        "fraction_abs_beta_gt3": 1.0,
+        "strike": {
+          "n": 5,
+          "mean_mod90_deg": 67.01066813468684,
+          "resultant_R4": 0.6643045936483931,
+          "bins_deg": [
+            0,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90
+          ],
+          "counts": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            2,
+            2,
+            0
+          ]
+        }
+      },
+      {
+        "period_s": 8.395819217862273,
+        "n": 3,
+        "median_abs_beta_deg": 5.58482277802412,
+        "fraction_abs_beta_gt3": 1.0,
+        "strike": {
+          "n": 3,
+          "mean_mod90_deg": 72.53181317414474,
+          "resultant_R4": 0.8005015738135591,
+          "bins_deg": [
+            0,
+            10,
+            20,
+            30,
+            40,
+            50,
+            60,
+            70,
+            80,
+            90
+          ],
+          "counts": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            2,
+            0
+          ]
+        }
+      }
+    ],
+    "strike_ellipticity_ge_0p1": {
+      "n": 89,
+      "mean_mod90_deg": 20.516436807286816,
+      "resultant_R4": 0.1964459711611985,
+      "bins_deg": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90
+      ],
+      "counts": [
+        6,
+        21,
+        15,
+        8,
+        8,
+        6,
+        10,
+        9,
+        6
+      ]
+    },
+    "max_condition_real_Z": 10.582791917300243,
+    "note": "The 3 and 5 degree skew counts are descriptive, not exclusions. Near-circular tensors have unstable strike. Skew, scatter and offsets warn against assuming a single 2-D strike; they do not diagnose a unique cause."
+  },
+  "observation_model": {
+    "frame": "x=N, y=E for the EDI transfer functions, per their geographic metadata. ZROT 345.8 deg is recorded, not applied again as declination. Measurement axes are geomagnetic; the orientation assumption is conditional on the TF metadata. Set theta=profile azimuth - 90 deg. R=[[cos,sin],[-sin,cos]] at theta, Z'=R Z R^T; x' along assumed strike and y' along the survey. The tensor axes are dispersed, so this is a documented profile frame, not an inferred unique geological strike.",
+    "channels": "TE=Z'xy, TM=-Z'yx; positive time convention. EDI (mV/km)/nT, rho_a=0.2*T*|Z|^2 ohm m. Fit natural ln(rho_a) and arg(Z) in degrees. No interpolation, folding, static-shift correction, phase or skew clipping.",
+    "errors": "Treat each EDI VAR as equal variance of real and imaginary parts, with independent entries before rotation. Rotated marginal variances are (R**2) VAR (R**2)^T, with elementwise squares. Use the diagonal working approximation, ignoring induced and site/frequency covariance. e=sqrt(VAR')/|Z'|; both modes must have 0<e<=0.20 before floors. First-order SDs max(2e, fractional rho floor) and max(180e/pi, phase floor). Reported = unfloored propagated EDI SDs, not independently verified errors.",
+    "per_error_model": {
+      "reported": {
+        "floors": [
+          0.0,
+          0.0
+        ],
+        "sd_min_median_max": [
+          [
+            0.0008249262827332444,
+            0.02363239720501529
+          ],
+          [
+            0.013313136653017928,
+            0.381393271149425
+          ],
+          [
+            0.3864082103365715,
+            11.06977981074447
+          ]
+        ],
+        "n_channels_at_floor": [
+          0,
+          0
+        ],
+        "precision_scale": 171.52492848145144,
+        "raw_lambda": 686.0997139258058
+      },
+      "5pct": {
+        "floors": [
+          0.05,
+          1.43
+        ],
+        "sd_min_median_max": [
+          [
+            0.05,
+            1.43
+          ],
+          [
+            0.05,
+            1.43
+          ],
+          [
+            0.3864082103365715,
+            11.06977981074447
+          ]
+        ],
+        "n_channels_at_floor": [
+          220,
+          220
+        ],
+        "precision_scale": 0.7917709257189511,
+        "raw_lambda": 3.1670837028758045
+      },
+      "10pct": {
+        "floors": [
+          0.1,
+          2.86
+        ],
+        "sd_min_median_max": [
+          [
+            0.1,
+            2.86
+          ],
+          [
+            0.1,
+            2.86
+          ],
+          [
+            0.3864082103365715,
+            11.06977981074447
+          ]
+        ],
+        "n_channels_at_floor": [
+          244,
+          244
+        ],
+        "precision_scale": 0.22033239530251345,
+        "raw_lambda": 0.8813295812100538
+      }
+    },
+    "paired_mask_shared": true
+  },
+  "inversion": {
+    "operators": "Full asymmetric line, flat surface, isotropic cells. TE: exact cosine interval Grams from forward_te.base.geometry, modal air admittance and layer matching at zero fixed-cover thickness, reciprocal volume products. TM: forward_tm.operator, harmonic faces, direct surface flux interpolation, explicit variable top and RHS derivatives. No fixed-cover bias subtraction. Both return offgrid_forward.obs. Natural sides, fixed continuation below 14 km. No synthetic mirroring/known cover, no nuisance statics or topography.",
+    "te_modes": 144,
+    "tm_cell_shape": [
+      100,
+      164
+    ],
+    "grid_shape": [
+      15,
+      26
+    ],
+    "model_parameters": 390,
+    "x_edges_km": [
+      -6.0,
+      -2.0,
+      -0.72,
+      -0.2,
+      0.18019002881173396,
+      0.5902598835813463,
+      1.050019535497103,
+      1.5097791874128599,
+      1.9695388393286164,
+      2.4292984912443734,
+      2.8890581431601303,
+      3.372175823075679,
+      3.730879447573588,
+      3.964363204580873,
+      4.331351385777857,
+      4.809291775237728,
+      5.287232164697601,
+      5.765172554157472,
+      6.2431129436173425,
+      6.688353935525009,
+      7.10089552988047,
+      7.51343712423593,
+      7.92597871859139,
+      8.332249515769119,
+      8.85224951576912,
+      10.13224951576912,
+      14.13224951576912
+    ],
+    "z_edges_km": [
+      0.0,
+      0.06,
+      0.15,
+      0.28,
+      0.46,
+      0.7,
+      1.0,
+      1.4,
+      1.9,
+      2.55,
+      3.4,
+      4.5,
+      5.9,
+      7.8,
+      10.4,
+      14.0
+    ],
+    "fixed_halfspace_ohm_m": 100.0,
+    "search_bounds_ohm_m": [
+      0.05000000000000001,
+      5000.000000000004
+    ],
+    "objective": "Minimize chi2/s + lambda*P(D (m-ln host)), m=ln rho; s=mean((sigma_floor5/sigma)^2) on retained scalars where sigma_floor5 is the constant (0.05,1.43) pair. This normalizes overall precision only for the penalty. Raw chi2 and WRMS always use unscaled SDs. D has geometry-weighted horizontal and vertical differences plus bottom contact. P_L2=sum d^2; P_IRLS=2 sum(hypot(d,eps)-eps). No retuning to force a discrepancy or equalize the competing fits.",
+    "lambda_normalized": 4.0,
+    "irls_epsilon": 0.05,
+    "irls_inner_max": 4,
+    "algorithm": "Damped bounded Gauss-Newton using exact operator derivatives, limited-memory positive secant updates of misfit curvature and inversion_ensemble.box_step. Start all L2 free fits at the same 100 ohm m half-space; start free IRLS from corresponding free L2. Start each constrained fit from the clipped free image of the same penalty. Only accept actual nonlinear objective descent; maximum log step 1.5.",
+    "stop": "Two successive relative changes of both regularized objective and WRMS below tolerance, projected gradient <1e-5, or flagged iteration cap. Achieved local fits, not certified global minima or profile likelihood bounds.",
+    "relative_tolerance": 1e-05,
+    "max_steps": 60,
+    "tail_check": "Cross-range of disconnected minus connected WRMS over the last five accepted iterates of each fit, not a statistical confidence interval.",
+    "comparison_note": "A restricted fit may lower the data-only misfit by changing roughness. If it also lowers the full objective, the free solver did not find the best known feasible point. Flag this local-solution effect; neither sign nor magnitude of the contrast establishes a path.",
+    "static_check": "Supplement only: at each fixed Earth, analytically minimize weighted amplitude residuals over one constant additive ln rho_a offset per mode and station. The phase contribution sqrt(chi2_phase/Nd) is a lower bound even if amplitudes were matched exactly, for these fixed predictions. Not a distortion inversion; no offsets enter fits, saved predictions or gates.",
+    "zone_definition": "Four-neighbour free cells <=10 ohm m with centres 0.7-6 km deep and columns intersecting the survey span. Image features only.",
+    "refined_check": "Double TE modes and every TM mesh subdivision at fixed model; recompute all 18 fits' predictions and contrasts, not a refit."
+  },
+  "target": {
+    "reference": "5pct, L2, free",
+    "row": 10,
+    "left_col": 4,
+    "right_col": 16,
+    "gap_col": 8,
+    "rule": "Within 1-6 km depth (cell centres), select the row minimizing the larger of the left/right outer-third resistivity minima under the receivers; use these two cells as anchors. Barrier at maximum strictly between them. All extrema break ties by first index. Freeze for all 18 fits.",
+    "anchor_centres_x_km": [
+      0.3852249561965401,
+      5.526202359427536
+    ],
+    "anchor_depth_edges_km": [
+      3.4,
+      4.5
+    ],
+    "anchor_rho_ohm_m": [
+      6.970149075136424,
+      7.642755357334993
+    ],
+    "gap_x_edges_km": [
+      1.9695388393286164,
+      2.4292984912443734
+    ],
+    "gap_centre_rho_ohm_m": 15.46683189536231,
+    "roi_x_edges_km": [
+      0.18019002881173396,
+      5.765172554157472
+    ],
+    "nearest_receiver_distance_to_gap_centre_km": 0.9195193038315135,
+    "receivers_above_barrier": 0,
+    "roi_depth_edges_km": [
+      2.55,
+      5.9
+    ],
+    "link_cell_count": 13,
+    "barrier_cell_count": 3,
+    "hypothesis": "Both refits require anchors <=10 ohm m. Connected: <=10 ohm m along their entire common row. Disconnected: >=100 ohm m through the three-row depth window at the gap; no other path cells fixed. All remaining cells are reoptimized, not patched after the fit.",
+    "interpretation": "Minimum possible maximum cell rho on a 4-neighbour path in the ROI between those exact anchors. No claim about out-of-window paths or 3-D bypasses. The imposed hypotheses are sufficient, not exhaustive."
+  },
+  "decision_rule": {
+    "metrics": "chi2=sum squared standardized residuals (no penalty); WRMS=sqrt(chi2/Nd); Nd is the scalar count, not residual degrees of freedom. All deltas are disconnected minus connected unless explicitly relative to free.",
+    "gate1": "Use robust.py's absolute residual screen with the actual Nd: q=ncx2.ppf(0.999,Nd,0.10^2). Require free and at least one constrained fit <=q. Absolute failure vetoes relative preference.",
+    "gate2": "Only after Gate 1: if both paths adequate, abstain (mixed). Otherwise require |delta chi2|/2 > max(0,d*(Phi^-1(1-alpha)+eps-d/2)), d=Euclidean whitened distance between path predictions. This is the single-opponent analytic contrast of robust.py. Retain only a sole adequate, separated path.",
+    "reference_quantile": 0.999,
+    "epsilon": 0.1,
+    "alpha": 0.05,
+    "caveat": "This transfers the two-gate logic, NOT a frozen synthetic classifier or its calibration. Fitting, selecting the interval on these data, regularization, correlation and dimensionality error preclude an exact null law, nominal coverage or geological decision. Delta chi2 has no assumed Wilks law."
+  },
+  "results": {
+    "reported": {
+      "L2": {
+        "metrics": {
+          "n_data": 600,
+          "chi2_limit": 712.7830423864623,
+          "wrms_limit": 1.089941162316008,
+          "wrms_free": 53.11314557948095,
+          "chi2_free": 1692603.7400082822,
+          "adequate_free": false,
+          "wrms_te_free": 62.79393364512168,
+          "wrms_tm_free": 41.21813149654323,
+          "wrms_conn": 53.511077926573606,
+          "chi2_conn": 1718061.2765182997,
+          "adequate_conn": false,
+          "wrms_te_conn": 63.37735155016568,
+          "wrms_tm_conn": 41.354349616628895,
+          "wrms_disconn": 53.12564798982576,
+          "chi2_disconn": 1693400.6846033265,
+          "adequate_disconn": false,
+          "wrms_te_disconn": 62.87100379807995,
+          "wrms_tm_disconn": 41.13278291216839,
+          "delta_wrms": -0.38542993674784753,
+          "delta_chi2": -24660.59191497322,
+          "conn_minus_free_wrms": 0.3979323470926559,
+          "disconn_minus_free_wrms": 0.012502410344808368,
+          "conn_minus_free_chi2": 25457.536510017468,
+          "disconn_minus_free_chi2": 796.944595044246,
+          "path_distance_sigma": 96.17261383739007,
+          "analytic_lr_threshold": 0.0,
+          "gate1": "fail",
+          "gate2": "not_reached",
+          "verdict": "abstain_absolute_misfit"
+        },
+        "fits": {
+          "free": {
+            "wrms": 53.11314557948095,
+            "chi2": 1692603.7400082822,
+            "n_data": 600,
+            "bottleneck_ohm_m": 49.323915373058384,
+            "gap_min_ohm_m": 44.006560392524385,
+            "link_max_ohm_m": 68.57217973215987,
+            "anchor_rho_ohm_m": [
+              35.66592652930595,
+              49.323915373058384
+            ],
+            "rho_range_ohm_m": [
+              7.714556509770816,
+              5000.000000000004
+            ],
+            "steps": 60,
+            "stop": "iteration_limit",
+            "initial_wrms": 232.45176659139827,
+            "regularizer": 272.06510107901346,
+            "normalized_objective": 10956.235601818142,
+            "last_relative_reduction": 3.555866654458839e-07,
+            "wrms_last_five": [
+              53.11851554649756,
+              53.115691984261595,
+              53.11539999067445,
+              53.11359528313279,
+              53.11314557948095
+            ],
+            "lowest_wrms_on_accepted_trace": 53.11314557948095,
+            "projected_gradient": 0.1120661620302883,
+            "rejected_steps": 18.0,
+            "max_abs_replay_error": 0.0,
+            "abs_wrms_replay_error": 0.0,
+            "station_wrms": [
+              25.216200012431393,
+              19.025527728618275,
+              34.31719660026661,
+              69.24056916148645,
+              103.67788207079771,
+              70.4632686898751,
+              27.677639942350105,
+              12.459097000107759
+            ],
+            "period_wrms": [
+              95.40389147580773,
+              74.25216049398804,
+              95.98971505145195,
+              88.9373190254648,
+              77.64209297919996,
+              66.55438988127507,
+              59.236961979947694,
+              48.326708013947204,
+              37.08262605500342,
+              29.331652692189056,
+              25.24381704108735,
+              22.41185979625504,
+              22.168940412562378,
+              23.589056030476577,
+              16.035924410872983,
+              10.158887185880639,
+              5.922945400630991,
+              4.600303310941889,
+              3.788612867905268,
+              4.965657059179873
+            ],
+            "channel_wrms": [
+              [
+                79.77309570605999,
+                39.01806513305964
+              ],
+              [
+                35.54678009981461,
+                46.198432361586505
+              ]
+            ],
+            "phase_contribution_to_wrms": 30.235345869510763,
+            "fixed_earth_static_check": {
+              "add_to_predicted_ln_rho_a": [
+                [
+                  -0.04725935064672323,
+                  0.08362600905751175,
+                  0.06866813009002165,
+                  0.1080617736950648,
+                  -0.6058015408782513,
+                  0.4176034039403936,
+                  -0.04078116688724834,
+                  0.19050079073364623
+                ],
+                [
+                  0.005990121467032401,
+                  -0.0025838796146741795,
+                  -0.03213789460987193,
+                  0.016711491428721432,
+                  0.010045705096833333,
+                  0.004328121896635041,
+                  0.0014226371208336999,
+                  0.021512138783361813
+                ]
+              ],
+              "wrms": 45.10797437284709
+            },
+            "conductive_components": [
+              {
+                "cells": 1,
+                "area_km2": 0.12376247830663802,
+                "extent_x_km": [
+                  7.10089552988047,
+                  7.51343712423593
+                ],
+                "extent_depth_km": [
+                  0.7,
+                  1.0
+                ],
+                "min_rho_ohm_m": 9.452699270737476,
+                "min_at_x_depth_km": [
+                  7.3071663270582,
+                  0.85
+                ]
+              }
+            ]
+          },
+          "connected": {
+            "wrms": 53.511077926573606,
+            "chi2": 1718061.2765182997,
+            "n_data": 600,
+            "bottleneck_ohm_m": 10.000000000000002,
+            "gap_min_ohm_m": 10.000000000000002,
+            "link_max_ohm_m": 10.000000000000002,
+            "anchor_rho_ohm_m": [
+              10.000000000000002,
+              10.000000000000002
+            ],
+            "rho_range_ohm_m": [
+              9.320318876227608,
+              5000.000000000004
+            ],
+            "steps": 19,
+            "stop": "stable_objective_and_wrms",
+            "initial_wrms": 53.41742404518294,
+            "regularizer": 276.95899100874544,
+            "normalized_objective": 11124.230034148757,
+            "last_relative_reduction": 6.086334014554495e-07,
+            "wrms_last_five": [
+              53.50839688839387,
+              53.50832887204248,
+              53.510781685944615,
+              53.51126126115455,
+              53.5110779265736
+            ],
+            "lowest_wrms_on_accepted_trace": 53.41742404518294,
+            "projected_gradient": 1.1749859502917555,
+            "rejected_steps": 4.0,
+            "max_abs_replay_error": 0.0,
+            "abs_wrms_replay_error": 7.105427357601002e-15,
+            "station_wrms": [
+              25.26970551792617,
+              19.308035891405627,
+              36.19905104939655,
+              69.39184890320344,
+              103.76974337147097,
+              71.72693154078979,
+              26.936376054385942,
+              12.23971027561186
+            ],
+            "period_wrms": [
+              95.20962596370771,
+              74.91788651945133,
+              97.00532346455132,
+              90.07992901278698,
+              78.52781229758567,
+              67.11219468768525,
+              60.48184569074883,
+              50.5272738057637,
+              39.57762675825598,
+              30.677303727765487,
+              25.36295839623356,
+              20.767955506461547,
+              19.235887473026516,
+              19.656548986065594,
+              12.713947184828745,
+              7.898031300307109,
+              4.553909414163866,
+              3.928667756979427,
+              3.0114248211902868,
+              3.732828624151174
+            ],
+            "channel_wrms": [
+              [
+                80.1854549115044,
+                40.04585121659521
+              ],
+              [
+                34.30812240447692,
+                47.36366963726707
+              ]
+            ],
+            "phase_contribution_to_wrms": 31.012043632957564,
+            "fixed_earth_static_check": {
+              "add_to_predicted_ln_rho_a": [
+                [
+                  -0.05061333265157981,
+                  0.10380675467679351,
+                  0.08020417569164577,
+                  0.09913218936982543,
+                  -0.599005548294364,
+                  0.4471672995706689,
+                  -0.0402592748047448,
+                  0.1743994605926676
+                ],
+                [
+                  0.006180202142262808,
+                  -0.003398939898553412,
+                  -0.036063938906470895,
+                  0.020869248184641174,
+                  0.010198152150635324,
+                  0.0039080910019204,
+                  0.0016513598722098066,
+                  0.022619592674068056
+                ]
+              ],
+              "wrms": 45.248644643657165
+            }
+          },
+          "disconnected": {
+            "wrms": 53.12564798982576,
+            "chi2": 1693400.6846033265,
+            "n_data": 600,
+            "bottleneck_ohm_m": 100.00000000000004,
+            "gap_min_ohm_m": 100.00000000000004,
+            "link_max_ohm_m": 100.00000000000004,
+            "anchor_rho_ohm_m": [
+              10.000000000000002,
+              10.000000000000002
+            ],
+            "rho_range_ohm_m": [
+              7.916652086595413,
+              5000.000000000004
+            ],
+            "steps": 9,
+            "stop": "stable_objective_and_wrms",
+            "initial_wrms": 53.11505590815351,
+            "regularizer": 284.86303390320575,
+            "normalized_objective": 11012.073565018924,
+            "last_relative_reduction": 6.648370279860316e-07,
+            "wrms_last_five": [
+              53.12596217050133,
+              53.125201265111635,
+              53.125885917786604,
+              53.12587290472902,
+              53.12564798982575
+            ],
+            "lowest_wrms_on_accepted_trace": 53.11404146635826,
+            "projected_gradient": 0.36333874481610806,
+            "rejected_steps": 2.0,
+            "max_abs_replay_error": 0.0,
+            "abs_wrms_replay_error": 7.105427357601002e-15,
+            "station_wrms": [
+              25.24578460795445,
+              18.86289463512611,
+              34.49849824431947,
+              69.3371653390833,
+              103.52017082807382,
+              70.73023325456174,
+              27.312413367060397,
+              12.417143093623515
+            ],
+            "period_wrms": [
+              95.34834987684756,
+              74.29553930230456,
+              96.12457087490074,
+              89.1299765275761,
+              77.79449672753258,
+              66.61687170191787,
+              59.3422083022275,
+              48.59805414039852,
+              37.334583975132084,
+              29.393869922308557,
+              25.081011140308497,
+              21.928407528549933,
+              21.473692248058512,
+              22.74220583840204,
+              15.492204644412967,
+              9.885179126968287,
+              5.800667241611669,
+              4.539384862979287,
+              3.7039073388610055,
+              4.89316087987286
+            ],
+            "channel_wrms": [
+              [
+                79.8028607749178,
+                39.204969701499
+              ],
+              [
+                35.405847648624736,
+                46.15449720754759
+              ]
+            ],
+            "phase_contribution_to_wrms": 30.27898306489574,
+            "fixed_earth_static_check": {
+              "add_to_predicted_ln_rho_a": [
+                [
+                  -0.047513288867002346,
+                  0.08551087358744756,
+                  0.06880057330912571,
+                  0.10752439360342829,
+                  -0.6042649398148798,
+                  0.4236143759146566,
+                  -0.04051297885030698,
+                  0.18959204696371276
+                ],
+                [
+                  0.006003504281647494,
+                  -0.0027723369697892106,
+                  -0.03208375184735426,
+                  0.01733845073994105,
+                  0.010057206329011241,
+                  0.004280227262882383,
+                  0.0014300662381742447,
+                  0.02225067629160112
+                ]
+              ],
+              "wrms": 45.06873039127774
+            }
+          }
+        },
+        "last_five_delta_wrms_range": [
+          -0.38605999604291696,
+          -0.3823667015411516
+        ],
+        "normalized_objective_minus_free": {
+          "connected": 167.99443233061538,
+          "disconnected": 55.837963200781815
+        },
+        "any_accepted_iterate_adequate": false,
+        "refined_replay": {
+          "metrics": {
+            "n_data": 600,
+            "chi2_limit": 712.7830423864623,
+            "wrms_limit": 1.089941162316008,
+            "wrms_free": 53.5904924787664,
+            "chi2_free": 1723164.5304700306,
+            "adequate_free": false,
+            "wrms_te_free": 63.41303836624736,
+            "wrms_tm_free": 41.50503985535099,
+            "wrms_conn": 53.99935556223582,
+            "chi2_conn": 1749558.2406820613,
+            "adequate_conn": false,
+            "wrms_te_conn": 64.01578062135057,
+            "wrms_tm_conn": 41.63941202409873,
+            "wrms_disconn": 53.60218671196009,
+            "chi2_disconn": 1723916.6521822982,
+            "adequate_disconn": false,
+            "wrms_te_disconn": 63.489097200480884,
+            "wrms_tm_disconn": 41.41887706439598,
+            "delta_wrms": -0.3971688502757331,
+            "delta_chi2": -25641.58849976305,
+            "conn_minus_free_wrms": 0.40886308346942,
+            "disconn_minus_free_wrms": 0.011694233193686898,
+            "conn_minus_free_chi2": 26393.71021203068,
+            "disconn_minus_free_chi2": 752.1217122676317,
+            "path_distance_sigma": 96.6666412784809,
+            "analytic_lr_threshold": 0.0,
+            "gate1": "fail",
+            "gate2": "not_reached",
+            "verdict": "abstain_absolute_misfit"
+          },
+          "rms_change_in_sigma_by_case_mode": [
+            [
+              2.1233008409969063,
+              4.52468004342036
+            ],
+            [
+              2.073470373187597,
+              4.435396259768907
+            ],
+            [
+              2.11506674043215,
+              4.5082993184278175
+            ]
+          ],
+          "max_abs_change_in_sigma": 25.921392190859493,
+          "same_verdict": true,
+          "same_delta_sign": true
+        }
+      },
+      "L1_IRLS": {
+        "metrics": {
+          "n_data": 600,
+          "chi2_limit": 712.7830423864623,
+          "wrms_limit": 1.089941162316008,
+          "wrms_free": 52.569026085954974,
+          "chi2_free": 1658101.502175489,
+          "adequate_free": false,
+          "wrms_te_free": 61.972048149839615,
+          "wrms_tm_free": 41.066656247685756,
+          "wrms_conn": 52.96805401477406,
+          "chi2_conn": 1683368.8476672133,
+          "adequate_conn": false,
+          "wrms_te_conn": 62.63857513766945,
+          "wrms_tm_conn": 41.080876292340456,
+          "wrms_disconn": 52.55604389421833,
+          "chi2_disconn": 1657282.649886602,
+          "adequate_disconn": false,
+          "wrms_te_disconn": 61.997464659210785,
+          "wrms_tm_disconn": 40.9949981760204,
+          "delta_wrms": -0.4120101205557347,
+          "delta_chi2": -26086.197780611226,
+          "conn_minus_free_wrms": 0.39902792881908766,
+          "disconn_minus_free_wrms": -0.012982191736647053,
+          "conn_minus_free_chi2": 25267.34549172432,
+          "disconn_minus_free_chi2": -818.8522888869047,
+          "path_distance_sigma": 144.02988345348263,
+          "analytic_lr_threshold": 0.0,
+          "gate1": "fail",
+          "gate2": "not_reached",
+          "verdict": "abstain_absolute_misfit"
+        },
+        "fits": {
+          "free": {
+            "wrms": 52.569026085954974,
+            "chi2": 1658101.502175489,
+            "n_data": 600,
+            "bottleneck_ohm_m": 77.32494152299661,
+            "gap_min_ohm_m": 71.14943951103291,
+            "link_max_ohm_m": 78.2924193359105,
+            "anchor_rho_ohm_m": [
+              55.3239825235736,
+              77.32494152299661
+            ],
+            "rho_range_ohm_m": [
+              2.5100655785056976,
+              5000.000000000004
+            ],
+            "steps": 54,
+            "stop": "stable_objective_and_wrms",
+            "initial_wrms": 53.11314557948095,
+            "regularizer": 401.8572617614966,
+            "normalized_objective": 11274.254253475352,
+            "last_relative_reduction": 1.6524502988168877e-08,
+            "wrms_last_five": [
+              52.56836455155828,
+              52.568817488165614,
+              52.5695013329818,
+              52.5692131979232,
+              52.569026085954974
+            ],
+            "lowest_wrms_on_accepted_trace": 52.5673011400378,
+            "projected_gradient": 0.8208644658802111,
+            "rejected_steps": 12.0,
+            "max_abs_replay_error": 0.0,
+            "abs_wrms_replay_error": 0.0,
+            "station_wrms": [
+              24.811659279147356,
+              20.062131407251535,
+              32.30741473564648,
+              68.51862613065498,
+              103.83312353203677,
+              67.96730815934598,
+              29.1361299867777,
+              12.85112071615995
+            ],
+            "period_wrms": [
+              95.24001727604147,
+              72.41906624992296,
+              94.26911648292197,
+              87.59776981961899,
+              76.61456079301927,
+              65.60841646478374,
+              58.557164708924724,
+              47.47546342835836,
+              36.38396894205115,
+              28.595795900267838,
+              24.82980402277128,
+              23.08586749172736,
+              23.850037063008724,
+              26.176082169683298,
+              17.976593046275013,
+              11.35276906427769,
+              6.619407852347354,
+              5.1061286220256,
+              4.337904525129397,
+              5.455771794935176
+            ],
+            "channel_wrms": [
+              [
+                78.56187981921568,
+                38.847143306080994
+              ],
+              [
+                35.646461858281995,
+                45.85052090998775
+              ]
+            ],
+            "phase_contribution_to_wrms": 30.04734102529048,
+            "fixed_earth_static_check": {
+              "add_to_predicted_ln_rho_a": [
+                [
+                  -0.0444636735111346,
+                  0.07990374728366968,
+                  0.04554958121260358,
+                  0.12643122757136802,
+                  -0.5894821689578995,
+                  0.3923791993439256,
+                  -0.040294491139978815,
+                  0.1155474217197966
+                ],
+                [
+                  0.007039635798333823,
+                  -0.0007651764845385068,
+                  -0.020102560134957932,
+                  0.0047088198479420425,
+                  0.009904653165505444,
+                  0.0036640308359433688,
+                  0.0011550406419076282,
+                  0.03893371600905528
+                ]
+              ],
+              "wrms": 45.089355974695515
+            },
+            "conductive_components": [
+              {
+                "cells": 1,
+                "area_km2": 0.12376247830663802,
+                "extent_x_km": [
+                  7.10089552988047,
+                  7.51343712423593
+                ],
+                "extent_depth_km": [
+                  0.7,
+                  1.0
+                ],
+                "min_rho_ohm_m": 2.5100655785056976,
+                "min_at_x_depth_km": [
+                  7.3071663270582,
+                  0.85
+                ]
+              }
+            ]
+          },
+          "connected": {
+            "wrms": 52.96805401477406,
+            "chi2": 1683368.8476672133,
+            "n_data": 600,
+            "bottleneck_ohm_m": 10.000000000000002,
+            "gap_min_ohm_m": 10.000000000000002,
+            "link_max_ohm_m": 10.000000000000002,
+            "anchor_rho_ohm_m": [
+              10.000000000000002,
+              10.000000000000002
+            ],
+            "rho_range_ohm_m": [
+              3.216578084057369,
+              5000.000000000004
+            ],
+            "steps": 24,
+            "stop": "stable_objective_and_wrms",
+            "initial_wrms": 52.91411871311957,
+            "regularizer": 439.8165069497213,
+            "normalized_objective": 11573.401282484338,
+            "last_relative_reduction": 9.418347578504793e-07,
+            "wrms_last_five": [
+              52.96829437889403,
+              52.967701897617886,
+              52.96846128973091,
+              52.96807188896965,
+              52.96805401477405
+            ],
+            "lowest_wrms_on_accepted_trace": 52.91411871311957,
+            "projected_gradient": 6.607704634467247,
+            "rejected_steps": 5.0,
+            "max_abs_replay_error": 0.0,
+            "abs_wrms_replay_error": 1.4210854715202004e-14,
+            "station_wrms": [
+              25.143197991476445,
+              20.282790310778065,
+              34.42407244780735,
+              68.06474716982535,
+              103.37159233168056,
+              70.4527131013869,
+              27.951791168279644,
+              12.882145623148048
+            ],
+            "period_wrms": [
+              94.57392433594806,
+              73.83557376465706,
+              95.5073325447005,
+              89.09143208907916,
+              77.7882754840014,
+              66.08164858583054,
+              59.930502670040156,
+              50.24626889157865,
+              39.45009414805885,
+              30.410904831557694,
+              24.959764942699792,
+              20.485081296771696,
+              19.299989398477017,
+              20.350424386726523,
+              13.46515068534291,
+              8.499883734100198,
+              4.968209139136716,
+              4.243366928170402,
+              3.468453278425721,
+              4.200008976752807
+            ],
+            "channel_wrms": [
+              [
+                78.96003176601052,
+                40.15589090115598
+              ],
+              [
+                34.1848761244331,
+                46.9752172773083
+              ]
+            ],
+            "phase_contribution_to_wrms": 30.89970312282897,
+            "fixed_earth_static_check": {
+              "add_to_predicted_ln_rho_a": [
+                [
+                  -0.04898220837822513,
+                  0.11120952813874899,
+                  0.07732739367971711,
+                  0.10580869763821549,
+                  -0.5808437355319072,
+                  0.43753056286129177,
+                  -0.043553323522736484,
+                  0.1434522149538413
+                ],
+                [
+                  0.00663987174215873,
+                  -0.005511853063034262,
+                  -0.03000906738162076,
+                  0.012467129881146725,
+                  0.009902832743905524,
+                  0.003163274385594143,
+                  0.00202115563743325,
+                  0.03817210377355909
+                ]
+              ],
+              "wrms": 45.03996757323374
+            }
+          },
+          "disconnected": {
+            "wrms": 52.55604389421833,
+            "chi2": 1657282.649886602,
+            "n_data": 600,
+            "bottleneck_ohm_m": 100.00000000000004,
+            "gap_min_ohm_m": 100.00000000000004,
+            "link_max_ohm_m": 100.00000000000004,
+            "anchor_rho_ohm_m": [
+              10.000000000000002,
+              10.000000000000002
+            ],
+            "rho_range_ohm_m": [
+              2.5849564309683197,
+              5000.000000000004
+            ],
+            "steps": 12,
+            "stop": "stable_objective_and_wrms",
+            "initial_wrms": 52.55044686445868,
+            "regularizer": 430.2954668513614,
+            "normalized_objective": 11383.233118841003,
+            "last_relative_reduction": 8.894953302807096e-07,
+            "wrms_last_five": [
+              52.55700669078467,
+              52.55543256953275,
+              52.556341916669155,
+              52.55614041946736,
+              52.556043894218334
+            ],
+            "lowest_wrms_on_accepted_trace": 52.54593560577045,
+            "projected_gradient": 0.7089796579670171,
+            "rejected_steps": 4.0,
+            "max_abs_replay_error": 0.0,
+            "abs_wrms_replay_error": 7.105427357601002e-15,
+            "station_wrms": [
+              24.851130548389982,
+              19.84141120192095,
+              32.37015154258134,
+              68.52554411074034,
+              103.68144303502605,
+              68.21629083226901,
+              28.855205808901125,
+              12.824690845548728
+            ],
+            "period_wrms": [
+              95.19707111191549,
+              72.48628517668871,
+              94.24376342453989,
+              87.59323520559052,
+              76.66909507346442,
+              65.5623155581049,
+              58.513793285453765,
+              47.61286314664708,
+              36.61876986514871,
+              28.84443338927724,
+              24.87492338286708,
+              22.861072949732367,
+              23.488653351727702,
+              25.731587290895657,
+              17.693576343328118,
+              11.226320873043395,
+              6.556171752854711,
+              5.007188609946135,
+              4.264565310759747,
+              5.429953470922037
+            ],
+            "channel_wrms": [
+              [
+                78.56925554480262,
+                38.91327962888366
+              ],
+              [
+                35.644811382029914,
+                45.7233766518106
+              ]
+            ],
+            "phase_contribution_to_wrms": 30.02028690701936,
+            "fixed_earth_static_check": {
+              "add_to_predicted_ln_rho_a": [
+                [
+                  -0.044722282012234466,
+                  0.0839196635759456,
+                  0.04787271852798255,
+                  0.12588532949736464,
+                  -0.5892734120364301,
+                  0.39338768219231907,
+                  -0.04121475993620509,
+                  0.11568672563485863
+                ],
+                [
+                  0.007014945968682282,
+                  -0.0015196573458887645,
+                  -0.02092783196275012,
+                  0.004933407100121228,
+                  0.00989182033590014,
+                  0.0036532065539371223,
+                  0.0011409204591076062,
+                  0.03891812489331075
+                ]
+              ],
+              "wrms": 45.05397101688628
+            }
+          }
+        },
+        "last_five_delta_wrms_range": [
+          -0.41302872019816306,
+          -0.4106952068332177
+        ],
+        "normalized_objective_minus_free": {
+          "connected": 299.14702900898556,
+          "disconnected": 108.97886536565056
+        },
+        "any_accepted_iterate_adequate": false,
+        "refined_replay": {
+          "metrics": {
+            "n_data": 600,
+            "chi2_limit": 712.7830423864623,
+            "wrms_limit": 1.089941162316008,
+            "wrms_free": 53.20802437278705,
+            "chi2_free": 1698656.3145930606,
+            "adequate_free": false,
+            "wrms_te_free": 62.70679352851997,
+            "wrms_tm_free": 41.59381877973905,
+            "wrms_conn": 53.64062650208617,
+            "chi2_conn": 1726390.0869217855,
+            "adequate_conn": false,
+            "wrms_te_conn": 63.39889666025312,
+            "wrms_tm_conn": 41.65589424481444,
+            "wrms_disconn": 53.19583918333867,
+            "chi2_disconn": 1697878.3838517778,
+            "adequate_disconn": false,
+            "wrms_te_disconn": 62.733562717084745,
+            "wrms_tm_disconn": 41.52221961385075,
+            "delta_wrms": -0.4447873187475011,
+            "delta_chi2": -28511.70307000773,
+            "conn_minus_free_wrms": 0.43260212929912,
+            "disconn_minus_free_wrms": -0.012185189448381095,
+            "conn_minus_free_chi2": 27733.772328724852,
+            "disconn_minus_free_chi2": -777.9307412828784,
+            "path_distance_sigma": 145.3176768980189,
+            "analytic_lr_threshold": 0.0,
+            "gate1": "fail",
+            "gate2": "not_reached",
+            "verdict": "abstain_absolute_misfit"
+          },
+          "rms_change_in_sigma_by_case_mode": [
+            [
+              2.422620714106432,
+              5.412529780772485
+            ],
+            [
+              2.3907711954207533,
+              5.494818951614063
+            ],
+            [
+              2.423582403946501,
+              5.406491555677084
+            ]
+          ],
+          "max_abs_change_in_sigma": 35.21717099430585,
+          "same_verdict": true,
+          "same_delta_sign": true
+        }
+      }
+    },
+    "5pct": {
+      "L2": {
+        "metrics": {
+          "n_data": 600,
+          "chi2_limit": 712.7830423864623,
+          "wrms_limit": 1.089941162316008,
+          "wrms_free": 6.272620018195102,
+          "chi2_free": 23607.45713559715,
+          "adequate_free": false,
+          "wrms_te_free": 7.5494565457873914,
+          "wrms_tm_free": 4.658028515218827,
+          "wrms_conn": 6.2744437703065845,
+          "chi2_conn": 23621.18677604347,
+          "adequate_conn": false,
+          "wrms_te_conn": 7.552231300487999,
+          "wrms_tm_conn": 4.658443048638416,
+          "wrms_disconn": 6.26320369855431,
+          "chi2_disconn": 23536.632341750636,
+          "adequate_disconn": false,
+          "wrms_te_disconn": 7.521687441303631,
+          "wrms_tm_disconn": 4.677569793653973,
+          "delta_wrms": -0.011240071752274261,
+          "delta_chi2": -84.55443429283332,
+          "conn_minus_free_wrms": 0.0018237521114823352,
+          "disconn_minus_free_wrms": -0.009416319640791926,
+          "conn_minus_free_chi2": 13.729640446319536,
+          "disconn_minus_free_chi2": -70.82479384651378,
+          "path_distance_sigma": 6.813547348071594,
+          "analytic_lr_threshold": 0.0,
+          "gate1": "fail",
+          "gate2": "not_reached",
+          "verdict": "abstain_absolute_misfit"
+        },
+        "fits": {
+          "free": {
+            "wrms": 6.272620018195102,
+            "chi2": 23607.45713559715,
+            "n_data": 600,
+            "bottleneck_ohm_m": 15.46683189536231,
+            "gap_min_ohm_m": 15.46683189536231,
+            "link_max_ohm_m": 15.46683189536231,
+            "anchor_rho_ohm_m": [
+              6.970149075136424,
+              7.642755357334993
+            ],
+            "rho_range_ohm_m": [
+              0.9621888147866847,
+              5000.000000000004
+            ],
+            "steps": 60,
+            "stop": "iteration_limit",
+            "initial_wrms": 13.447565504495746,
+            "regularizer": 555.6896896878912,
+            "normalized_objective": 32038.77797436104,
+            "last_relative_reduction": 1.939094297187527e-05,
+            "wrms_last_five": [
+              6.2729716829355295,
+              6.273110269355368,
+              6.272712424300406,
+              6.272519848073041,
+              6.272620018195102
+            ],
+            "lowest_wrms_on_accepted_trace": 6.272519848073041,
+            "projected_gradient": 4.613383862142648,
+            "rejected_steps": 16.0,
+            "max_abs_replay_error": 0.0,
+            "abs_wrms_replay_error": 0.0,
+            "station_wrms": [
+              2.2582164728039094,
+              2.1472204112150775,
+              5.5287273765674465,
+              6.421401803285392,
+              11.107108993121006,
+              8.683747526683321,
+              2.8716218964753484,
+              5.833683943909349
+            ],
+            "period_wrms": [
+              6.9820958904854,
+              5.7554832185137155,
+              6.186680319622317,
+              7.122448271731357,
+              7.9675418444337405,
+              8.260964987047744,
+              7.659420130124002,
+              8.130795424894643,
+              7.1752436991737,
+              7.631691313058866,
+              6.537309415883986,
+              5.9983402052352695,
+              5.5276033366061395,
+              5.716343775379076,
+              4.898512060730181,
+              3.9388861290571846,
+              2.733899086287334,
+              3.077772286624149,
+              1.989172737671545,
+              2.3750940309440334
+            ],
+            "channel_wrms": [
+              [
+                9.303068989511699,
+                5.238463099979795
+              ],
+              [
+                5.078879061672715,
+                4.195169457135903
+              ]
+            ],
+            "phase_contribution_to_wrms": 3.3556274533958583,
+            "fixed_earth_static_check": {
+              "add_to_predicted_ln_rho_a": [
+                [
+                  -0.12581715751588649,
+                  0.09637489756384987,
+                  0.3453206393313485,
+                  0.20493852949149802,
+                  -0.9297440867125873,
+                  0.32010155882657404,
+                  -0.0504498079226291,
+                  0.04537516372557031
+                ],
+                [
+                  0.008980179979967294,
+                  -0.0022238798341605616,
+                  -0.008883917056405429,
+                  0.011712821094613564,
+                  0.04527147816777164,
+                  0.006569321052396171,
+                  0.0019431040557012938,
+                  0.0038792937864927527
+                ]
+              ],
+              "wrms": 5.309617987949016
+            },
+            "conductive_components": [
+              {
+                "cells": 8,
+                "area_km2": 3.725372706062789,
+                "extent_x_km": [
+                  3.964363204580873,
+                  6.2431129436173425
+                ],
+                "extent_depth_km": [
+                  2.55,
+                  4.5
+                ],
+                "min_rho_ohm_m": 2.0220699247370533,
+                "min_at_x_depth_km": [
+                  5.526202359427536,
+                  2.9749999999999996
+                ]
+              },
+              {
+                "cells": 3,
+                "area_km2": 1.375021489046813,
+                "extent_x_km": [
+                  -0.2,
+                  1.050019535497103
+                ],
+                "extent_depth_km": [
+                  3.4,
+                  4.5
+                ],
+                "min_rho_ohm_m": 5.233254663777248,
+                "min_at_x_depth_km": [
+                  -0.009904985594133026,
+                  3.95
+                ]
+              },
+              {
+                "cells": 3,
+                "area_km2": 0.5291475840466909,
+                "extent_x_km": [
+                  3.964363204580873,
+                  5.287232164697601
+                ],
+                "extent_depth_km": [
+                  1.0,
+                  1.4
+                ],
+                "min_rho_ohm_m": 2.7856407315093126,
+                "min_at_x_depth_km": [
+                  4.1478572951793655,
+                  1.2
+                ]
+              }
+            ]
+          },
+          "connected": {
+            "wrms": 6.2744437703065845,
+            "chi2": 23621.18677604347,
+            "n_data": 600,
+            "bottleneck_ohm_m": 10.000000000000002,
+            "gap_min_ohm_m": 10.000000000000002,
+            "link_max_ohm_m": 10.000000000000002,
+            "anchor_rho_ohm_m": [
+              8.090395687391467,
+              8.807021183781604
+            ],
+            "rho_range_ohm_m": [
+              1.0033630864628253,
+              5000.000000000004
+            ],
+            "steps": 7,
+            "stop": "stable_objective_and_wrms",
+            "initial_wrms": 6.275720386324089,
+            "regularizer": 554.554932074052,
+            "normalized_objective": 32051.579363969544,
+            "last_relative_reduction": 3.035377521221072e-06,
+            "wrms_last_five": [
+              6.274457651124398,
+              6.274501368482204,
+              6.274427084242203,
+              6.2743897034535365,
+              6.2744437703065845
+            ],
+            "lowest_wrms_on_accepted_trace": 6.274272470589238,
+            "projected_gradient": 5.726918433526265,
+            "rejected_steps": 3.0,
+            "max_abs_replay_error": 0.0,
+            "abs_wrms_replay_error": 0.0,
+            "station_wrms": [
+              2.253704716291421,
+              2.167057184062378,
+              5.5566794326963285,
+              6.4147743599991465,
+              11.102157800949112,
+              8.685983136494068,
+              2.8689761384435797,
+              5.827919090848804
+            ],
+            "period_wrms": [
+              6.974763089229731,
+              5.750928899447276,
+              6.1860311740524345,
+              7.123444475587394,
+              7.9683380252537095,
+              8.25984042756821,
+              7.655178917243888,
+              8.122303784707189,
+              7.163360654990699,
+              7.629749070505284,
+              6.558301555180036,
+              6.0356391372864735,
+              5.564150886513006,
+              5.7308356566934755,
+              4.895003692567527,
+              3.9299542959952145,
+              2.7200775430722666,
+              3.071738061470279,
+              1.9746114695814116,
+              2.338562595509837
+            ],
+            "channel_wrms": [
+              [
+                9.309111561485505,
+                5.235726995170601
+              ],
+              [
+                5.072751323539953,
+                4.203495840885155
+              ]
+            ],
+            "phase_contribution_to_wrms": 3.357164519810467,
+            "fixed_earth_static_check": {
+              "add_to_predicted_ln_rho_a": [
+                [
+                  -0.12610385682056022,
+                  0.09818948387550074,
+                  0.3494677160244741,
+                  0.20517999876404006,
+                  -0.9290287737133166,
+                  0.3201921214262414,
+                  -0.050918696990836176,
+                  0.044102714625844926
+                ],
+                [
+                  0.00883528248634674,
+                  -0.002535505823190441,
+                  -0.010505452145482161,
+                  0.010790640072959276,
+                  0.04443693810783071,
+                  0.00499758361846383,
+                  0.0012609697029228122,
+                  0.0035471990733440353
+                ]
+              ],
+              "wrms": 5.309640527061653
+            }
+          },
+          "disconnected": {
+            "wrms": 6.26320369855431,
+            "chi2": 23536.632341750636,
+            "n_data": 600,
+            "bottleneck_ohm_m": 100.00000000000004,
+            "gap_min_ohm_m": 100.00000000000004,
+            "link_max_ohm_m": 100.00000000000004,
+            "anchor_rho_ohm_m": [
+              10.000000000000002,
+              5.312865302386597
+            ],
+            "rho_range_ohm_m": [
+              0.8851087948552163,
+              5000.000000000004
+            ],
+            "steps": 41,
+            "stop": "stable_objective_and_wrms",
+            "initial_wrms": 6.305684352195785,
+            "regularizer": 608.6513863769271,
+            "normalized_objective": 32161.17364394942,
+            "last_relative_reduction": 6.908064410504622e-07,
+            "wrms_last_five": [
+              6.263780251959072,
+              6.263559436159807,
+              6.263283655291315,
+              6.263222737116032,
+              6.26320369855431
+            ],
+            "lowest_wrms_on_accepted_trace": 6.26320369855431,
+            "projected_gradient": 4.886242211192254,
+            "rejected_steps": 12.0,
+            "max_abs_replay_error": 0.0,
+            "abs_wrms_replay_error": 0.0,
+            "station_wrms": [
+              2.1224786233817694,
+              2.095583217124971,
+              5.412226909977038,
+              6.46047002859178,
+              11.138474701064528,
+              8.691020727140648,
+              2.8903244519718307,
+              5.827281420312515
+            ],
+            "period_wrms": [
+              7.036202080752917,
+              5.783656944541238,
+              6.183287611010559,
+              7.112762596550776,
+              7.961590738366844,
+              8.269031485676711,
+              7.689188530992294,
+              8.15677756294879,
+              7.164256795980314,
+              7.561165314615752,
+              6.404954056011912,
+              5.864280850399027,
+              5.474880560831373,
+              5.738341609901576,
+              4.928686048199388,
+              3.9808998370856217,
+              2.751899911767163,
+              3.0935908180758127,
+              2.0037237235266048,
+              2.367915211709741
+            ],
+            "channel_wrms": [
+              [
+                9.268199691803563,
+                5.220348494323136
+              ],
+              [
+                5.166183586394212,
+                4.131569375029201
+              ]
+            ],
+            "phase_contribution_to_wrms": 3.3287348911734096,
+            "fixed_earth_static_check": {
+              "add_to_predicted_ln_rho_a": [
+                [
+                  -0.1052935371070131,
+                  0.08626153368507859,
+                  0.32516055038540365,
+                  0.20538958257686366,
+                  -0.9308000424888887,
+                  0.3211986550351428,
+                  -0.05098525260614201,
+                  0.03512490818059753
+                ],
+                [
+                  0.008975610294296934,
+                  -0.0011284828960754837,
+                  -0.0065317053616083375,
+                  0.010921150666557541,
+                  0.04352650810408153,
+                  0.007298088229143381,
+                  0.0012187916630874863,
+                  0.0036993950765209695
+                ]
+              ],
+              "wrms": 5.316223860375745
+            }
+          }
+        },
+        "last_five_delta_wrms_range": [
+          -0.011297669927893494,
+          -0.010609451494464572
+        ],
+        "normalized_objective_minus_free": {
+          "connected": 12.801389608503086,
+          "disconnected": 122.39566958837895
+        },
+        "any_accepted_iterate_adequate": false,
+        "refined_replay": {
+          "metrics": {
+            "n_data": 600,
+            "chi2_limit": 712.7830423864623,
+            "wrms_limit": 1.089941162316008,
+            "wrms_free": 6.286111813318091,
+            "chi2_free": 23709.121037722358,
+            "adequate_free": false,
+            "wrms_te_free": 7.570456728058702,
+            "wrms_tm_free": 4.66032063142283,
+            "wrms_conn": 6.288113951493965,
+            "chi2_conn": 23724.226240183823,
+            "adequate_conn": false,
+            "wrms_te_conn": 7.573589451782414,
+            "wrms_tm_conn": 4.660632676986703,
+            "wrms_disconn": 6.277124384136733,
+            "chi2_disconn": 23641.37432035437,
+            "adequate_disconn": false,
+            "wrms_te_disconn": 7.54311741889821,
+            "wrms_tm_disconn": 4.680380398275585,
+            "delta_wrms": -0.010989567357231778,
+            "delta_chi2": -82.85191982945253,
+            "conn_minus_free_wrms": 0.002002138175873469,
+            "disconn_minus_free_wrms": -0.008987429181358308,
+            "conn_minus_free_chi2": 15.105202461465524,
+            "disconn_minus_free_chi2": -67.746717367987,
+            "path_distance_sigma": 6.926410682053767,
+            "analytic_lr_threshold": 0.0,
+            "gate1": "fail",
+            "gate2": "not_reached",
+            "verdict": "abstain_absolute_misfit"
+          },
+          "rms_change_in_sigma_by_case_mode": [
+            [
+              0.08745008373361328,
+              0.21602561706211565
+            ],
+            [
+              0.08784364006803086,
+              0.2149305486075902
+            ],
+            [
+              0.08547526644615382,
+              0.22068697069245222
+            ]
+          ],
+          "max_abs_change_in_sigma": 0.8526671736433933,
+          "same_verdict": true,
+          "same_delta_sign": true
+        }
+      },
+      "L1_IRLS": {
+        "metrics": {
+          "n_data": 600,
+          "chi2_limit": 712.7830423864623,
+          "wrms_limit": 1.089941162316008,
+          "wrms_free": 6.219208573733021,
+          "chi2_free": 23207.133170156594,
+          "adequate_free": false,
+          "wrms_te_free": 7.471002797148998,
+          "wrms_tm_free": 4.641252823557502,
+          "wrms_conn": 6.221386996469971,
+          "chi2_conn": 23223.393695907387,
+          "adequate_conn": false,
+          "wrms_te_conn": 7.477812179547065,
+          "wrms_tm_conn": 4.636123092316341,
+          "wrms_disconn": 6.219449861200415,
+          "chi2_disconn": 23208.933945591518,
+          "adequate_disconn": false,
+          "wrms_te_disconn": 7.4652888449608445,
+          "wrms_tm_disconn": 4.651083273096164,
+          "delta_wrms": -0.0019371352695563004,
+          "delta_chi2": -14.459750315869314,
+          "conn_minus_free_wrms": 0.0021784227369501252,
+          "disconn_minus_free_wrms": 0.00024128746739382478,
+          "conn_minus_free_chi2": 16.260525750793022,
+          "disconn_minus_free_chi2": 1.8007754349237075,
+          "path_distance_sigma": 4.513798384052451,
+          "analytic_lr_threshold": 0.0,
+          "gate1": "fail",
+          "gate2": "not_reached",
+          "verdict": "abstain_absolute_misfit"
+        },
+        "fits": {
+          "free": {
+            "wrms": 6.219208573733021,
+            "chi2": 23207.133170156594,
+            "n_data": 600,
+            "bottleneck_ohm_m": 14.380139549420312,
+            "gap_min_ohm_m": 14.380139549420312,
+            "link_max_ohm_m": 14.380139549420312,
+            "anchor_rho_ohm_m": [
+              10.581040687997346,
+              11.13406900401586
+            ],
+            "rho_range_ohm_m": [
+              0.5787158261064324,
+              5000.000000000004
+            ],
+            "steps": 36,
+            "stop": "stable_objective_and_wrms",
+            "initial_wrms": 6.272620018195102,
+            "regularizer": 746.5382952507898,
+            "normalized_objective": 32296.566605294836,
+            "last_relative_reduction": 8.983596440637065e-06,
+            "wrms_last_five": [
+              6.218980117511696,
+              6.2193895835783755,
+              6.219162781497701,
+              6.219180811024469,
+              6.21920857373302
+            ],
+            "lowest_wrms_on_accepted_trace": 6.217643710237973,
+            "projected_gradient": 2.359599920131469,
+            "rejected_steps": 12.0,
+            "max_abs_replay_error": 0.0,
+            "abs_wrms_replay_error": 8.881784197001252e-16,
+            "station_wrms": [
+              2.1541569315092364,
+              2.028168205543387,
+              5.513001032776647,
+              6.432408610862956,
+              11.036900551713552,
+              8.592817633085996,
+              2.816604477795292,
+              5.757100853931846
+            ],
+            "period_wrms": [
+              6.948485826138398,
+              5.639405458494711,
+              6.047817091947619,
+              7.000794049735273,
+              7.883985557025569,
+              8.211626148122093,
+              7.669195797944496,
+              8.193314524562837,
+              7.22013876835818,
+              7.588787119875445,
+              6.394328776698023,
+              5.826164677959589,
+              5.4458684999633835,
+              5.686604249119262,
+              4.789551531656401,
+              3.9442033656027196,
+              2.7248913155115018,
+              3.0044367849043,
+              2.024948470348644,
+              2.430558856801608
+            ],
+            "channel_wrms": [
+              [
+                9.20974085769567,
+                5.178072896754868
+              ],
+              [
+                5.035604078042982,
+                4.210124358443331
+              ]
+            ],
+            "phase_contribution_to_wrms": 3.3368243150361248,
+            "fixed_earth_static_check": {
+              "add_to_predicted_ln_rho_a": [
+                [
+                  -0.12129244300848883,
+                  0.10701077615864774,
+                  0.333164104879586,
+                  0.22207396461630424,
+                  -0.9182001124265978,
+                  0.3137006843181925,
+                  -0.05927773659734205,
+                  0.04508253661493373
+                ],
+                [
+                  0.009902510361558738,
+                  -0.004139315699557431,
+                  -0.005388661115201426,
+                  0.003585427192596082,
+                  0.046565708291953806,
+                  0.0017419874263660154,
+                  0.0032934402071931206,
+                  0.00510827335644379
+                ]
+              ],
+              "wrms": 5.268518958594515
+            },
+            "conductive_components": [
+              {
+                "cells": 3,
+                "area_km2": 0.5291475840466909,
+                "extent_x_km": [
+                  3.964363204580873,
+                  5.287232164697601
+                ],
+                "extent_depth_km": [
+                  1.0,
+                  1.4
+                ],
+                "min_rho_ohm_m": 2.485336676697387,
+                "min_at_x_depth_km": [
+                  4.1478572951793655,
+                  1.2
+                ]
+              },
+              {
+                "cells": 1,
+                "area_km2": 0.4182090316929074,
+                "extent_x_km": [
+                  -0.2,
+                  0.18019002881173396
+                ],
+                "extent_depth_km": [
+                  3.4,
+                  4.5
+                ],
+                "min_rho_ohm_m": 9.625665355685571,
+                "min_at_x_depth_km": [
+                  -0.009904985594133026,
+                  3.95
+                ]
+              },
+              {
+                "cells": 1,
+                "area_km2": 0.4062493310408902,
+                "extent_x_km": [
+                  5.765172554157472,
+                  6.2431129436173425
+                ],
+                "extent_depth_km": [
+                  2.55,
+                  3.4
+                ],
+                "min_rho_ohm_m": 0.5787158261064324,
+                "min_at_x_depth_km": [
+                  6.004142748887407,
+                  2.9749999999999996
+                ]
+              }
+            ]
+          },
+          "connected": {
+            "wrms": 6.221386996469971,
+            "chi2": 23223.393695907387,
+            "n_data": 600,
+            "bottleneck_ohm_m": 10.000000000000002,
+            "gap_min_ohm_m": 10.000000000000002,
+            "link_max_ohm_m": 10.000000000000002,
+            "anchor_rho_ohm_m": [
+              9.575980370448994,
+              10.000000000000002
+            ],
+            "rho_range_ohm_m": [
+              0.5663286927109543,
+              5000.000000000004
+            ],
+            "steps": 14,
+            "stop": "stable_objective_and_wrms",
+            "initial_wrms": 6.222376382911638,
+            "regularizer": 742.5991429228947,
+            "normalized_objective": 32301.346902836747,
+            "last_relative_reduction": 2.4114726078217075e-06,
+            "wrms_last_five": [
+              6.2215130552919735,
+              6.221607850678677,
+              6.221471286284356,
+              6.22141274707464,
+              6.22138699646997
+            ],
+            "lowest_wrms_on_accepted_trace": 6.22138699646997,
+            "projected_gradient": 1.5075112223773885,
+            "rejected_steps": 4.0,
+            "max_abs_replay_error": 0.0,
+            "abs_wrms_replay_error": 8.881784197001252e-16,
+            "station_wrms": [
+              2.1741392451334742,
+              2.056523551283512,
+              5.550430495579909,
+              6.41479855792317,
+              11.03300812627883,
+              8.588446523693968,
+              2.8045544424043194,
+              5.756420373189684
+            ],
+            "period_wrms": [
+              6.937115975891422,
+              5.632074084589564,
+              6.049807067678355,
+              7.006211442612077,
+              7.8905805228245525,
+              8.213501476852898,
+              7.659574332002093,
+              8.177388401805443,
+              7.205266412001953,
+              7.600464618205414,
+              6.445700361825601,
+              5.886259765452777,
+              5.4722378061712345,
+              5.671373690113547,
+              4.765406433035366,
+              3.930161649665798,
+              2.7126597359073674,
+              2.994731135685926,
+              2.012133558430789,
+              2.4110833169396346
+            ],
+            "channel_wrms": [
+              [
+                9.219835847195062,
+                5.17976610822746
+              ],
+              [
+                5.005571331207235,
+                4.234563767664142
+              ]
+            ],
+            "phase_contribution_to_wrms": 3.3452020581108313,
+            "fixed_earth_static_check": {
+              "add_to_predicted_ln_rho_a": [
+                [
+                  -0.12600096374322423,
+                  0.10807491309004393,
+                  0.3388378538411608,
+                  0.2222825973793102,
+                  -0.9180422900216841,
+                  0.3146361604062433,
+                  -0.05748260104015603,
+                  0.04617514108968305
+                ],
+                [
+                  0.010137791373134019,
+                  -0.0042353604371209545,
+                  -0.005916907073267505,
+                  0.0037170305614696404,
+                  0.046769235775907525,
+                  0.0016219290707191834,
+                  0.0034212813599366547,
+                  0.005227362109027191
+                ]
+              ],
+              "wrms": 5.265673038981297
+            }
+          },
+          "disconnected": {
+            "wrms": 6.219449861200415,
+            "chi2": 23208.933945591518,
+            "n_data": 600,
+            "bottleneck_ohm_m": 100.00000000000004,
+            "gap_min_ohm_m": 100.00000000000004,
+            "link_max_ohm_m": 100.00000000000004,
+            "anchor_rho_ohm_m": [
+              10.000000000000002,
+              7.649576097353151
+            ],
+            "rho_range_ohm_m": [
+              0.6438295674443255,
+              5000.000000000004
+            ],
+            "steps": 17,
+            "stop": "stable_objective_and_wrms",
+            "initial_wrms": 6.243157304354305,
+            "regularizer": 780.64280781916,
+            "normalized_objective": 32435.25901975173,
+            "last_relative_reduction": 4.767127265936644e-06,
+            "wrms_last_five": [
+              6.219768559379691,
+              6.2194964911690835,
+              6.219502900216024,
+              6.2194718488684275,
+              6.219449861200413
+            ],
+            "lowest_wrms_on_accepted_trace": 6.2193761514310815,
+            "projected_gradient": 1.0042956058405554,
+            "rejected_steps": 7.0,
+            "max_abs_replay_error": 0.0,
+            "abs_wrms_replay_error": 1.7763568394002505e-15,
+            "station_wrms": [
+              2.1845439458112934,
+              1.9754592224747554,
+              5.479766960624268,
+              6.454593183523687,
+              11.044946088002652,
+              8.596828887486401,
+              2.8078729851618474,
+              5.7621130885973715
+            ],
+            "period_wrms": [
+              6.975463690752003,
+              5.655758745663378,
+              6.041236786867737,
+              6.985039009197799,
+              7.866754904850491,
+              8.204540664763849,
+              7.678858450740638,
+              8.209809629901656,
+              7.240684939691082,
+              7.596008865290115,
+              6.364185854803172,
+              5.770224024643815,
+              5.393120408961004,
+              5.673635739347106,
+              4.825624558742424,
+              3.9848469306163663,
+              2.763988736405956,
+              3.022508473005662,
+              2.0385428788934137,
+              2.4903336074559594
+            ],
+            "channel_wrms": [
+              [
+                9.194921374531486,
+                5.18791827167484
+              ],
+              [
+                5.071369055609724,
+                4.188838398452965
+              ]
+            ],
+            "phase_contribution_to_wrms": 3.3339489768865564,
+            "fixed_earth_static_check": {
+              "add_to_predicted_ln_rho_a": [
+                [
+                  -0.12029048969930807,
+                  0.09767969231008314,
+                  0.32695232876688896,
+                  0.22351434919991658,
+                  -0.9186030622439557,
+                  0.3108068919213978,
+                  -0.05987407344242418,
+                  0.04614114517273872
+                ],
+                [
+                  0.009478934373729651,
+                  -0.004227734853757557,
+                  -0.0042993127815641,
+                  0.003523910066299716,
+                  0.046255609650025495,
+                  0.0021062999096815574,
+                  0.00329086049121554,
+                  0.005208954215664074
+                ]
+              ],
+              "wrms": 5.275404960847491
+            }
+          }
+        },
+        "last_five_delta_wrms_range": [
+          -0.0021579894782641773,
+          -0.0016184370902792011
+        ],
+        "normalized_objective_minus_free": {
+          "connected": 4.780297541910841,
+          "disconnected": 138.69241445689477
+        },
+        "any_accepted_iterate_adequate": false,
+        "refined_replay": {
+          "metrics": {
+            "n_data": 600,
+            "chi2_limit": 712.7830423864623,
+            "wrms_limit": 1.089941162316008,
+            "wrms_free": 6.235048254278349,
+            "chi2_free": 23325.496039907695,
+            "adequate_free": false,
+            "wrms_te_free": 7.4954418814330905,
+            "wrms_tm_free": 4.644351888952617,
+            "wrms_conn": 6.237338611422935,
+            "chi2_conn": 23342.635772128433,
+            "adequate_conn": false,
+            "wrms_te_conn": 7.502486872703347,
+            "wrms_tm_conn": 4.6391245544831765,
+            "wrms_disconn": 6.235098101026187,
+            "chi2_disconn": 23325.868997652222,
+            "adequate_disconn": false,
+            "wrms_te_disconn": 7.489384836497314,
+            "wrms_tm_disconn": 4.654246601726737,
+            "delta_wrms": -0.0022405103967475526,
+            "delta_chi2": -16.76677447621114,
+            "conn_minus_free_wrms": 0.0022903571445853643,
+            "disconn_minus_free_wrms": 4.9846747837811733e-05,
+            "conn_minus_free_chi2": 17.139732220737642,
+            "disconn_minus_free_chi2": 0.3729577445265022,
+            "path_distance_sigma": 4.604847975827062,
+            "analytic_lr_threshold": 0.0,
+            "gate1": "fail",
+            "gate2": "not_reached",
+            "verdict": "abstain_absolute_misfit"
+          },
+          "rms_change_in_sigma_by_case_mode": [
+            [
+              0.10484942035688131,
+              0.17554600799969708
+            ],
+            [
+              0.1049035224649697,
+              0.17551251439323043
+            ],
+            [
+              0.10414102443098498,
+              0.1771206719033733
+            ]
+          ],
+          "max_abs_change_in_sigma": 0.5389810407158357,
+          "same_verdict": true,
+          "same_delta_sign": true
+        }
+      }
+    },
+    "10pct": {
+      "L2": {
+        "metrics": {
+          "n_data": 600,
+          "chi2_limit": 712.7830423864623,
+          "wrms_limit": 1.089941162316008,
+          "wrms_free": 3.3688158309446257,
+          "chi2_free": 6809.352061693877,
+          "adequate_free": false,
+          "wrms_te_free": 3.9834976521021983,
+          "wrms_tm_free": 2.6133477880570233,
+          "wrms_conn": 3.367236128064273,
+          "chi2_conn": 6802.967485284767,
+          "adequate_conn": false,
+          "wrms_te_conn": 3.9815430735779427,
+          "wrms_tm_conn": 2.61225439755129,
+          "wrms_disconn": 3.3619969169551442,
+          "chi2_disconn": 6781.813961769536,
+          "adequate_disconn": false,
+          "wrms_te_disconn": 3.9667731289562367,
+          "wrms_tm_disconn": 2.621212979256463,
+          "delta_wrms": -0.0052392111091288385,
+          "delta_chi2": -21.153523515230518,
+          "conn_minus_free_wrms": -0.0015797028803525848,
+          "disconn_minus_free_wrms": -0.006818913989481423,
+          "conn_minus_free_chi2": -6.3845764091101955,
+          "disconn_minus_free_chi2": -27.538099924340713,
+          "path_distance_sigma": 3.2998479512571626,
+          "analytic_lr_threshold": 0.3132534154313986,
+          "gate1": "fail",
+          "gate2": "not_reached",
+          "verdict": "abstain_absolute_misfit"
+        },
+        "fits": {
+          "free": {
+            "wrms": 3.3688158309446257,
+            "chi2": 6809.352061693877,
+            "n_data": 600,
+            "bottleneck_ohm_m": 11.907204444877364,
+            "gap_min_ohm_m": 11.355066349213033,
+            "link_max_ohm_m": 11.907204444877364,
+            "anchor_rho_ohm_m": [
+              5.954860528481825,
+              11.907204444877364
+            ],
+            "rho_range_ohm_m": [
+              0.5960109214416105,
+              5000.000000000004
+            ],
+            "steps": 60,
+            "stop": "iteration_limit",
+            "initial_wrms": 7.496794807535302,
+            "regularizer": 619.4485118027712,
+            "normalized_objective": 33382.70048343771,
+            "last_relative_reduction": 2.6756342418998713e-05,
+            "wrms_last_five": [
+              3.3694269083237587,
+              3.369242290351997,
+              3.3690341269245545,
+              3.36875244683951,
+              3.3688158309446252
+            ],
+            "lowest_wrms_on_accepted_trace": 3.36875244683951,
+            "projected_gradient": 4.867157001583562,
+            "rejected_steps": 17.0,
+            "max_abs_replay_error": 0.0,
+            "abs_wrms_replay_error": 4.440892098500626e-16,
+            "station_wrms": [
+              1.2060111312020083,
+              1.262223221341246,
+              3.1197295215515783,
+              3.2570740192424643,
+              5.712921194710584,
+              4.480143928774677,
+              1.7767683959243696,
+              3.6616413594023007
+            ],
+            "period_wrms": [
+              3.8070827557839637,
+              3.2059488275793546,
+              3.374667282439419,
+              3.6287264829774757,
+              4.030639325531518,
+              4.255507279228897,
+              4.03077990692893,
+              4.245426179662232,
+              3.724915248698948,
+              3.9208419846530265,
+              3.360730754757993,
+              3.070565555947499,
+              2.793554338306467,
+              2.988260931271183,
+              2.7664663744286164,
+              2.5523405527293868,
+              2.3144682757625694,
+              2.617263365667676,
+              1.7554218485702384,
+              2.0300683972590203
+            ],
+            "channel_wrms": [
+              [
+                4.899060418287593,
+                2.7813151756993006
+              ],
+              [
+                2.778565150642235,
+                2.4369548675183887
+              ]
+            ],
+            "phase_contribution_to_wrms": 1.8489499136602372,
+            "fixed_earth_static_check": {
+              "add_to_predicted_ln_rho_a": [
+                [
+                  -0.13429590608024203,
+                  0.10319473685915596,
+                  0.3969209965143668,
+                  0.1925939111475014,
+                  -0.9207524053002141,
+                  0.2824017455846643,
+                  -0.05805428321076898,
+                  0.04265354437819287
+                ],
+                [
+                  0.00761998772261895,
+                  -0.002613288441757398,
+                  -0.009368624905475168,
+                  0.012606598263118647,
+                  0.04357829871609442,
+                  0.008952229589972403,
+                  0.002507462682846657,
+                  0.004157517280302783
+                ]
+              ],
+              "wrms": 2.8822035041149143
+            },
+            "conductive_components": [
+              {
+                "cells": 9,
+                "area_km2": 3.85673941681389,
+                "extent_x_km": [
+                  2.8890581431601303,
+                  5.765172554157472
+                ],
+                "extent_depth_km": [
+                  2.55,
+                  4.5
+                ],
+                "min_rho_ohm_m": 2.280862188982589,
+                "min_at_x_depth_km": [
+                  5.526202359427536,
+                  2.9749999999999996
+                ]
+              },
+              {
+                "cells": 4,
+                "area_km2": 1.880757106154146,
+                "extent_x_km": [
+                  -0.2,
+                  1.5097791874128599
+                ],
+                "extent_depth_km": [
+                  3.4,
+                  4.5
+                ],
+                "min_rho_ohm_m": 4.316027341426323,
+                "min_at_x_depth_km": [
+                  -0.009904985594133026,
+                  3.95
+                ]
+              },
+              {
+                "cells": 3,
+                "area_km2": 0.5291475840466909,
+                "extent_x_km": [
+                  3.964363204580873,
+                  5.287232164697601
+                ],
+                "extent_depth_km": [
+                  1.0,
+                  1.4
+                ],
+                "min_rho_ohm_m": 2.8465722140617657,
+                "min_at_x_depth_km": [
+                  4.1478572951793655,
+                  1.2
+                ]
+              },
+              {
+                "cells": 1,
+                "area_km2": 0.44689787689550226,
+                "extent_x_km": [
+                  7.92597871859139,
+                  8.332249515769119
+                ],
+                "extent_depth_km": [
+                  3.4,
+                  4.5
+                ],
+                "min_rho_ohm_m": 9.220971781971567,
+                "min_at_x_depth_km": [
+                  8.129114117180254,
+                  3.95
+                ]
+              }
+            ]
+          },
+          "connected": {
+            "wrms": 3.367236128064273,
+            "chi2": 6802.967485284767,
+            "n_data": 600,
+            "bottleneck_ohm_m": 10.000000000000002,
+            "gap_min_ohm_m": 10.000000000000002,
+            "link_max_ohm_m": 10.000000000000002,
+            "anchor_rho_ohm_m": [
+              5.975437001033041,
+              10.000000000000002
+            ],
+            "rho_range_ohm_m": [
+              1.033028790713372,
+              5000.000000000004
+            ],
+            "steps": 20,
+            "stop": "stable_objective_and_wrms",
+            "initial_wrms": 3.368721215660474,
+            "regularizer": 623.1322702861154,
+            "normalized_objective": 33368.45849653698,
+            "last_relative_reduction": 9.980545497279003e-06,
+            "wrms_last_five": [
+              3.367357387628021,
+              3.367201407474058,
+              3.367242296655601,
+              3.3672563191180833,
+              3.3672361280642726
+            ],
+            "lowest_wrms_on_accepted_trace": 3.367201407474058,
+            "projected_gradient": 2.01383822791275,
+            "rejected_steps": 4.0,
+            "max_abs_replay_error": 0.0,
+            "abs_wrms_replay_error": 4.440892098500626e-16,
+            "station_wrms": [
+              1.200607974165489,
+              1.277787359920871,
+              3.1201861125958184,
+              3.2580065407354404,
+              5.711210439668347,
+              4.478957477258783,
+              1.7753650045740266,
+              3.6496524156037515
+            ],
+            "period_wrms": [
+              3.8045614493039843,
+              3.203155826354953,
+              3.369789293310177,
+              3.6265649445175256,
+              4.029836230262801,
+              4.250813842455886,
+              4.026590050583315,
+              4.245791628616376,
+              3.725933667872964,
+              3.919028578666215,
+              3.357575613349839,
+              3.0668905236025767,
+              2.79244295572744,
+              2.987220491978715,
+              2.7602684018284322,
+              2.5524006308934375,
+              2.3240870669617966,
+              2.62772471018666,
+              1.7533229814868163,
+              2.016094303111233
+            ],
+            "channel_wrms": [
+              [
+                4.894598294682384,
+                2.783572888789748
+              ],
+              [
+                2.7787890971771123,
+                2.434353554531822
+              ]
+            ],
+            "phase_contribution_to_wrms": 1.8489426205041501,
+            "fixed_earth_static_check": {
+              "add_to_predicted_ln_rho_a": [
+                [
+                  -0.13261931361678436,
+                  0.10218998438660969,
+                  0.39648523847220557,
+                  0.19302068230377536,
+                  -0.9197270196407887,
+                  0.2847267203257894,
+                  -0.05679857553846616,
+                  0.04261162198146922
+                ],
+                [
+                  0.0080241438989982,
+                  -0.001984801466800763,
+                  -0.009184841200728041,
+                  0.011512600579617194,
+                  0.042103625167523355,
+                  0.0057614067444792865,
+                  0.0014819487366897362,
+                  0.004075629701386577
+                ]
+              ],
+              "wrms": 2.881144443870554
+            }
+          },
+          "disconnected": {
+            "wrms": 3.3619969169551442,
+            "chi2": 6781.813961769536,
+            "n_data": 600,
+            "bottleneck_ohm_m": 100.00000000000004,
+            "gap_min_ohm_m": 100.00000000000004,
+            "link_max_ohm_m": 100.00000000000004,
+            "anchor_rho_ohm_m": [
+              10.000000000000002,
+              7.343813229126385
+            ],
+            "rho_range_ohm_m": [
+              0.6285165076039994,
+              5000.000000000004
+            ],
+            "steps": 34,
+            "stop": "stable_objective_and_wrms",
+            "initial_wrms": 3.3962726302785238,
+            "regularizer": 687.1932055356503,
+            "normalized_objective": 33528.69491420807,
+            "last_relative_reduction": 9.649577719095248e-07,
+            "wrms_last_five": [
+              3.3621073427457167,
+              3.362100168933233,
+              3.362002612293038,
+              3.361986394301016,
+              3.3619969169551442
+            ],
+            "lowest_wrms_on_accepted_trace": 3.361986394301016,
+            "projected_gradient": 2.477291925295578,
+            "rejected_steps": 9.0,
+            "max_abs_replay_error": 0.0,
+            "abs_wrms_replay_error": 0.0,
+            "station_wrms": [
+              1.1328520982260581,
+              1.2457473813624114,
+              3.038498012829213,
+              3.276741737569645,
+              5.734483201644306,
+              4.488991495349944,
+              1.7803604202381407,
+              3.654447639837459
+            ],
+            "period_wrms": [
+              3.832933803419218,
+              3.220577761239103,
+              3.3721629547668845,
+              3.6239085068876293,
+              4.0301542229845335,
+              4.262318589298815,
+              4.0469443588623415,
+              4.26220882618614,
+              3.7247595100865674,
+              3.888886896639188,
+              3.291559315741048,
+              2.989231478313344,
+              2.7426584923677013,
+              2.9789170496855997,
+              2.7640653400650814,
+              2.5441162185981936,
+              2.3298379393365067,
+              2.637936034206189,
+              1.7696058578528575,
+              2.0199589312691995
+            ],
+            "channel_wrms": [
+              [
+                4.876816191116579,
+                2.77258759127312
+              ],
+              [
+                2.827376122305116,
+                2.397385915588887
+              ]
+            ],
+            "phase_contribution_to_wrms": 1.8326688994159344,
+            "fixed_earth_static_check": {
+              "add_to_predicted_ln_rho_a": [
+                [
+                  -0.10969322257377616,
+                  0.09225225099419246,
+                  0.3724740023717866,
+                  0.1921261512979442,
+                  -0.9220930419788339,
+                  0.2862262739763819,
+                  -0.05500202310883704,
+                  0.03401839724613413
+                ],
+                [
+                  0.007559247316421652,
+                  -0.000771087078948926,
+                  -0.006308553489157297,
+                  0.011182393206556592,
+                  0.041184173541610185,
+                  0.007615169658895252,
+                  0.0013798648367484914,
+                  0.0035738656312872662
+                ]
+              ],
+              "wrms": 2.886263183664386
+            }
+          }
+        },
+        "last_five_delta_wrms_range": [
+          -0.005370993327004747,
+          -0.0050940647283415075
+        ],
+        "normalized_objective_minus_free": {
+          "connected": -14.24198690072808,
+          "disconnected": 145.99443077036267
+        },
+        "any_accepted_iterate_adequate": false,
+        "refined_replay": {
+          "metrics": {
+            "n_data": 600,
+            "chi2_limit": 712.7830423864623,
+            "wrms_limit": 1.089941162316008,
+            "wrms_free": 3.3750399227604504,
+            "chi2_free": 6834.536688136121,
+            "adequate_free": false,
+            "wrms_te_free": 3.9933793289317636,
+            "wrms_tm_free": 2.6143279242884265,
+            "wrms_conn": 3.373546248272263,
+            "chi2_conn": 6828.488573539116,
+            "adequate_conn": false,
+            "wrms_te_conn": 3.9915377275437574,
+            "wrms_tm_conn": 2.6132843603516513,
+            "wrms_disconn": 3.3683865659640744,
+            "chi2_disconn": 6807.61683466035,
+            "adequate_disconn": false,
+            "wrms_te_disconn": 3.9765887534571496,
+            "wrms_tm_disconn": 2.6227462708795533,
+            "delta_wrms": -0.005159682308188529,
+            "delta_chi2": -20.871738878766337,
+            "conn_minus_free_wrms": -0.0014936744881874908,
+            "disconn_minus_free_wrms": -0.00665335679637602,
+            "conn_minus_free_chi2": -6.048114597004314,
+            "disconn_minus_free_chi2": -26.91985347577065,
+            "path_distance_sigma": 3.362481609951374,
+            "analytic_lr_threshold": 0.21389694405068843,
+            "gate1": "fail",
+            "gate2": "not_reached",
+            "verdict": "abstain_absolute_misfit"
+          },
+          "rms_change_in_sigma_by_case_mode": [
+            [
+              0.04218764370649093,
+              0.11119219480798025
+            ],
+            [
+              0.04217928404258137,
+              0.11110503074635134
+            ],
+            [
+              0.04075331870643269,
+              0.11365251388670142
+            ]
+          ],
+          "max_abs_change_in_sigma": 0.43590273770424126,
+          "same_verdict": true,
+          "same_delta_sign": true
+        }
+      },
+      "L1_IRLS": {
+        "metrics": {
+          "n_data": 600,
+          "chi2_limit": 712.7830423864623,
+          "wrms_limit": 1.089941162316008,
+          "wrms_free": 3.3380695529903197,
+          "chi2_free": 6685.625004360596,
+          "adequate_free": false,
+          "wrms_te_free": 3.9384326087386876,
+          "wrms_tm_free": 2.602722664370093,
+          "wrms_conn": 3.3379150820421613,
+          "chi2_conn": 6685.006256954717,
+          "adequate_conn": false,
+          "wrms_te_conn": 3.9383973300545967,
+          "wrms_tm_conn": 2.6023798071126882,
+          "wrms_disconn": 3.341065767580441,
+          "chi2_disconn": 6697.63227797873,
+          "adequate_disconn": false,
+          "wrms_te_disconn": 3.9378601699371125,
+          "wrms_tm_disconn": 2.611263718703767,
+          "delta_wrms": 0.003150685538279685,
+          "delta_chi2": 12.626021024012516,
+          "conn_minus_free_wrms": -0.0001544709481584583,
+          "disconn_minus_free_wrms": 0.0029962145901212267,
+          "conn_minus_free_chi2": -0.6187474058788212,
+          "disconn_minus_free_chi2": 12.007273618133695,
+          "path_distance_sigma": 2.226589203689448,
+          "analytic_lr_threshold": 1.4062225067953187,
+          "gate1": "fail",
+          "gate2": "not_reached",
+          "verdict": "abstain_absolute_misfit"
+        },
+        "fits": {
+          "free": {
+            "wrms": 3.3380695529903197,
+            "chi2": 6685.625004360596,
+            "n_data": 600,
+            "bottleneck_ohm_m": 10.293605868252277,
+            "gap_min_ohm_m": 10.293605868252277,
+            "link_max_ohm_m": 10.293605868252277,
+            "anchor_rho_ohm_m": [
+              8.233892485311596,
+              9.186700983001215
+            ],
+            "rho_range_ohm_m": [
+              0.09035064071133268,
+              5000.000000000004
+            ],
+            "steps": 33,
+            "stop": "stable_objective_and_wrms",
+            "initial_wrms": 3.3688158309446252,
+            "regularizer": 791.0812802380213,
+            "normalized_objective": 33507.68427692786,
+            "last_relative_reduction": 5.295704304297821e-06,
+            "wrms_last_five": [
+              3.3383741676466334,
+              3.3382521064100437,
+              3.3380449875041007,
+              3.338054069812677,
+              3.3380695529903197
+            ],
+            "lowest_wrms_on_accepted_trace": 3.3380449875041007,
+            "projected_gradient": 3.72407048970663,
+            "rejected_steps": 9.0,
+            "max_abs_replay_error": 0.0,
+            "abs_wrms_replay_error": 0.0,
+            "station_wrms": [
+              1.210557685493118,
+              1.1144594600570399,
+              3.1338040946068,
+              3.259879771054804,
+              5.671402281529788,
+              4.427586256893799,
+              1.780513598659891,
+              3.596165254719974
+            ],
+            "period_wrms": [
+              3.7741051790742666,
+              3.1255232569297733,
+              3.2777430368080194,
+              3.5491222686538375,
+              3.983783329594745,
+              4.233176352572126,
+              4.030624025974393,
+              4.265033432634395,
+              3.749626704175273,
+              3.923621999188509,
+              3.320021071722775,
+              2.995861759243527,
+              2.7492667921514813,
+              2.9788022044633555,
+              2.740259204022451,
+              2.4816610733787443,
+              2.2808733887319623,
+              2.5798138210780763,
+              1.7728599182443534,
+              2.0889597505855226
+            ],
+            "channel_wrms": [
+              [
+                4.841823825997528,
+                2.753042837508186
+              ],
+              [
+                2.757348497464167,
+                2.438310849498814
+              ]
+            ],
+            "phase_contribution_to_wrms": 1.8387906803072194,
+            "fixed_earth_static_check": {
+              "add_to_predicted_ln_rho_a": [
+                [
+                  -0.14167749993667783,
+                  0.09563462949821715,
+                  0.38487793348720284,
+                  0.2147675594288056,
+                  -0.9075086442676447,
+                  0.2771670185518565,
+                  -0.07220757471738412,
+                  0.04146772162447996
+                ],
+                [
+                  0.008958498483784102,
+                  -0.002023772320077156,
+                  -0.004907225076325035,
+                  0.0031031142682917813,
+                  0.04397881181547227,
+                  0.0022321311525435933,
+                  0.003205231127328745,
+                  0.004605178092831068
+                ]
+              ],
+              "wrms": 2.858078366624517
+            },
+            "conductive_components": [
+              {
+                "cells": 9,
+                "area_km2": 3.9762245141788575,
+                "extent_x_km": [
+                  2.8890581431601303,
+                  5.765172554157472
+                ],
+                "extent_depth_km": [
+                  2.55,
+                  4.5
+                ],
+                "min_rho_ohm_m": 0.7294085110337462,
+                "min_at_x_depth_km": [
+                  5.526202359427536,
+                  2.9749999999999996
+                ]
+              },
+              {
+                "cells": 4,
+                "area_km2": 1.880757106154146,
+                "extent_x_km": [
+                  -0.2,
+                  1.5097791874128599
+                ],
+                "extent_depth_km": [
+                  3.4,
+                  4.5
+                ],
+                "min_rho_ohm_m": 7.395554760349894,
+                "min_at_x_depth_km": [
+                  -0.009904985594133026,
+                  3.95
+                ]
+              },
+              {
+                "cells": 2,
+                "area_km2": 0.33797142826274196,
+                "extent_x_km": [
+                  3.964363204580873,
+                  4.809291775237728
+                ],
+                "extent_depth_km": [
+                  1.0,
+                  1.4
+                ],
+                "min_rho_ohm_m": 2.25146066714324,
+                "min_at_x_depth_km": [
+                  4.570321580507793,
+                  1.2
+                ]
+              },
+              {
+                "cells": 1,
+                "area_km2": 0.16501663774218397,
+                "extent_x_km": [
+                  7.10089552988047,
+                  7.51343712423593
+                ],
+                "extent_depth_km": [
+                  1.0,
+                  1.4
+                ],
+                "min_rho_ohm_m": 6.523499549840659,
+                "min_at_x_depth_km": [
+                  7.3071663270582,
+                  1.2
+                ]
+              }
+            ]
+          },
+          "connected": {
+            "wrms": 3.3379150820421613,
+            "chi2": 6685.006256954717,
+            "n_data": 600,
+            "bottleneck_ohm_m": 10.000000000000002,
+            "gap_min_ohm_m": 10.000000000000002,
+            "link_max_ohm_m": 10.000000000000002,
+            "anchor_rho_ohm_m": [
+              8.341752255324584,
+              9.140135613868846
+            ],
+            "rho_range_ohm_m": [
+              0.09430360989733345,
+              5000.000000000004
+            ],
+            "steps": 7,
+            "stop": "stable_objective_and_wrms",
+            "initial_wrms": 3.3380543851757434,
+            "regularizer": 791.6590832425629,
+            "normalized_objective": 33507.187243680826,
+            "last_relative_reduction": 2.3562957507383686e-07,
+            "wrms_last_five": [
+              3.337966375423497,
+              3.337994399240465,
+              3.3379310831360773,
+              3.3379277838462698,
+              3.3379150820421613
+            ],
+            "lowest_wrms_on_accepted_trace": 3.3379150820421613,
+            "projected_gradient": 2.4095038524763903,
+            "rejected_steps": 2.0,
+            "max_abs_replay_error": 0.0,
+            "abs_wrms_replay_error": 0.0,
+            "station_wrms": [
+              1.2110609766054223,
+              1.1143057343440086,
+              3.1349469134241983,
+              3.259708068525034,
+              5.670812868745085,
+              4.426588583401465,
+              1.78077536645988,
+              3.5960064463610535
+            ],
+            "period_wrms": [
+              3.773220094887467,
+              3.124670092186945,
+              3.277172054839111,
+              3.548864186208798,
+              3.983569751757828,
+              4.233010607089275,
+              4.0306453977911785,
+              4.265050825292484,
+              3.7494145076031,
+              3.9234091947992282,
+              3.3205146106432264,
+              2.9970995659682536,
+              2.7505116000133043,
+              2.9789662199217264,
+              2.7393350881289336,
+              2.480887074408992,
+              2.280373280233662,
+              2.579735433184966,
+              1.7723946758317284,
+              2.0878730543018733
+            ],
+            "channel_wrms": [
+              [
+                4.8416494470094955,
+                2.753248570513566
+              ],
+              [
+                2.7557132431159546,
+                2.4394273595766465
+              ]
+            ],
+            "phase_contribution_to_wrms": 1.8392378539551437,
+            "fixed_earth_static_check": {
+              "add_to_predicted_ln_rho_a": [
+                [
+                  -0.1419663221197897,
+                  0.0958154810436761,
+                  0.3851872512497485,
+                  0.21470539704988614,
+                  -0.9074325237992611,
+                  0.27719894587990984,
+                  -0.07188734487146943,
+                  0.041382820315829634
+                ],
+                [
+                  0.009052788922948283,
+                  -0.002136794543566284,
+                  -0.004692774923586116,
+                  0.003199203578069442,
+                  0.044153524801013866,
+                  0.001957050735171074,
+                  0.0032872837098825054,
+                  0.004809048907000612
+                ]
+              ],
+              "wrms": 2.8578010277164996
+            }
+          },
+          "disconnected": {
+            "wrms": 3.341065767580441,
+            "chi2": 6697.63227797873,
+            "n_data": 600,
+            "bottleneck_ohm_m": 100.00000000000004,
+            "gap_min_ohm_m": 100.00000000000004,
+            "link_max_ohm_m": 100.00000000000004,
+            "anchor_rho_ohm_m": [
+              8.158229512738922,
+              6.451798307592418
+            ],
+            "rho_range_ohm_m": [
+              0.12163796036918613,
+              5000.000000000004
+            ],
+            "steps": 13,
+            "stop": "stable_objective_and_wrms",
+            "initial_wrms": 3.3596797425010054,
+            "regularizer": 833.021332088983,
+            "normalized_objective": 33729.940663169364,
+            "last_relative_reduction": 4.027850745269568e-06,
+            "wrms_last_five": [
+              3.3413828360805193,
+              3.341237540901381,
+              3.341041418724229,
+              3.3410668153369687,
+              3.341065767580441
+            ],
+            "lowest_wrms_on_accepted_trace": 3.341041418724229,
+            "projected_gradient": 2.4338229261108424,
+            "rejected_steps": 4.0,
+            "max_abs_replay_error": 0.0,
+            "abs_wrms_replay_error": 0.0,
+            "station_wrms": [
+              1.2166440844073185,
+              1.1022015918295625,
+              3.1226297226299073,
+              3.265901814610033,
+              5.67316175226969,
+              4.443205939640402,
+              1.7785389524559658,
+              3.603553833128088
+            ],
+            "period_wrms": [
+              3.785353004163038,
+              3.1332358637733413,
+              3.2806636242157277,
+              3.548632732672706,
+              3.9826311661750515,
+              4.237216065562438,
+              4.042996675953717,
+              4.279803510946314,
+              3.7613101712409054,
+              3.9214472199004606,
+              3.2937617032379816,
+              2.9513658367193565,
+              2.699856901965883,
+              2.9547500631893757,
+              2.7488345236401677,
+              2.5104093303493435,
+              2.327079130327103,
+              2.615121452026377,
+              1.8158505889118512,
+              2.1624623802717866
+            ],
+            "channel_wrms": [
+              [
+                4.839598643308565,
+                2.7553167526874627
+              ],
+              [
+                2.7909840898125573,
+                2.4182233618196673
+              ]
+            ],
+            "phase_contribution_to_wrms": 1.8330012708186125,
+            "fixed_earth_static_check": {
+              "add_to_predicted_ln_rho_a": [
+                [
+                  -0.13668749993451948,
+                  0.08915623084520748,
+                  0.3795236236465986,
+                  0.21529457833695528,
+                  -0.9077174921359605,
+                  0.27855678099915643,
+                  -0.07142900683053899,
+                  0.038895080580387126
+                ],
+                [
+                  0.008463203880299546,
+                  -0.0014327321330480105,
+                  -0.004070500453723176,
+                  0.002850698052037903,
+                  0.04342757579299781,
+                  0.0015738604445896896,
+                  0.0035966239533596206,
+                  0.0049158427239560775
+                ]
+              ],
+              "wrms": 2.8644627764550488
+            }
+          }
+        },
+        "last_five_delta_wrms_range": [
+          0.0030470194837644016,
+          0.003467754038358084
+        ],
+        "normalized_objective_minus_free": {
+          "connected": -0.4970332470329595,
+          "disconnected": 222.25638624150452
+        },
+        "any_accepted_iterate_adequate": false,
+        "refined_replay": {
+          "metrics": {
+            "n_data": 600,
+            "chi2_limit": 712.7830423864623,
+            "wrms_limit": 1.089941162316008,
+            "wrms_free": 3.3455739677702323,
+            "chi2_free": 6715.719104293114,
+            "adequate_free": false,
+            "wrms_te_free": 3.9501187893151286,
+            "wrms_tm_free": 2.6042833751232397,
+            "wrms_conn": 3.3454129045093253,
+            "chi2_conn": 6715.072500994512,
+            "adequate_conn": false,
+            "wrms_te_conn": 3.9500902847210186,
+            "wrms_tm_conn": 2.603912776163531,
+            "wrms_disconn": 3.348408158717789,
+            "chi2_disconn": 6727.102318420712,
+            "adequate_disconn": false,
+            "wrms_te_disconn": 3.9493358724454644,
+            "wrms_tm_disconn": 2.6127419622594066,
+            "delta_wrms": 0.0029952542084639155,
+            "delta_chi2": 12.02981742620068,
+            "conn_minus_free_wrms": -0.00016106326090703504,
+            "disconn_minus_free_wrms": 0.0028341909475568805,
+            "conn_minus_free_chi2": -0.6466032986018035,
+            "disconn_minus_free_chi2": 11.383214127598876,
+            "path_distance_sigma": 2.2689512785977457,
+            "analytic_lr_threshold": 1.3849179155122846,
+            "gate1": "fail",
+            "gate2": "not_reached",
+            "verdict": "abstain_absolute_misfit"
+          },
+          "rms_change_in_sigma_by_case_mode": [
+            [
+              0.051682321308825,
+              0.08583903318256907
+            ],
+            [
+              0.05171230706989214,
+              0.08582028159484255
+            ],
+            [
+              0.0512874074717438,
+              0.08523647189566784
+            ]
+          ],
+          "max_abs_change_in_sigma": 0.24559859973386722,
+          "same_verdict": true,
+          "same_delta_sign": true
+        }
+      }
+    }
+  },
+  "checks": {
+    "periods_s": [
+      0.012279593574923696,
+      0.3812639280478715,
+      8.395819217862273
+    ],
+    "order": "TE, TM; continuum columns ln rho_a, phase deg",
+    "homogeneous_max_absolute_error": [
+      [
+        3.955946681344358e-12,
+        5.114983991916233e-10
+      ],
+      [
+        0.0008129837907864257,
+        0.021312680349886648
+      ]
+    ],
+    "two_layer_max_absolute_error": [
+      [
+        9.130474154517287e-13,
+        4.1436010178586e-10
+      ],
+      [
+        0.0010343150763230113,
+        0.030753681577216696
+      ]
+    ],
+    "jacobian_relative_errors": {
+      "random": [
+        1.8401929045064582e-06,
+        8.122206820431026e-07
+      ],
+      "surface": [
+        4.595543139243638e-07,
+        2.315164351811851e-07
+      ],
+      "deep_column": [
+        6.02538455661342e-07,
+        1.2667830277295568e-07
+      ]
+    },
+    "fd_step": 0.002,
+    "fd_limit": 0.0005,
+    "n_replayed": 18,
+    "wrms_tolerance": 1e-06,
+    "max_abs_wrms_error": 1.4210854715202004e-14,
+    "max_abs_response_error": 0.0,
+    "n_iteration_limit": 3,
+    "refined_verdict_agreement_count": 6,
+    "refined_delta_sign_agreement_count": 6
+  },
+  "npz_axes": {
+    "log_rho": "error, regularizer, hypothesis, depth, profile x; natural log ohm m",
+    "observation": "mode, period, station, channel (ln rho_a, phase deg)",
+    "predicted": "error, regularizer, hypothesis, mode, period, station, channel",
+    "sigma": "error, mode, period, station, channel",
+    "mask": "period, station; True means both modes and both channels used",
+    "z_geo": "period, station, electric axis, magnetic axis; complex EDI units",
+    "phase_tensor": "period, station, 2, 2; angles stored separately in degrees",
+    "trace": "error, regularizer, hypothesis, step, trace_columns; rows 0..steps inclusive, zero padding, last row has no outgoing step",
+    "labels": {
+      "error": [
+        "reported",
+        "5pct",
+        "10pct"
+      ],
+      "regularizer": [
+        "L2",
+        "L1_IRLS"
+      ],
+      "hypothesis": [
+        "free",
+        "connected",
+        "disconnected"
+      ],
+      "mode": [
+        "TE",
+        "TM"
+      ]
+    }
+  }
+}

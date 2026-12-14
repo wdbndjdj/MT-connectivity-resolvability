@@ -1,0 +1,7 @@
+# Independent check after the first off-grid experiment
+
+The initial 32 Sobol blocks indicated that the upper layer was more consequential than small horizontal displacements. To test a repair without using those blocks to quantify its gain, generate 64 further independent matched triplets by numpy.random.default_rng(281123).random((64,7)) with the same ranges and mapping. Use both cover and offset shifts, and a fixed-background control. The case weights are 1/2, 1/4 and 1/4 for true bridge, host gap and weak seam. Use 1024 Gaussian noise draws per truth and seed 60821.
+
+Prespecified comparison: the 147-model posterior with nominal 100 Ω m cover versus that catalogue after estimating log cover resistivity from both modes of the nine shortest periods (≤ 0.1 s). Only T>0.1 s enters the adjusted likelihood. Predict each whitened mean at the estimate via a quadratic in log cover through 80,100,120 Ω m. Marginalize local linearized cover uncertainty with the rank-one Gaussian covariance update. Use the two-class-balanced error as primary metric and the Brier score and confident-error frequency as secondary metrics. Pair the same noise across methods. Report the mean and 95% paired t interval over 64 independent geometry blocks for the change in balanced error. This interval is conditional on the specified sampling law, forward grids, observation model and the fixed inversion methods.
+
+No selection among tuned models on the 64 blocks. This record is local and is not an externally registered protocol.

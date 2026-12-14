@@ -1,0 +1,5339 @@
+{
+  "checks": {
+    "all_j_consistent": true,
+    "l2_irls_sign_reversal_stable": true,
+    "locked_masks": {
+      "anchors": {
+        "cells": 2,
+        "sha256": "f19fd9d99f1d95d2c78052c86787f084a7eeab38f5d3987863c89854481a31a5"
+      },
+      "barrier": {
+        "cells": 3,
+        "sha256": "6f36e51b229610eefe0c963b52c9e0ebb445683550627ee88561222054483dee"
+      },
+      "link": {
+        "cells": 13,
+        "sha256": "0c9f70896cbb57bf793ca054b4d1c566d55b84a7e15a0e0d88bf09adafa3a2c8"
+      },
+      "roi": {
+        "cells": 39,
+        "sha256": "16be7c7fa6e1129703fdc8fff04ede66f0e897aa2d8fb8498dc0021ff41ddf0b"
+      }
+    },
+    "longest_trace": 89,
+    "max_abs_wrms_error": 7.105427357601002e-15,
+    "max_selected_replay_error": 7.105427357601002e-15,
+    "n_complete_traces": 72,
+    "n_iteration_limit": 0,
+    "n_replayed": 18,
+    "trace_capacity": 241
+  },
+  "config": {
+    "j_consistency_tol": 1e-06,
+    "lambda": 4.0,
+    "masks_source": "MT-connectivity-GJI/data/umatilla_profile_models.npz",
+    "max_steps": 240,
+    "pg_tol": 1e-05,
+    "step_tol": 1e-05,
+    "tv_eps": 0.05
+  },
+  "decision_rule": {
+    "alpha": 0.05,
+    "caveat": "This transfers the two-gate logic, NOT a frozen synthetic classifier or its calibration. Fitting, selecting the interval on these data, regularization, correlation and dimensionality error preclude an exact null law, nominal coverage or geological decision. Delta chi2 has no assumed Wilks law.",
+    "epsilon": 0.1,
+    "gate1": "Use robust.py's absolute residual screen with the actual Nd: q=ncx2.ppf(0.999,Nd,0.10^2). Require free and at least one constrained fit <=q. Absolute failure vetoes relative preference.",
+    "gate2": "Only after Gate 1: if both paths adequate, abstain (mixed). Otherwise require |delta chi2|/2 > max(0,d*(Phi^-1(1-alpha)+eps-d/2)), d=Euclidean whitened distance between path predictions. This is the single-opponent analytic contrast of robust.py. Retain only a sole adequate, separated path.",
+    "metrics": "chi2=sum squared standardized residuals (no penalty); WRMS=sqrt(chi2/Nd); Nd is the scalar count, not residual degrees of freedom. All deltas are disconnected minus connected unless explicitly relative to free.",
+    "reference_quantile": 0.999
+  },
+  "definitions": {
+    "free_objective_above_constrained": "legacy Wave 4 column uses signed gap > 1e-7",
+    "j_test": "J_free - min(J_C, J_D) <= 1e-6; necessary consistency, not global optimality",
+    "multistart": "Rows follow group and run order. delta_wrms and verdict refer to the matched free/C/D triple in multistart_comparison_index. Scope selected_group_only marks an unpaired run reporting the selected group context, not an individual decision.",
+    "objective": "J = chi2 / weight_scale + lambda * regularizer, compared within a group only",
+    "refinement": "refined_predicted uses the same axes as predicted. Fixed-model replay at double forward resolution; no new inversion.",
+    "selection": "Use selected_run_index[error, regularizer, case] on the multistart_* axis, or (source_shard, error_idx, reg_idx, run_id); IDs need not be globally unique.",
+    "sign": "All original starts tested and all D-C signs equal to the nonzero selected sign.",
+    "stops": {
+      "L": "iteration_limit",
+      "P": "stationary",
+      "S": "stable_objective_and_wrms"
+    },
+    "trace": "Rows 0..steps inclusive; unused rows are zero-filled. Never infer length from zeros."
+  },
+  "groups": [
+    {
+      "closure_rounds": 0,
+      "error_idx": 0,
+      "error_model": "reported",
+      "gate_metrics": {
+        "adequate_conn": false,
+        "adequate_disconn": false,
+        "adequate_free": false,
+        "analytic_lr_threshold": 0.0,
+        "chi2_conn": 1718036.16420787,
+        "chi2_disconn": 1693364.0069517368,
+        "chi2_free": 1692394.8620825994,
+        "chi2_limit": 712.7830423864623,
+        "conn_minus_free_chi2": 25641.30212527048,
+        "conn_minus_free_wrms": 0.40081861804564767,
+        "delta_chi2": -24672.157256133156,
+        "delta_wrms": -0.38561419062232005,
+        "disconn_minus_free_chi2": 969.1448691373225,
+        "disconn_minus_free_wrms": 0.015204427423327616,
+        "gate1": "fail",
+        "gate2": "not_reached",
+        "n_data": 600,
+        "path_distance_sigma": 96.22261787153668,
+        "verdict": "abstain_absolute_misfit",
+        "wrms_conn": 53.51068684863909,
+        "wrms_disconn": 53.12507265801677,
+        "wrms_free": 53.10986823059344,
+        "wrms_limit": 1.089941162316008,
+        "wrms_te_conn": 63.37709183033496,
+        "wrms_te_disconn": 62.87413682860716,
+        "wrms_te_free": 62.78870739812493,
+        "wrms_tm_conn": 41.353735564704685,
+        "wrms_tm_disconn": 41.12650736321658,
+        "wrms_tm_free": 41.217647072760585
+      },
+      "j_free_le_min_constrained": true,
+      "j_free_minus_min_constrained": -55.92870144515837,
+      "notes": "Wave 4 masks locked. Each free start has its own paired check; delta WRMS = disconnected - connected. Parents of final_constrained pairs by round: free_wave4_free. Level 2 doubles TE modes and TM subdivisions without refitting. Stability is not stationarity; J consistency is not global optimality.",
+      "per_start_sign_audit": [
+        {
+          "conn_j": 11124.278181654496,
+          "conn_wrms": 53.504291258051566,
+          "delta_wrms": -0.3789303289718333,
+          "disconn_j": 11012.101922628406,
+          "disconn_wrms": 53.12536092907973,
+          "free_j": 10956.233280519915,
+          "free_wrms": 53.112777331910976,
+          "init_label": "halfspace_100",
+          "paired_run_ids": [
+            "free_halfspace_100",
+            "conn_from_halfspace_100",
+            "disconn_from_halfspace_100"
+          ],
+          "verdict": "abstain_absolute_misfit"
+        },
+        {
+          "conn_j": 11124.229218054666,
+          "conn_wrms": 53.51068684863908,
+          "delta_wrms": -0.38561419062231295,
+          "disconn_j": 11012.149718803606,
+          "disconn_wrms": 53.12507265801677,
+          "free_j": 10956.221017358448,
+          "free_wrms": 53.109868230593435,
+          "init_label": "wave4_free",
+          "paired_run_ids": [
+            "free_wave4_free",
+            "conn_r0",
+            "disconn_r0"
+          ],
+          "verdict": "abstain_absolute_misfit"
+        },
+        {
+          "conn_j": 11124.28856688254,
+          "conn_wrms": 53.50348569693599,
+          "delta_wrms": -0.3774338075619781,
+          "disconn_j": 11012.07011734941,
+          "disconn_wrms": 53.12605188937401,
+          "free_j": 10956.22277605166,
+          "free_wrms": 53.110397911776765,
+          "init_label": "wave4_conn_unconstrained",
+          "paired_run_ids": [
+            "free_wave4_conn_unconstrained",
+            "conn_from_wave4_conn_unconstrained",
+            "disconn_from_wave4_conn_unconstrained"
+          ],
+          "verdict": "abstain_absolute_misfit"
+        },
+        {
+          "conn_j": 11124.227185611015,
+          "conn_wrms": 53.51226597658619,
+          "delta_wrms": -0.3861768386408926,
+          "disconn_j": 11012.068979869835,
+          "disconn_wrms": 53.1260891379453,
+          "free_j": 10956.23101068313,
+          "free_wrms": 53.10869984815168,
+          "init_label": "wave4_disconn_unconstrained",
+          "paired_run_ids": [
+            "free_wave4_disconn_unconstrained",
+            "conn_from_wave4_disconn_unconstrained",
+            "disconn_from_wave4_disconn_unconstrained"
+          ],
+          "verdict": "abstain_absolute_misfit"
+        }
+      ],
+      "refined_check": {
+        "refined_delta_chi2": -25549.225402426906,
+        "refined_delta_wrms": -0.39573753583403715,
+        "refined_verdict": "abstain_absolute_misfit",
+        "refined_wrms_conn": 53.998732322133456,
+        "refined_wrms_disconn": 53.60299478629942,
+        "refined_wrms_free": 53.58715499847935
+      },
+      "reg_idx": 0,
+      "regularizer": "L2",
+      "runs": [
+        {
+          "bottleneck_ohm_m": 49.33353864420303,
+          "comparison_run_ids": [
+            "free_halfspace_100",
+            "conn_from_halfspace_100",
+            "disconn_from_halfspace_100"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "free",
+          "delta_wrms": -0.3789303289718404,
+          "final_chi2": 1692580.269545494,
+          "final_j": 10956.233280519915,
+          "final_pg": 0.26224102116930936,
+          "final_wrms": 53.112777331910976,
+          "init_label": "halfspace_100",
+          "npz_key": "reported_L2_free_halfspace_100",
+          "phase": "multistart_free",
+          "replay_abs_wrms_error": 0.0,
+          "run_id": "free_halfspace_100",
+          "runtime_s": 695.5544703000014,
+          "steps": 61,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 62.79342031122306,
+          "wrms_tm": 41.21796449894623
+        },
+        {
+          "bottleneck_ohm_m": 49.5509280951606,
+          "comparison_run_ids": [
+            "free_wave4_free",
+            "conn_r0",
+            "disconn_r0"
+          ],
+          "comparison_scope": "selected",
+          "constraint": "free",
+          "delta_wrms": -0.38561419062232005,
+          "final_chi2": 1692394.8620825994,
+          "final_j": 10956.221017358448,
+          "final_pg": 0.12184506226407876,
+          "final_wrms": 53.109868230593435,
+          "init_label": "wave4_free",
+          "npz_key": "reported_L2_free_wave4_free",
+          "phase": "multistart_free",
+          "replay_abs_wrms_error": 7.105427357601002e-15,
+          "run_id": "free_wave4_free",
+          "runtime_s": 44.57973349999884,
+          "steps": 5,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 62.78870739812493,
+          "wrms_tm": 41.217647072760585
+        },
+        {
+          "bottleneck_ohm_m": 49.572864431650046,
+          "comparison_run_ids": [
+            "free_wave4_conn_unconstrained",
+            "conn_from_wave4_conn_unconstrained",
+            "disconn_from_wave4_conn_unconstrained"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "free",
+          "delta_wrms": -0.3774338075619781,
+          "final_chi2": 1692428.6198083567,
+          "final_j": 10956.22277605166,
+          "final_pg": 0.9941135139798725,
+          "final_wrms": 53.110397911776765,
+          "init_label": "wave4_conn_unconstrained",
+          "npz_key": "reported_L2_free_wave4_conn_unconstrained",
+          "phase": "multistart_free",
+          "replay_abs_wrms_error": 7.105427357601002e-15,
+          "run_id": "free_wave4_conn_unconstrained",
+          "runtime_s": 204.85753380000097,
+          "steps": 18,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 62.78943763104274,
+          "wrms_tm": 41.217899687780275
+        },
+        {
+          "bottleneck_ohm_m": 49.28643769103832,
+          "comparison_run_ids": [
+            "free_wave4_disconn_unconstrained",
+            "conn_from_wave4_disconn_unconstrained",
+            "disconn_from_wave4_disconn_unconstrained"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "free",
+          "delta_wrms": -0.3861768386408855,
+          "final_chi2": 1692320.3997366396,
+          "final_j": 10956.23101068313,
+          "final_pg": 4.745225854042275,
+          "final_wrms": 53.10869984815168,
+          "init_label": "wave4_disconn_unconstrained",
+          "npz_key": "reported_L2_free_wave4_disconn_unconstrained",
+          "phase": "multistart_free",
+          "replay_abs_wrms_error": 0.0,
+          "run_id": "free_wave4_disconn_unconstrained",
+          "runtime_s": 105.21600620000027,
+          "steps": 9,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 62.78692053849893,
+          "wrms_tm": 41.21735809600556
+        },
+        {
+          "bottleneck_ohm_m": 10.000000000000002,
+          "comparison_run_ids": [
+            "free_wave4_free",
+            "conn_r0",
+            "disconn_r0"
+          ],
+          "comparison_scope": "selected",
+          "constraint": "connected",
+          "delta_wrms": -0.38561419062232005,
+          "final_chi2": 1718036.16420787,
+          "final_j": 11124.229218054666,
+          "final_pg": 1.2619638332293448,
+          "final_wrms": 53.51068684863908,
+          "init_label": "best_free",
+          "npz_key": "reported_L2_conn_r0",
+          "phase": "final_constrained",
+          "replay_abs_wrms_error": 7.105427357601002e-15,
+          "run_id": "conn_r0",
+          "runtime_s": 253.75590999999986,
+          "steps": 18,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 63.37709183033496,
+          "wrms_tm": 41.353735564704685
+        },
+        {
+          "bottleneck_ohm_m": 100.00000000000004,
+          "comparison_run_ids": [
+            "free_wave4_free",
+            "conn_r0",
+            "disconn_r0"
+          ],
+          "comparison_scope": "selected",
+          "constraint": "disconnected",
+          "delta_wrms": -0.38561419062232005,
+          "final_chi2": 1693364.0069517368,
+          "final_j": 11012.149718803606,
+          "final_pg": 2.5191356577631474,
+          "final_wrms": 53.12507265801677,
+          "init_label": "best_free",
+          "npz_key": "reported_L2_disconn_r0",
+          "phase": "final_constrained",
+          "replay_abs_wrms_error": 0.0,
+          "run_id": "disconn_r0",
+          "runtime_s": 79.9625062999985,
+          "steps": 5,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 62.87413682860716,
+          "wrms_tm": 41.12650736321658
+        },
+        {
+          "bottleneck_ohm_m": 10.000000000000002,
+          "comparison_run_ids": [
+            "free_halfspace_100",
+            "conn_from_halfspace_100",
+            "disconn_from_halfspace_100"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "connected",
+          "delta_wrms": -0.3789303289718404,
+          "final_chi2": 1717625.5098158482,
+          "final_j": 11124.278181654496,
+          "final_pg": 8.20678297900373,
+          "final_wrms": 53.504291258051566,
+          "init_label": "halfspace_100",
+          "npz_key": "reported_L2_conn_from_halfspace_100",
+          "phase": "start_constrained_check",
+          "replay_abs_wrms_error": 0.0,
+          "run_id": "conn_from_halfspace_100",
+          "runtime_s": 141.20894319999934,
+          "steps": 13,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 63.370171597001494,
+          "wrms_tm": 41.34778975736686
+        },
+        {
+          "bottleneck_ohm_m": 100.00000000000004,
+          "comparison_run_ids": [
+            "free_halfspace_100",
+            "conn_from_halfspace_100",
+            "disconn_from_halfspace_100"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "disconnected",
+          "delta_wrms": -0.3789303289718404,
+          "final_chi2": 1693382.3843069945,
+          "final_j": 11012.101922628406,
+          "final_pg": 2.429027112265924,
+          "final_wrms": 53.12536092907973,
+          "init_label": "halfspace_100",
+          "npz_key": "reported_L2_disconn_from_halfspace_100",
+          "phase": "start_constrained_check",
+          "replay_abs_wrms_error": 7.105427357601002e-15,
+          "run_id": "disconn_from_halfspace_100",
+          "runtime_s": 78.75482199999897,
+          "steps": 6,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 62.86750295391573,
+          "wrms_tm": 41.13739199353038
+        },
+        {
+          "bottleneck_ohm_m": 10.000000000000002,
+          "comparison_run_ids": [
+            "free_wave4_conn_unconstrained",
+            "conn_from_wave4_conn_unconstrained",
+            "disconn_from_wave4_conn_unconstrained"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "connected",
+          "delta_wrms": -0.3774338075619781,
+          "final_chi2": 1717573.7890333408,
+          "final_j": 11124.28856688254,
+          "final_pg": 8.206864644388641,
+          "final_wrms": 53.50348569693599,
+          "init_label": "wave4_conn_unconstrained",
+          "npz_key": "reported_L2_conn_from_wave4_conn_unconstrained",
+          "phase": "start_constrained_check",
+          "replay_abs_wrms_error": 7.105427357601002e-15,
+          "run_id": "conn_from_wave4_conn_unconstrained",
+          "runtime_s": 150.04573979999986,
+          "steps": 13,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 63.369345895011804,
+          "wrms_tm": 41.34697043657273
+        },
+        {
+          "bottleneck_ohm_m": 100.00000000000004,
+          "comparison_run_ids": [
+            "free_wave4_conn_unconstrained",
+            "conn_from_wave4_conn_unconstrained",
+            "disconn_from_wave4_conn_unconstrained"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "disconnected",
+          "delta_wrms": -0.3774338075619781,
+          "final_chi2": 1693426.4336114763,
+          "final_j": 11012.07011734941,
+          "final_pg": 1.224974458114204,
+          "final_wrms": 53.12605188937401,
+          "init_label": "wave4_conn_unconstrained",
+          "npz_key": "reported_L2_disconn_from_wave4_conn_unconstrained",
+          "phase": "start_constrained_check",
+          "replay_abs_wrms_error": 7.105427357601002e-15,
+          "run_id": "disconn_from_wave4_conn_unconstrained",
+          "runtime_s": 124.69796619999761,
+          "steps": 11,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 62.87012381878045,
+          "wrms_tm": 41.135171200763665
+        },
+        {
+          "bottleneck_ohm_m": 10.000000000000002,
+          "comparison_run_ids": [
+            "free_wave4_disconn_unconstrained",
+            "conn_from_wave4_disconn_unconstrained",
+            "disconn_from_wave4_disconn_unconstrained"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "connected",
+          "delta_wrms": -0.3861768386408855,
+          "final_chi2": 1718137.5659693426,
+          "final_j": 11124.227185611015,
+          "final_pg": 1.166246900541779,
+          "final_wrms": 53.51226597658619,
+          "init_label": "wave4_disconn_unconstrained",
+          "npz_key": "reported_L2_conn_from_wave4_disconn_unconstrained",
+          "phase": "start_constrained_check",
+          "replay_abs_wrms_error": 0.0,
+          "run_id": "conn_from_wave4_disconn_unconstrained",
+          "runtime_s": 238.70409799999834,
+          "steps": 21,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 63.37869329111201,
+          "wrms_tm": 41.355367929797985
+        },
+        {
+          "bottleneck_ohm_m": 100.00000000000004,
+          "comparison_run_ids": [
+            "free_wave4_disconn_unconstrained",
+            "conn_from_wave4_disconn_unconstrained",
+            "disconn_from_wave4_disconn_unconstrained"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "disconnected",
+          "delta_wrms": -0.3861768386408855,
+          "final_chi2": 1693428.8082557463,
+          "final_j": 11012.068979869835,
+          "final_pg": 0.05346788347036835,
+          "final_wrms": 53.1260891379453,
+          "init_label": "wave4_disconn_unconstrained",
+          "npz_key": "reported_L2_disconn_from_wave4_disconn_unconstrained",
+          "phase": "start_constrained_check",
+          "replay_abs_wrms_error": 7.105427357601002e-15,
+          "run_id": "disconn_from_wave4_disconn_unconstrained",
+          "runtime_s": 111.47974629999953,
+          "steps": 9,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 62.87194825052252,
+          "wrms_tm": 41.13247886244446
+        }
+      ],
+      "selected_best_free_run_id": "free_wave4_free",
+      "selected_conn_run_id": "conn_r0",
+      "selected_disconn_run_id": "disconn_r0",
+      "sign_audit_complete": true,
+      "sign_stable_across_starts": true,
+      "source_shard": "reported",
+      "start_deltas": {
+        "halfspace_100": -0.3789303289718333,
+        "wave4_conn_unconstrained": -0.3774338075619781,
+        "wave4_disconn_unconstrained": -0.3861768386408926,
+        "wave4_free": -0.38561419062231295
+      },
+      "start_signs": {
+        "halfspace_100": -1,
+        "wave4_conn_unconstrained": -1,
+        "wave4_disconn_unconstrained": -1,
+        "wave4_free": -1
+      },
+      "wave4_baseline": {
+        "delta_wrms": -0.38542993674784753,
+        "j_conn": 11124.230034148753,
+        "j_disconn": 11012.073565018924,
+        "j_free": 10956.235601818142,
+        "pg_conn": 1.1749859502917555,
+        "pg_disconn": 0.36333874481610806,
+        "pg_free": 0.1120661620302883,
+        "steps_conn": 19,
+        "steps_disconn": 9,
+        "steps_free": 60,
+        "stop_conn": "stable_objective_and_wrms",
+        "stop_disconn": "stable_objective_and_wrms",
+        "stop_free": "iteration_limit",
+        "wrms_conn": 53.5110779265736,
+        "wrms_disconn": 53.12564798982575,
+        "wrms_free": 53.11314557948095
+      }
+    },
+    {
+      "closure_rounds": 0,
+      "error_idx": 0,
+      "error_model": "reported",
+      "gate_metrics": {
+        "adequate_conn": false,
+        "adequate_disconn": false,
+        "adequate_free": false,
+        "analytic_lr_threshold": 0.0,
+        "chi2_conn": 1683366.162819223,
+        "chi2_disconn": 1657282.117647957,
+        "chi2_free": 1658105.7683404528,
+        "chi2_limit": 712.7830423864623,
+        "conn_minus_free_chi2": 25260.394478770206,
+        "conn_minus_free_wrms": 0.39891806080623127,
+        "delta_chi2": -26084.045171265956,
+        "delta_wrms": -0.41197631971171234,
+        "disconn_minus_free_chi2": -823.6506924957503,
+        "disconn_minus_free_wrms": -0.013058258905481068,
+        "gate1": "fail",
+        "gate2": "not_reached",
+        "n_data": 600,
+        "path_distance_sigma": 144.41733574914176,
+        "verdict": "abstain_absolute_misfit",
+        "wrms_conn": 52.96801177470579,
+        "wrms_disconn": 52.55603545499408,
+        "wrms_free": 52.56909371389956,
+        "wrms_limit": 1.089941162316008,
+        "wrms_te_conn": 62.642572807974396,
+        "wrms_te_disconn": 61.99703397697961,
+        "wrms_te_free": 61.97210631298691,
+        "wrms_tm_conn": 41.07467120657657,
+        "wrms_tm_disconn": 40.995627858961136,
+        "wrms_tm_free": 41.06674161573272
+      },
+      "j_free_le_min_constrained": true,
+      "j_free_minus_min_constrained": -108.94224505067541,
+      "notes": "Wave 4 masks locked. Each free start has its own paired check; delta WRMS = disconnected - connected. Parents of final_constrained pairs by round: free_wave4_free. Level 2 doubles TE modes and TM subdivisions without refitting. Stability is not stationarity; J consistency is not global optimality.",
+      "per_start_sign_audit": [
+        {
+          "conn_j": 11819.131303607328,
+          "conn_wrms": 53.651637732807544,
+          "delta_wrms": -0.013754667358362838,
+          "disconn_j": 11716.378974006437,
+          "disconn_wrms": 53.63788306544918,
+          "free_j": 11607.539395552321,
+          "free_wrms": 53.63856934753907,
+          "init_label": "halfspace_100",
+          "paired_run_ids": [
+            "free_halfspace_100",
+            "conn_from_halfspace_100",
+            "disconn_from_halfspace_100"
+          ],
+          "verdict": "abstain_absolute_misfit"
+        },
+        {
+          "conn_j": 11573.35268969294,
+          "conn_wrms": 52.9680117747058,
+          "delta_wrms": -0.41197631971172655,
+          "disconn_j": 11383.196048749423,
+          "disconn_wrms": 52.556035454994074,
+          "free_j": 11274.253803698748,
+          "free_wrms": 52.56909371389956,
+          "init_label": "wave4_free",
+          "paired_run_ids": [
+            "free_wave4_free",
+            "conn_r0",
+            "disconn_r0"
+          ],
+          "verdict": "abstain_absolute_misfit"
+        },
+        {
+          "conn_j": 11573.390039282045,
+          "conn_wrms": 52.967620917519184,
+          "delta_wrms": -0.41367116247595703,
+          "disconn_j": 11383.419025954703,
+          "disconn_wrms": 52.55394975504323,
+          "free_j": 11274.283789102934,
+          "free_wrms": 52.57088811285399,
+          "init_label": "wave4_conn_unconstrained",
+          "paired_run_ids": [
+            "free_wave4_conn_unconstrained",
+            "conn_from_wave4_conn_unconstrained",
+            "disconn_from_wave4_conn_unconstrained"
+          ],
+          "verdict": "abstain_absolute_misfit"
+        },
+        {
+          "conn_j": 11573.446489473092,
+          "conn_wrms": 52.96830356170376,
+          "delta_wrms": -0.413044806781393,
+          "disconn_j": 11383.1699065336,
+          "disconn_wrms": 52.55525875492237,
+          "free_j": 11274.288643376032,
+          "free_wrms": 52.56728279141989,
+          "init_label": "wave4_disconn_unconstrained",
+          "paired_run_ids": [
+            "free_wave4_disconn_unconstrained",
+            "conn_from_wave4_disconn_unconstrained",
+            "disconn_from_wave4_disconn_unconstrained"
+          ],
+          "verdict": "abstain_absolute_misfit"
+        }
+      ],
+      "refined_check": {
+        "refined_delta_chi2": -28563.254502743715,
+        "refined_delta_wrms": -0.4455872021268519,
+        "refined_verdict": "abstain_absolute_misfit",
+        "refined_wrms_conn": 53.64154524385311,
+        "refined_wrms_disconn": 53.19595804172626,
+        "refined_wrms_free": 53.20791965578477
+      },
+      "reg_idx": 1,
+      "regularizer": "L1_IRLS",
+      "runs": [
+        {
+          "bottleneck_ohm_m": 54.300248322951106,
+          "comparison_run_ids": [
+            "free_halfspace_100",
+            "conn_from_halfspace_100",
+            "disconn_from_halfspace_100"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "free",
+          "delta_wrms": -0.013754667358362838,
+          "final_chi2": 1726257.6729904544,
+          "final_j": 11607.539395552321,
+          "final_pg": 0.8584037934868154,
+          "final_wrms": 53.63856934753907,
+          "init_label": "halfspace_100",
+          "npz_key": "reported_L1_IRLS_free_halfspace_100",
+          "phase": "multistart_free",
+          "replay_abs_wrms_error": 7.105427357601002e-15,
+          "run_id": "free_halfspace_100",
+          "runtime_s": 942.1366756000025,
+          "steps": 88,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 64.00820367146359,
+          "wrms_tm": 40.708010342608866
+        },
+        {
+          "bottleneck_ohm_m": 77.33581747308773,
+          "comparison_run_ids": [
+            "free_wave4_free",
+            "conn_r0",
+            "disconn_r0"
+          ],
+          "comparison_scope": "selected",
+          "constraint": "free",
+          "delta_wrms": -0.41197631971171234,
+          "final_chi2": 1658105.7683404528,
+          "final_j": 11274.253803698748,
+          "final_pg": 0.10363264626827551,
+          "final_wrms": 52.56909371389956,
+          "init_label": "wave4_free",
+          "npz_key": "reported_L1_IRLS_free_wave4_free",
+          "phase": "multistart_free",
+          "replay_abs_wrms_error": 0.0,
+          "run_id": "free_wave4_free",
+          "runtime_s": 15.779924300000857,
+          "steps": 2,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 61.97210631298691,
+          "wrms_tm": 41.06674161573272
+        },
+        {
+          "bottleneck_ohm_m": 77.15479457223401,
+          "comparison_run_ids": [
+            "free_wave4_conn_unconstrained",
+            "conn_from_wave4_conn_unconstrained",
+            "disconn_from_wave4_conn_unconstrained"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "free",
+          "delta_wrms": -0.41367116247595703,
+          "final_chi2": 1658218.9661845278,
+          "final_j": 11274.283789102934,
+          "final_pg": 1.4373667495417415,
+          "final_wrms": 52.57088811285399,
+          "init_label": "wave4_conn_unconstrained",
+          "npz_key": "reported_L1_IRLS_free_wave4_conn_unconstrained",
+          "phase": "multistart_free",
+          "replay_abs_wrms_error": 0.0,
+          "run_id": "free_wave4_conn_unconstrained",
+          "runtime_s": 272.1762047000011,
+          "steps": 29,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 61.97565721449467,
+          "wrms_tm": 41.065976997751804
+        },
+        {
+          "bottleneck_ohm_m": 77.36397583938667,
+          "comparison_run_ids": [
+            "free_wave4_disconn_unconstrained",
+            "conn_from_wave4_disconn_unconstrained",
+            "disconn_from_wave4_disconn_unconstrained"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "free",
+          "delta_wrms": -0.413044806781393,
+          "final_chi2": 1657991.5320438659,
+          "final_j": 11274.288643376032,
+          "final_pg": 2.098664226369305,
+          "final_wrms": 52.56728279141989,
+          "init_label": "wave4_disconn_unconstrained",
+          "npz_key": "reported_L1_IRLS_free_wave4_disconn_unconstrained",
+          "phase": "multistart_free",
+          "replay_abs_wrms_error": 0.0,
+          "run_id": "free_wave4_disconn_unconstrained",
+          "runtime_s": 171.7240993000014,
+          "steps": 19,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 61.97137474665634,
+          "wrms_tm": 41.063209228647814
+        },
+        {
+          "bottleneck_ohm_m": 10.000000000000002,
+          "comparison_run_ids": [
+            "free_wave4_free",
+            "conn_r0",
+            "disconn_r0"
+          ],
+          "comparison_scope": "selected",
+          "constraint": "connected",
+          "delta_wrms": -0.41197631971171234,
+          "final_chi2": 1683366.162819223,
+          "final_j": 11573.35268969294,
+          "final_pg": 0.7696832139209597,
+          "final_wrms": 52.9680117747058,
+          "init_label": "best_free",
+          "npz_key": "reported_L1_IRLS_conn_r0",
+          "phase": "final_constrained",
+          "replay_abs_wrms_error": 7.105427357601002e-15,
+          "run_id": "conn_r0",
+          "runtime_s": 309.07329299999765,
+          "steps": 30,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 62.642572807974396,
+          "wrms_tm": 41.07467120657657
+        },
+        {
+          "bottleneck_ohm_m": 100.00000000000004,
+          "comparison_run_ids": [
+            "free_wave4_free",
+            "conn_r0",
+            "disconn_r0"
+          ],
+          "comparison_scope": "selected",
+          "constraint": "disconnected",
+          "delta_wrms": -0.41197631971171234,
+          "final_chi2": 1657282.117647957,
+          "final_j": 11383.196048749423,
+          "final_pg": 0.5574766711518659,
+          "final_wrms": 52.556035454994074,
+          "init_label": "best_free",
+          "npz_key": "reported_L1_IRLS_disconn_r0",
+          "phase": "final_constrained",
+          "replay_abs_wrms_error": 7.105427357601002e-15,
+          "run_id": "disconn_r0",
+          "runtime_s": 104.98740449999605,
+          "steps": 10,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 61.99703397697961,
+          "wrms_tm": 40.995627858961136
+        },
+        {
+          "bottleneck_ohm_m": 10.000000000000002,
+          "comparison_run_ids": [
+            "free_halfspace_100",
+            "conn_from_halfspace_100",
+            "disconn_from_halfspace_100"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "connected",
+          "delta_wrms": -0.013754667358362838,
+          "final_chi2": 1727098.9388474508,
+          "final_j": 11819.131303607328,
+          "final_pg": 3.4995633771372194,
+          "final_wrms": 53.651637732807544,
+          "init_label": "halfspace_100",
+          "npz_key": "reported_L1_IRLS_conn_from_halfspace_100",
+          "phase": "start_constrained_check",
+          "replay_abs_wrms_error": 0.0,
+          "run_id": "conn_from_halfspace_100",
+          "runtime_s": 85.77265210000041,
+          "steps": 16,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 64.1835201407789,
+          "wrms_tm": 40.46569170498711
+        },
+        {
+          "bottleneck_ohm_m": 100.00000000000004,
+          "comparison_run_ids": [
+            "free_halfspace_100",
+            "conn_from_halfspace_100",
+            "disconn_from_halfspace_100"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "disconnected",
+          "delta_wrms": -0.013754667358362838,
+          "final_chi2": 1726213.4998456798,
+          "final_j": 11716.378974006437,
+          "final_pg": 1.0455281494595656,
+          "final_wrms": 53.63788306544918,
+          "init_label": "halfspace_100",
+          "npz_key": "reported_L1_IRLS_disconn_from_halfspace_100",
+          "phase": "start_constrained_check",
+          "replay_abs_wrms_error": 0.0,
+          "run_id": "disconn_from_halfspace_100",
+          "runtime_s": 148.8173539999989,
+          "steps": 15,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 63.980814754657914,
+          "wrms_tm": 40.74923732802551
+        },
+        {
+          "bottleneck_ohm_m": 10.000000000000002,
+          "comparison_run_ids": [
+            "free_wave4_conn_unconstrained",
+            "conn_from_wave4_conn_unconstrained",
+            "disconn_from_wave4_conn_unconstrained"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "connected",
+          "delta_wrms": -0.41367116247595703,
+          "final_chi2": 1683341.3193972092,
+          "final_j": 11573.390039282045,
+          "final_pg": 0.446143133430315,
+          "final_wrms": 52.967620917519184,
+          "init_label": "wave4_conn_unconstrained",
+          "npz_key": "reported_L1_IRLS_conn_from_wave4_conn_unconstrained",
+          "phase": "start_constrained_check",
+          "replay_abs_wrms_error": 0.0,
+          "run_id": "conn_from_wave4_conn_unconstrained",
+          "runtime_s": 196.07694479999918,
+          "steps": 27,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 62.639306823965576,
+          "wrms_tm": 41.078643745103456
+        },
+        {
+          "bottleneck_ohm_m": 100.00000000000004,
+          "comparison_run_ids": [
+            "free_wave4_conn_unconstrained",
+            "conn_from_wave4_conn_unconstrained",
+            "disconn_from_wave4_conn_unconstrained"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "disconnected",
+          "delta_wrms": -0.41367116247595703,
+          "final_chi2": 1657150.580913365,
+          "final_j": 11383.419025954703,
+          "final_pg": 1.9287362062746354,
+          "final_wrms": 52.55394975504323,
+          "init_label": "wave4_conn_unconstrained",
+          "npz_key": "reported_L1_IRLS_disconn_from_wave4_conn_unconstrained",
+          "phase": "start_constrained_check",
+          "replay_abs_wrms_error": 0.0,
+          "run_id": "disconn_from_wave4_conn_unconstrained",
+          "runtime_s": 50.25357919999806,
+          "steps": 9,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 61.99510775027175,
+          "wrms_tm": 40.993193151344144
+        },
+        {
+          "bottleneck_ohm_m": 10.000000000000002,
+          "comparison_run_ids": [
+            "free_wave4_disconn_unconstrained",
+            "conn_from_wave4_disconn_unconstrained",
+            "disconn_from_wave4_disconn_unconstrained"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "connected",
+          "delta_wrms": -0.413044806781393,
+          "final_chi2": 1683384.70932288,
+          "final_j": 11573.446489473092,
+          "final_pg": 1.1904907541369667,
+          "final_wrms": 52.96830356170376,
+          "init_label": "wave4_disconn_unconstrained",
+          "npz_key": "reported_L1_IRLS_conn_from_wave4_disconn_unconstrained",
+          "phase": "start_constrained_check",
+          "replay_abs_wrms_error": 0.0,
+          "run_id": "conn_from_wave4_disconn_unconstrained",
+          "runtime_s": 93.88321730000462,
+          "steps": 19,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 62.636317464624085,
+          "wrms_tm": 41.08496195544579
+        },
+        {
+          "bottleneck_ohm_m": 100.00000000000004,
+          "comparison_run_ids": [
+            "free_wave4_disconn_unconstrained",
+            "conn_from_wave4_disconn_unconstrained",
+            "disconn_from_wave4_disconn_unconstrained"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "disconnected",
+          "delta_wrms": -0.413044806781393,
+          "final_chi2": 1657233.1336781068,
+          "final_j": 11383.1699065336,
+          "final_pg": 0.9446155965271021,
+          "final_wrms": 52.55525875492237,
+          "init_label": "wave4_disconn_unconstrained",
+          "npz_key": "reported_L1_IRLS_disconn_from_wave4_disconn_unconstrained",
+          "phase": "start_constrained_check",
+          "replay_abs_wrms_error": 0.0,
+          "run_id": "disconn_from_wave4_disconn_unconstrained",
+          "runtime_s": 139.56177359999856,
+          "steps": 18,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 61.99670510788408,
+          "wrms_tm": 40.99413374325344
+        }
+      ],
+      "selected_best_free_run_id": "free_wave4_free",
+      "selected_conn_run_id": "conn_r0",
+      "selected_disconn_run_id": "disconn_r0",
+      "sign_audit_complete": true,
+      "sign_stable_across_starts": true,
+      "source_shard": "reported",
+      "start_deltas": {
+        "halfspace_100": -0.013754667358362838,
+        "wave4_conn_unconstrained": -0.41367116247595703,
+        "wave4_disconn_unconstrained": -0.413044806781393,
+        "wave4_free": -0.41197631971172655
+      },
+      "start_signs": {
+        "halfspace_100": -1,
+        "wave4_conn_unconstrained": -1,
+        "wave4_disconn_unconstrained": -1,
+        "wave4_free": -1
+      },
+      "wave4_baseline": {
+        "delta_wrms": -0.4120101205557134,
+        "j_conn": 11573.401282484334,
+        "j_disconn": 11383.233118841003,
+        "j_free": 11274.254253475348,
+        "pg_conn": 6.607704634467247,
+        "pg_disconn": 0.7089796579670171,
+        "pg_free": 0.8208644658802111,
+        "steps_conn": 24,
+        "steps_disconn": 12,
+        "steps_free": 54,
+        "stop_conn": "stable_objective_and_wrms",
+        "stop_disconn": "stable_objective_and_wrms",
+        "stop_free": "stable_objective_and_wrms",
+        "wrms_conn": 52.96805401477405,
+        "wrms_disconn": 52.556043894218334,
+        "wrms_free": 52.569026085954974
+      }
+    },
+    {
+      "closure_rounds": 0,
+      "error_idx": 1,
+      "error_model": "5pct",
+      "gate_metrics": {
+        "adequate_conn": false,
+        "adequate_disconn": false,
+        "adequate_free": false,
+        "analytic_lr_threshold": 0.0,
+        "chi2_conn": 23589.60818758333,
+        "chi2_disconn": 23523.30594007011,
+        "chi2_free": 23473.657182082636,
+        "chi2_limit": 712.7830423864623,
+        "conn_minus_free_chi2": 115.95100550069401,
+        "conn_minus_free_wrms": 0.015429192497527389,
+        "delta_chi2": -66.30224751322021,
+        "delta_wrms": -0.008817952414861274,
+        "disconn_minus_free_chi2": 49.6487579874738,
+        "disconn_minus_free_wrms": 0.006611240082666114,
+        "gate1": "fail",
+        "gate2": "not_reached",
+        "n_data": 600,
+        "path_distance_sigma": 5.765148283643084,
+        "verdict": "abstain_absolute_misfit",
+        "wrms_conn": 6.270248292210781,
+        "wrms_disconn": 6.26143033979592,
+        "wrms_free": 6.254819099713254,
+        "wrms_limit": 1.089941162316008,
+        "wrms_te_conn": 7.539526182171178,
+        "wrms_te_disconn": 7.518911650621765,
+        "wrms_te_free": 7.512812375183411,
+        "wrms_tm_conn": 4.667715955400429,
+        "wrms_tm_disconn": 4.67728418961025,
+        "wrms_tm_free": 4.669386914313961
+      },
+      "j_free_le_min_constrained": true,
+      "j_free_minus_min_constrained": -16.16318613027761,
+      "notes": "Frozen Wave 4 masks. All four initial free endpoints paired; free J range width 1.67116804982 (distinct threshold 1e-4). Disconnected minus connected WRMS sign stable across starts. Doubled-grid forward only; J consistency is not a global optimum test.",
+      "per_start_sign_audit": [
+        {
+          "conn_j": 32048.015841873177,
+          "conn_wrms": 6.271769388370486,
+          "delta_wrms": -0.007922038136136678,
+          "disconn_j": 32161.733118635526,
+          "disconn_wrms": 6.263847350234349,
+          "free_j": 32032.877505359942,
+          "free_wrms": 6.2695723844692415,
+          "init_label": "halfspace_100",
+          "paired_run_ids": [
+            "free_halfspace_100",
+            "conn_from_halfspace_100",
+            "disconn_from_halfspace_100"
+          ],
+          "verdict": "abstain_absolute_misfit"
+        },
+        {
+          "conn_j": 32048.037307420003,
+          "conn_wrms": 6.272083751131718,
+          "delta_wrms": -0.009641662396231432,
+          "disconn_j": 32160.894153140798,
+          "disconn_wrms": 6.262442088735487,
+          "free_j": 32033.82306803838,
+          "free_wrms": 6.27050937541645,
+          "init_label": "wave4_free",
+          "paired_run_ids": [
+            "free_wave4_free",
+            "conn_from_wave4_free",
+            "disconn_from_wave4_free"
+          ],
+          "verdict": "abstain_absolute_misfit"
+        },
+        {
+          "conn_j": 32047.9844877889,
+          "conn_wrms": 6.271677055128354,
+          "delta_wrms": -0.009262767443810382,
+          "disconn_j": 32160.87874244281,
+          "disconn_wrms": 6.2624142876845434,
+          "free_j": 32032.965818981327,
+          "free_wrms": 6.269509326237815,
+          "init_label": "wave4_conn_unconstrained",
+          "paired_run_ids": [
+            "free_wave4_conn_unconstrained",
+            "conn_from_wave4_conn_unconstrained",
+            "disconn_from_wave4_conn_unconstrained"
+          ],
+          "verdict": "abstain_absolute_misfit"
+        },
+        {
+          "conn_j": 32048.31508611884,
+          "conn_wrms": 6.2702482922107805,
+          "delta_wrms": -0.008817952414859498,
+          "disconn_j": 32161.186459823875,
+          "disconn_wrms": 6.261430339795921,
+          "free_j": 32032.151899988563,
+          "free_wrms": 6.254819099713254,
+          "init_label": "wave4_disconn_unconstrained",
+          "paired_run_ids": [
+            "free_wave4_disconn_unconstrained",
+            "conn_best_free",
+            "disconn_best_free"
+          ],
+          "verdict": "abstain_absolute_misfit"
+        }
+      ],
+      "refined_check": {
+        "refined_delta_chi2": -69.33300731178315,
+        "refined_delta_wrms": -0.009200122562352142,
+        "refined_verdict": "abstain_absolute_misfit",
+        "refined_wrms_conn": 6.284680103864453,
+        "refined_wrms_disconn": 6.275479981302101,
+        "refined_wrms_free": 6.269073846963508
+      },
+      "reg_idx": 0,
+      "regularizer": "L2",
+      "runs": [
+        {
+          "bottleneck_ohm_m": 15.76134999517394,
+          "comparison_run_ids": [
+            "free_halfspace_100",
+            "conn_from_halfspace_100",
+            "disconn_from_halfspace_100"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "free",
+          "delta_wrms": -0.007922038136137566,
+          "final_chi2": 23584.522730459612,
+          "final_j": 32032.877505359942,
+          "final_pg": 4.131981358382738,
+          "final_wrms": 6.2695723844692415,
+          "init_label": "halfspace_100",
+          "npz_key": "uma_5pct_L2_free_halfspace_100",
+          "phase": "multistart_free",
+          "replay_abs_wrms_error": 1.7763568394002505e-15,
+          "run_id": "free_halfspace_100",
+          "runtime_s": 1061.2722353000026,
+          "steps": 88,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 7.541176022926257,
+          "wrms_tm": 4.6632327798900235
+        },
+        {
+          "bottleneck_ohm_m": 15.732795612911822,
+          "comparison_run_ids": [
+            "free_wave4_free",
+            "conn_from_wave4_free",
+            "disconn_from_wave4_free"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "free",
+          "delta_wrms": -0.009641662396231432,
+          "final_chi2": 23591.572696311356,
+          "final_j": 32033.82306803838,
+          "final_pg": 2.6298293655117817,
+          "final_wrms": 6.27050937541645,
+          "init_label": "wave4_free",
+          "npz_key": "uma_5pct_L2_free_wave4_free",
+          "phase": "multistart_free",
+          "replay_abs_wrms_error": 0.0,
+          "run_id": "free_wave4_free",
+          "runtime_s": 274.4600016999975,
+          "steps": 22,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 7.542942049142536,
+          "wrms_tm": 4.662896192030082
+        },
+        {
+          "bottleneck_ohm_m": 15.75610769575761,
+          "comparison_run_ids": [
+            "free_wave4_conn_unconstrained",
+            "conn_from_wave4_conn_unconstrained",
+            "disconn_from_wave4_conn_unconstrained"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "free",
+          "delta_wrms": -0.009262767443813935,
+          "final_chi2": 23584.048315069766,
+          "final_j": 32032.965818981327,
+          "final_pg": 6.636229936869489,
+          "final_wrms": 6.269509326237815,
+          "init_label": "wave4_conn_unconstrained",
+          "npz_key": "uma_5pct_L2_free_wave4_conn_unconstrained",
+          "phase": "multistart_free",
+          "replay_abs_wrms_error": 0.0,
+          "run_id": "free_wave4_conn_unconstrained",
+          "runtime_s": 292.7149654999994,
+          "steps": 28,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 7.541055682756396,
+          "wrms_tm": 4.6632578282927195
+        },
+        {
+          "bottleneck_ohm_m": 23.004185085177653,
+          "comparison_run_ids": [
+            "free_wave4_disconn_unconstrained",
+            "conn_best_free",
+            "disconn_best_free"
+          ],
+          "comparison_scope": "selected",
+          "constraint": "free",
+          "delta_wrms": -0.008817952414861274,
+          "final_chi2": 23473.657182082636,
+          "final_j": 32032.151899988563,
+          "final_pg": 0.2657199976247355,
+          "final_wrms": 6.254819099713254,
+          "init_label": "wave4_disconn_unconstrained",
+          "npz_key": "uma_5pct_L2_free_wave4_disconn_unconstrained",
+          "phase": "multistart_free",
+          "replay_abs_wrms_error": 0.0,
+          "run_id": "free_wave4_disconn_unconstrained",
+          "runtime_s": 270.440537100003,
+          "steps": 22,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 7.512812375183411,
+          "wrms_tm": 4.669386914313961
+        },
+        {
+          "bottleneck_ohm_m": 10.000000000000002,
+          "comparison_run_ids": [
+            "free_wave4_disconn_unconstrained",
+            "conn_best_free",
+            "disconn_best_free"
+          ],
+          "comparison_scope": "selected",
+          "constraint": "connected",
+          "delta_wrms": -0.008817952414861274,
+          "final_chi2": 23589.60818758333,
+          "final_j": 32048.31508611884,
+          "final_pg": 0.23025390594418127,
+          "final_wrms": 6.2702482922107805,
+          "init_label": "best_free",
+          "npz_key": "uma_5pct_L2_conn_best_free",
+          "phase": "final_constrained",
+          "replay_abs_wrms_error": 8.881784197001252e-16,
+          "run_id": "conn_best_free",
+          "runtime_s": 256.3381979000005,
+          "steps": 20,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 7.539526182171178,
+          "wrms_tm": 4.667715955400429
+        },
+        {
+          "bottleneck_ohm_m": 100.00000000000004,
+          "comparison_run_ids": [
+            "free_wave4_disconn_unconstrained",
+            "conn_best_free",
+            "disconn_best_free"
+          ],
+          "comparison_scope": "selected",
+          "constraint": "disconnected",
+          "delta_wrms": -0.008817952414861274,
+          "final_chi2": 23523.30594007011,
+          "final_j": 32161.186459823875,
+          "final_pg": 0.8370849506154912,
+          "final_wrms": 6.261430339795921,
+          "init_label": "best_free",
+          "npz_key": "uma_5pct_L2_disconn_best_free",
+          "phase": "final_constrained",
+          "replay_abs_wrms_error": 8.881784197001252e-16,
+          "run_id": "disconn_best_free",
+          "runtime_s": 89.8429593999972,
+          "steps": 7,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 7.518911650621765,
+          "wrms_tm": 4.67728418961025
+        },
+        {
+          "bottleneck_ohm_m": 10.000000000000002,
+          "comparison_run_ids": [
+            "free_halfspace_100",
+            "conn_from_halfspace_100",
+            "disconn_from_halfspace_100"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "connected",
+          "delta_wrms": -0.007922038136137566,
+          "final_chi2": 23601.054756540667,
+          "final_j": 32048.015841873177,
+          "final_pg": 0.47242646959090706,
+          "final_wrms": 6.271769388370486,
+          "init_label": "halfspace_100",
+          "npz_key": "uma_5pct_L2_conn_from_halfspace_100",
+          "phase": "start_constrained_check",
+          "replay_abs_wrms_error": 8.881784197001252e-16,
+          "run_id": "conn_from_halfspace_100",
+          "runtime_s": 115.04285340000206,
+          "steps": 10,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 7.544887469098165,
+          "wrms_tm": 4.663137956403146
+        },
+        {
+          "bottleneck_ohm_m": 100.00000000000004,
+          "comparison_run_ids": [
+            "free_halfspace_100",
+            "conn_from_halfspace_100",
+            "disconn_from_halfspace_100"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "disconnected",
+          "delta_wrms": -0.007922038136137566,
+          "final_chi2": 23541.470176222727,
+          "final_j": 32161.733118635526,
+          "final_pg": 0.6832690061316815,
+          "final_wrms": 6.263847350234349,
+          "init_label": "halfspace_100",
+          "npz_key": "uma_5pct_L2_disconn_from_halfspace_100",
+          "phase": "start_constrained_check",
+          "replay_abs_wrms_error": 0.0,
+          "run_id": "disconn_from_halfspace_100",
+          "runtime_s": 337.57636289999937,
+          "steps": 30,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 7.522422787541746,
+          "wrms_tm": 4.67811101402568
+        },
+        {
+          "bottleneck_ohm_m": 10.000000000000002,
+          "comparison_run_ids": [
+            "free_wave4_free",
+            "conn_from_wave4_free",
+            "disconn_from_wave4_free"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "connected",
+          "delta_wrms": -0.009641662396231432,
+          "final_chi2": 23603.420748726312,
+          "final_j": 32048.037307420003,
+          "final_pg": 0.19500370244066767,
+          "final_wrms": 6.272083751131718,
+          "init_label": "wave4_free",
+          "npz_key": "uma_5pct_L2_conn_from_wave4_free",
+          "phase": "start_constrained_check",
+          "replay_abs_wrms_error": 0.0,
+          "run_id": "conn_from_wave4_free",
+          "runtime_s": 156.69764049999867,
+          "steps": 10,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 7.545889744500445,
+          "wrms_tm": 4.66236175411819
+        },
+        {
+          "bottleneck_ohm_m": 100.00000000000004,
+          "comparison_run_ids": [
+            "free_wave4_free",
+            "conn_from_wave4_free",
+            "disconn_from_wave4_free"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "disconnected",
+          "delta_wrms": -0.009641662396231432,
+          "final_chi2": 23530.908548859414,
+          "final_j": 32160.894153140798,
+          "final_pg": 1.6465467266816454,
+          "final_wrms": 6.262442088735487,
+          "init_label": "wave4_free",
+          "npz_key": "uma_5pct_L2_disconn_from_wave4_free",
+          "phase": "start_constrained_check",
+          "replay_abs_wrms_error": 0.0,
+          "run_id": "disconn_from_wave4_free",
+          "runtime_s": 385.371687699997,
+          "steps": 37,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 7.520513010683293,
+          "wrms_tm": 4.677418720370747
+        },
+        {
+          "bottleneck_ohm_m": 10.000000000000002,
+          "comparison_run_ids": [
+            "free_wave4_conn_unconstrained",
+            "conn_from_wave4_conn_unconstrained",
+            "disconn_from_wave4_conn_unconstrained"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "connected",
+          "delta_wrms": -0.009262767443813935,
+          "final_chi2": 23600.35985029409,
+          "final_j": 32047.9844877889,
+          "final_pg": 0.3145285264990889,
+          "final_wrms": 6.271677055128354,
+          "init_label": "wave4_conn_unconstrained",
+          "npz_key": "uma_5pct_L2_conn_from_wave4_conn_unconstrained",
+          "phase": "start_constrained_check",
+          "replay_abs_wrms_error": 2.6645352591003757e-15,
+          "run_id": "conn_from_wave4_conn_unconstrained",
+          "runtime_s": 104.69499989999895,
+          "steps": 12,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 7.545027919433212,
+          "wrms_tm": 4.6626623148819455
+        },
+        {
+          "bottleneck_ohm_m": 100.00000000000004,
+          "comparison_run_ids": [
+            "free_wave4_conn_unconstrained",
+            "conn_from_wave4_conn_unconstrained",
+            "disconn_from_wave4_conn_unconstrained"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "disconnected",
+          "delta_wrms": -0.009262767443813935,
+          "final_chi2": 23530.699626357302,
+          "final_j": 32160.87874244281,
+          "final_pg": 0.12535580712751937,
+          "final_wrms": 6.2624142876845434,
+          "init_label": "wave4_conn_unconstrained",
+          "npz_key": "uma_5pct_L2_disconn_from_wave4_conn_unconstrained",
+          "phase": "start_constrained_check",
+          "replay_abs_wrms_error": 8.881784197001252e-16,
+          "run_id": "disconn_from_wave4_conn_unconstrained",
+          "runtime_s": 440.18334299999697,
+          "steps": 41,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 7.52043128172371,
+          "wrms_tm": 4.677475682252392
+        }
+      ],
+      "selected_best_free_run_id": "free_wave4_disconn_unconstrained",
+      "selected_conn_run_id": "conn_best_free",
+      "selected_disconn_run_id": "disconn_best_free",
+      "sign_audit_complete": true,
+      "sign_stable_across_starts": true,
+      "source_shard": "5pct",
+      "start_deltas": {
+        "halfspace_100": -0.007922038136136678,
+        "wave4_conn_unconstrained": -0.009262767443810382,
+        "wave4_disconn_unconstrained": -0.008817952414859498,
+        "wave4_free": -0.009641662396231432
+      },
+      "start_signs": {
+        "halfspace_100": -1,
+        "wave4_conn_unconstrained": -1,
+        "wave4_disconn_unconstrained": -1,
+        "wave4_free": -1
+      },
+      "wave4_baseline": {
+        "delta_wrms": -0.011240071752274261,
+        "j_conn": 32051.579363969537,
+        "j_disconn": 32161.17364394942,
+        "j_free": 32038.777974361044,
+        "pg_conn": 5.726918433526265,
+        "pg_disconn": 4.886242211192254,
+        "pg_free": 4.613383862142648,
+        "steps_conn": 7,
+        "steps_disconn": 41,
+        "steps_free": 60,
+        "stop_conn": "stable_objective_and_wrms",
+        "stop_disconn": "stable_objective_and_wrms",
+        "stop_free": "iteration_limit",
+        "wrms_conn": 6.2744437703065845,
+        "wrms_disconn": 6.26320369855431,
+        "wrms_free": 6.272620018195102
+      }
+    },
+    {
+      "closure_rounds": 0,
+      "error_idx": 1,
+      "error_model": "5pct",
+      "gate_metrics": {
+        "adequate_conn": false,
+        "adequate_disconn": false,
+        "adequate_free": false,
+        "analytic_lr_threshold": 0.0,
+        "chi2_conn": 23220.233322003514,
+        "chi2_disconn": 23187.674320303973,
+        "chi2_free": 23198.444137708353,
+        "chi2_limit": 712.7830423864623,
+        "conn_minus_free_chi2": 21.78918429516125,
+        "conn_minus_free_wrms": 0.002919469751176962,
+        "delta_chi2": -32.55900169954111,
+        "delta_wrms": -0.004362992736924198,
+        "disconn_minus_free_chi2": -10.769817404379864,
+        "disconn_minus_free_wrms": -0.0014435229857472365,
+        "gate1": "fail",
+        "gate2": "not_reached",
+        "n_data": 600,
+        "path_distance_sigma": 4.706694822838109,
+        "verdict": "abstain_absolute_misfit",
+        "wrms_conn": 6.220963660881315,
+        "wrms_disconn": 6.216600668144391,
+        "wrms_free": 6.218044191130138,
+        "wrms_limit": 1.089941162316008,
+        "wrms_te_conn": 7.475941851568831,
+        "wrms_te_disconn": 7.461946657456523,
+        "wrms_te_free": 7.46469869666661,
+        "wrms_tm_conn": 4.638002929276061,
+        "wrms_tm_disconn": 4.648827789413152,
+        "wrms_tm_free": 4.648270699268523
+      },
+      "j_free_le_min_constrained": true,
+      "j_free_minus_min_constrained": -9.467861697696208,
+      "notes": "Frozen Wave 4 masks. All four initial free endpoints paired; free J range width 585.865393653 (distinct threshold 1e-4). Disconnected minus connected WRMS sign stable across starts. Doubled-grid forward only; J consistency is not a global optimum test.",
+      "per_start_sign_audit": [
+        {
+          "conn_j": 32878.631133137205,
+          "conn_wrms": 6.257710544219205,
+          "delta_wrms": -0.00650795865217102,
+          "disconn_j": 32995.92887047642,
+          "disconn_wrms": 6.251202585567034,
+          "free_j": 32871.37888820049,
+          "free_wrms": 6.256657964239307,
+          "init_label": "halfspace_100",
+          "paired_run_ids": [
+            "free_halfspace_100",
+            "conn_from_halfspace_100",
+            "disconn_from_halfspace_100"
+          ],
+          "verdict": "abstain_absolute_misfit"
+        },
+        {
+          "conn_j": 32297.568423401004,
+          "conn_wrms": 6.2206463600778985,
+          "delta_wrms": -0.004631341717335147,
+          "disconn_j": 32430.60340866438,
+          "disconn_wrms": 6.216015018360563,
+          "free_j": 32286.598439118552,
+          "free_wrms": 6.2180211544886275,
+          "init_label": "wave4_free",
+          "paired_run_ids": [
+            "free_wave4_free",
+            "conn_from_wave4_free",
+            "disconn_from_wave4_free"
+          ],
+          "verdict": "abstain_absolute_misfit"
+        },
+        {
+          "conn_j": 32294.274973266944,
+          "conn_wrms": 6.220143152964919,
+          "delta_wrms": -0.0010387169042491706,
+          "disconn_j": 32434.265892476426,
+          "disconn_wrms": 6.21910443606067,
+          "free_j": 32286.85844189436,
+          "free_wrms": 6.218287845755267,
+          "init_label": "wave4_conn_unconstrained",
+          "paired_run_ids": [
+            "free_wave4_conn_unconstrained",
+            "conn_from_wave4_conn_unconstrained",
+            "disconn_from_wave4_conn_unconstrained"
+          ],
+          "verdict": "abstain_absolute_misfit"
+        },
+        {
+          "conn_j": 32294.98135624492,
+          "conn_wrms": 6.220963660881315,
+          "delta_wrms": -0.0043629927369250865,
+          "disconn_j": 32430.816117757535,
+          "disconn_wrms": 6.21660066814439,
+          "free_j": 32285.513494547224,
+          "free_wrms": 6.218044191130138,
+          "init_label": "wave4_disconn_unconstrained",
+          "paired_run_ids": [
+            "free_wave4_disconn_unconstrained",
+            "conn_best_free",
+            "disconn_best_free"
+          ],
+          "verdict": "abstain_absolute_misfit"
+        }
+      ],
+      "refined_check": {
+        "refined_delta_chi2": -34.979882027826534,
+        "refined_delta_wrms": -0.004675493488595528,
+        "refined_verdict": "abstain_absolute_misfit",
+        "refined_wrms_conn": 6.236952715401572,
+        "refined_wrms_disconn": 6.232277221912977,
+        "refined_wrms_free": 6.23386487782183
+      },
+      "reg_idx": 1,
+      "regularizer": "L1_IRLS",
+      "runs": [
+        {
+          "bottleneck_ohm_m": 12.561770039959404,
+          "comparison_run_ids": [
+            "free_halfspace_100",
+            "conn_from_halfspace_100",
+            "disconn_from_halfspace_100"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "free",
+          "delta_wrms": -0.006507958652171908,
+          "final_chi2": 23487.46132888749,
+          "final_j": 32871.37888820049,
+          "final_pg": 0.5968277590006075,
+          "final_wrms": 6.256657964239307,
+          "init_label": "halfspace_100",
+          "npz_key": "uma_5pct_L1_IRLS_free_halfspace_100",
+          "phase": "multistart_free",
+          "replay_abs_wrms_error": 0.0,
+          "run_id": "free_halfspace_100",
+          "runtime_s": 596.2130044000005,
+          "steps": 76,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 7.514963261346467,
+          "wrms_tm": 4.670852699836635
+        },
+        {
+          "bottleneck_ohm_m": 16.56221814380801,
+          "comparison_run_ids": [
+            "free_wave4_free",
+            "conn_from_wave4_free",
+            "disconn_from_wave4_free"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "free",
+          "delta_wrms": -0.004631341717334259,
+          "final_chi2": 23198.27224660085,
+          "final_j": 32286.598439118552,
+          "final_pg": 0.4445251885980035,
+          "final_wrms": 6.2180211544886275,
+          "init_label": "wave4_free",
+          "npz_key": "uma_5pct_L1_IRLS_free_wave4_free",
+          "phase": "multistart_free",
+          "replay_abs_wrms_error": 0.0,
+          "run_id": "free_wave4_free",
+          "runtime_s": 153.11598850000155,
+          "steps": 27,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 7.466871622972618,
+          "wrms_tm": 4.644717679405546
+        },
+        {
+          "bottleneck_ohm_m": 14.490919146915715,
+          "comparison_run_ids": [
+            "free_wave4_conn_unconstrained",
+            "conn_from_wave4_conn_unconstrained",
+            "disconn_from_wave4_conn_unconstrained"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "free",
+          "delta_wrms": -0.0010387169042491706,
+          "final_chi2": 23200.262239600605,
+          "final_j": 32286.85844189436,
+          "final_pg": 1.2468384554674898,
+          "final_wrms": 6.218287845755267,
+          "init_label": "wave4_conn_unconstrained",
+          "npz_key": "uma_5pct_L1_IRLS_free_wave4_conn_unconstrained",
+          "phase": "multistart_free",
+          "replay_abs_wrms_error": 0.0,
+          "run_id": "free_wave4_conn_unconstrained",
+          "runtime_s": 164.99932020000415,
+          "steps": 14,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 7.468474207469884,
+          "wrms_tm": 4.642854776717919
+        },
+        {
+          "bottleneck_ohm_m": 18.536535400393248,
+          "comparison_run_ids": [
+            "free_wave4_disconn_unconstrained",
+            "conn_best_free",
+            "disconn_best_free"
+          ],
+          "comparison_scope": "selected",
+          "constraint": "free",
+          "delta_wrms": -0.004362992736924198,
+          "final_chi2": 23198.444137708353,
+          "final_j": 32285.513494547224,
+          "final_pg": 3.4831409746191646,
+          "final_wrms": 6.218044191130138,
+          "init_label": "wave4_disconn_unconstrained",
+          "npz_key": "uma_5pct_L1_IRLS_free_wave4_disconn_unconstrained",
+          "phase": "multistart_free",
+          "replay_abs_wrms_error": 0.0,
+          "run_id": "free_wave4_disconn_unconstrained",
+          "runtime_s": 84.01463030000014,
+          "steps": 12,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 7.46469869666661,
+          "wrms_tm": 4.648270699268523
+        },
+        {
+          "bottleneck_ohm_m": 10.000000000000002,
+          "comparison_run_ids": [
+            "free_wave4_disconn_unconstrained",
+            "conn_best_free",
+            "disconn_best_free"
+          ],
+          "comparison_scope": "selected",
+          "constraint": "connected",
+          "delta_wrms": -0.004362992736924198,
+          "final_chi2": 23220.233322003514,
+          "final_j": 32294.98135624492,
+          "final_pg": 1.4452577836411962,
+          "final_wrms": 6.220963660881315,
+          "init_label": "best_free",
+          "npz_key": "uma_5pct_L1_IRLS_conn_best_free",
+          "phase": "final_constrained",
+          "replay_abs_wrms_error": 0.0,
+          "run_id": "conn_best_free",
+          "runtime_s": 76.23431660000642,
+          "steps": 14,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 7.475941851568831,
+          "wrms_tm": 4.638002929276061
+        },
+        {
+          "bottleneck_ohm_m": 100.00000000000004,
+          "comparison_run_ids": [
+            "free_wave4_disconn_unconstrained",
+            "conn_best_free",
+            "disconn_best_free"
+          ],
+          "comparison_scope": "selected",
+          "constraint": "disconnected",
+          "delta_wrms": -0.004362992736924198,
+          "final_chi2": 23187.674320303973,
+          "final_j": 32430.816117757535,
+          "final_pg": 1.1705942758038894,
+          "final_wrms": 6.21660066814439,
+          "init_label": "best_free",
+          "npz_key": "uma_5pct_L1_IRLS_disconn_best_free",
+          "phase": "final_constrained",
+          "replay_abs_wrms_error": 8.881784197001252e-16,
+          "run_id": "disconn_best_free",
+          "runtime_s": 175.1042604999966,
+          "steps": 28,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 7.461946657456523,
+          "wrms_tm": 4.648827789413152
+        },
+        {
+          "bottleneck_ohm_m": 10.000000000000002,
+          "comparison_run_ids": [
+            "free_halfspace_100",
+            "conn_from_halfspace_100",
+            "disconn_from_halfspace_100"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "connected",
+          "delta_wrms": -0.006507958652171908,
+          "final_chi2": 23495.364753139336,
+          "final_j": 32878.631133137205,
+          "final_pg": 1.2924280848932987,
+          "final_wrms": 6.257710544219205,
+          "init_label": "halfspace_100",
+          "npz_key": "uma_5pct_L1_IRLS_conn_from_halfspace_100",
+          "phase": "start_constrained_check",
+          "replay_abs_wrms_error": 8.881784197001252e-16,
+          "run_id": "conn_from_halfspace_100",
+          "runtime_s": 38.39796700000443,
+          "steps": 8,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 7.519118522081045,
+          "wrms_tm": 4.666983946979273
+        },
+        {
+          "bottleneck_ohm_m": 100.00000000000004,
+          "comparison_run_ids": [
+            "free_halfspace_100",
+            "conn_from_halfspace_100",
+            "disconn_from_halfspace_100"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "disconnected",
+          "delta_wrms": -0.006507958652171908,
+          "final_chi2": 23446.520259479985,
+          "final_j": 32995.92887047642,
+          "final_pg": 0.8087743169899664,
+          "final_wrms": 6.251202585567034,
+          "init_label": "halfspace_100",
+          "npz_key": "uma_5pct_L1_IRLS_disconn_from_halfspace_100",
+          "phase": "start_constrained_check",
+          "replay_abs_wrms_error": 0.0,
+          "run_id": "disconn_from_halfspace_100",
+          "runtime_s": 291.1444080000001,
+          "steps": 37,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 7.504178989083064,
+          "wrms_tm": 4.673581627767314
+        },
+        {
+          "bottleneck_ohm_m": 10.000000000000002,
+          "comparison_run_ids": [
+            "free_wave4_free",
+            "conn_from_wave4_free",
+            "disconn_from_wave4_free"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "connected",
+          "delta_wrms": -0.004631341717334259,
+          "final_chi2": 23217.864682290245,
+          "final_j": 32297.568423401004,
+          "final_pg": 0.643208687322824,
+          "final_wrms": 6.2206463600778985,
+          "init_label": "wave4_free",
+          "npz_key": "uma_5pct_L1_IRLS_conn_from_wave4_free",
+          "phase": "start_constrained_check",
+          "replay_abs_wrms_error": 0.0,
+          "run_id": "conn_from_wave4_free",
+          "runtime_s": 86.81513850000192,
+          "steps": 6,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 7.476454221853634,
+          "wrms_tm": 4.636325543232251
+        },
+        {
+          "bottleneck_ohm_m": 100.00000000000004,
+          "comparison_run_ids": [
+            "free_wave4_free",
+            "conn_from_wave4_free",
+            "disconn_from_wave4_free"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "disconnected",
+          "delta_wrms": -0.004631341717334259,
+          "final_chi2": 23183.305625090452,
+          "final_j": 32430.60340866438,
+          "final_pg": 1.1169944094859225,
+          "final_wrms": 6.216015018360563,
+          "init_label": "wave4_free",
+          "npz_key": "uma_5pct_L1_IRLS_disconn_from_wave4_free",
+          "phase": "start_constrained_check",
+          "replay_abs_wrms_error": 8.881784197001252e-16,
+          "run_id": "disconn_from_wave4_free",
+          "runtime_s": 404.3990995999993,
+          "steps": 42,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 7.4613509025526445,
+          "wrms_tm": 4.648217736503425
+        },
+        {
+          "bottleneck_ohm_m": 10.000000000000002,
+          "comparison_run_ids": [
+            "free_wave4_conn_unconstrained",
+            "conn_from_wave4_conn_unconstrained",
+            "disconn_from_wave4_conn_unconstrained"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "connected",
+          "delta_wrms": -0.0010387169042491706,
+          "final_chi2": 23214.108506025816,
+          "final_j": 32294.274973266944,
+          "final_pg": 1.0353929217283273,
+          "final_wrms": 6.220143152964919,
+          "init_label": "wave4_conn_unconstrained",
+          "npz_key": "uma_5pct_L1_IRLS_conn_from_wave4_conn_unconstrained",
+          "phase": "start_constrained_check",
+          "replay_abs_wrms_error": 0.0,
+          "run_id": "conn_from_wave4_conn_unconstrained",
+          "runtime_s": 173.39372999999614,
+          "steps": 16,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 7.475522256347173,
+          "wrms_tm": 4.636478047139961
+        },
+        {
+          "bottleneck_ohm_m": 100.00000000000004,
+          "comparison_run_ids": [
+            "free_wave4_conn_unconstrained",
+            "conn_from_wave4_conn_unconstrained",
+            "disconn_from_wave4_conn_unconstrained"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "disconnected",
+          "delta_wrms": -0.0010387169042491706,
+          "final_chi2": 23206.355991977704,
+          "final_j": 32434.265892476426,
+          "final_pg": 6.105405308942469,
+          "final_wrms": 6.21910443606067,
+          "init_label": "wave4_conn_unconstrained",
+          "npz_key": "uma_5pct_L1_IRLS_disconn_from_wave4_conn_unconstrained",
+          "phase": "start_constrained_check",
+          "replay_abs_wrms_error": 0.0,
+          "run_id": "disconn_from_wave4_conn_unconstrained",
+          "runtime_s": 182.86933940000017,
+          "steps": 17,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 7.464473769145694,
+          "wrms_tm": 4.651467652579656
+        }
+      ],
+      "selected_best_free_run_id": "free_wave4_disconn_unconstrained",
+      "selected_conn_run_id": "conn_best_free",
+      "selected_disconn_run_id": "disconn_best_free",
+      "sign_audit_complete": true,
+      "sign_stable_across_starts": true,
+      "source_shard": "5pct",
+      "start_deltas": {
+        "halfspace_100": -0.00650795865217102,
+        "wave4_conn_unconstrained": -0.0010387169042491706,
+        "wave4_disconn_unconstrained": -0.0043629927369250865,
+        "wave4_free": -0.004631341717335147
+      },
+      "start_signs": {
+        "halfspace_100": -1,
+        "wave4_conn_unconstrained": -1,
+        "wave4_disconn_unconstrained": -1,
+        "wave4_free": -1
+      },
+      "wave4_baseline": {
+        "delta_wrms": -0.0019371352695571886,
+        "j_conn": 32301.346902836744,
+        "j_disconn": 32435.25901975172,
+        "j_free": 32296.566605294825,
+        "pg_conn": 1.5075112223773885,
+        "pg_disconn": 1.0042956058405554,
+        "pg_free": 2.359599920131469,
+        "steps_conn": 14,
+        "steps_disconn": 17,
+        "steps_free": 36,
+        "stop_conn": "stable_objective_and_wrms",
+        "stop_disconn": "stable_objective_and_wrms",
+        "stop_free": "stable_objective_and_wrms",
+        "wrms_conn": 6.22138699646997,
+        "wrms_disconn": 6.219449861200413,
+        "wrms_free": 6.21920857373302
+      }
+    },
+    {
+      "closure_rounds": 0,
+      "error_idx": 2,
+      "error_model": "10pct",
+      "gate_metrics": {
+        "adequate_conn": false,
+        "adequate_disconn": false,
+        "adequate_free": false,
+        "analytic_lr_threshold": 0.9063001401908469,
+        "chi2_conn": 6796.637461607921,
+        "chi2_disconn": 6780.8026337529445,
+        "chi2_free": 6765.596051569903,
+        "chi2_limit": 712.7830423864623,
+        "conn_minus_free_chi2": 31.041410038018512,
+        "conn_minus_free_wrms": 0.007694590165651327,
+        "delta_chi2": -15.834827854976538,
+        "delta_wrms": -0.003922959725598751,
+        "disconn_minus_free_chi2": 15.206582183041974,
+        "disconn_minus_free_wrms": 0.0037716304400525758,
+        "gate1": "fail",
+        "gate2": "not_reached",
+        "n_data": 600,
+        "path_distance_sigma": 2.8547697945533383,
+        "verdict": "abstain_absolute_misfit",
+        "wrms_conn": 3.3656691909158076,
+        "wrms_disconn": 3.361746231190209,
+        "wrms_free": 3.3579746007501563,
+        "wrms_limit": 1.089941162316008,
+        "wrms_te_conn": 3.97749817942842,
+        "wrms_te_disconn": 3.9663380973073754,
+        "wrms_te_free": 3.9641521992215627,
+        "wrms_tm_conn": 2.6143768737508655,
+        "wrms_tm_disconn": 2.621228250971528,
+        "wrms_tm_free": 2.614858347974741
+      },
+      "j_free_le_min_constrained": true,
+      "j_free_minus_min_constrained": -14.745953790290514,
+      "notes": "Wave 4 replay J_free - J_conn = 14.24198690072808. Each constrained pair starts from its own fitted free endpoint. The selected pair is reused, not independently cherry-picked. Plateau diagnostic (free_wave4_disconn_unconstrained): free-minus-min J=-14.7459537903; last two accepted steps tau=86.4/86.4, rejections=1/0, relative J decreases=7.56616e-06/3.872109e-06, absolute relative WRMS changes=8.472843e-06/7.727978e-06. Both changes were below 1e-5 twice, not PG stationarity (PG=0.46535311). No lower J was found in this pair. Damping affects increments, not J; the trace does not isolate tau as a cause. Disconnected minus connected WRMS sign is stable across four starts. Objective ordering is a necessary check, not proof of a global optimum. Absolute fit fails; connectivity is undetermined, not disproved.",
+      "per_start_sign_audit": [
+        {
+          "conn_j": 33358.86108574207,
+          "conn_wrms": 3.3659809664978266,
+          "delta_wrms": -0.0038537465813459626,
+          "disconn_j": 33528.81684302,
+          "disconn_wrms": 3.3621272199164807,
+          "free_j": 33366.29715155818,
+          "free_wrms": 3.3670205650913987,
+          "init_label": "halfspace_100",
+          "paired_run_ids": [
+            "free_halfspace_100",
+            "conn_halfspace_100",
+            "disconn_halfspace_100"
+          ],
+          "verdict": "abstain_absolute_misfit"
+        },
+        {
+          "conn_j": 33358.81698445728,
+          "conn_wrms": 3.365817593023982,
+          "delta_wrms": -0.003955390426010119,
+          "disconn_j": 33528.554362873445,
+          "disconn_wrms": 3.361862202597972,
+          "free_j": 33356.107846345505,
+          "free_wrms": 3.3655061740611787,
+          "init_label": "wave4_free",
+          "paired_run_ids": [
+            "free_wave4_free",
+            "conn_wave4_free",
+            "disconn_wave4_free"
+          ],
+          "verdict": "abstain_absolute_misfit"
+        },
+        {
+          "conn_j": 33358.932411153684,
+          "conn_wrms": 3.3659235966169083,
+          "delta_wrms": -0.004164010407250451,
+          "disconn_j": 33528.437718129055,
+          "disconn_wrms": 3.361759586209658,
+          "free_j": 33356.5640901127,
+          "free_wrms": 3.3657519904410362,
+          "init_label": "wave4_conn_unconstrained",
+          "paired_run_ids": [
+            "free_wave4_conn_unconstrained",
+            "conn_wave4_conn_unconstrained",
+            "disconn_wave4_conn_unconstrained"
+          ],
+          "verdict": "abstain_absolute_misfit"
+        },
+        {
+          "conn_j": 33359.33619000661,
+          "conn_wrms": 3.3656691909158076,
+          "delta_wrms": -0.003922959725598751,
+          "disconn_j": 33528.360686187465,
+          "disconn_wrms": 3.361746231190209,
+          "free_j": 33344.59023621632,
+          "free_wrms": 3.3579746007501567,
+          "init_label": "wave4_disconn_unconstrained",
+          "paired_run_ids": [
+            "free_wave4_disconn_unconstrained",
+            "conn_wave4_disconn_unconstrained",
+            "disconn_wave4_disconn_unconstrained"
+          ],
+          "verdict": "abstain_absolute_misfit"
+        }
+      ],
+      "refined_check": {
+        "refined_delta_chi2": -16.54059285918538,
+        "refined_delta_wrms": -0.004089921603575242,
+        "refined_verdict": "abstain_absolute_misfit",
+        "refined_wrms_conn": 3.3722385045133576,
+        "refined_wrms_disconn": 3.3681485829097824,
+        "refined_wrms_free": 3.3644419665594416
+      },
+      "reg_idx": 0,
+      "regularizer": "L2",
+      "runs": [
+        {
+          "bottleneck_ohm_m": 11.922678575305818,
+          "comparison_run_ids": [
+            "free_halfspace_100",
+            "conn_halfspace_100",
+            "disconn_halfspace_100"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "free",
+          "delta_wrms": -0.0038537465813455185,
+          "final_chi2": 6802.0964914490405,
+          "final_j": 33366.29715155818,
+          "final_pg": 1.8019904640598412,
+          "final_wrms": 3.3670205650913987,
+          "init_label": "halfspace_100",
+          "npz_key": "free_halfspace_100",
+          "phase": "multistart_free",
+          "replay_abs_wrms_error": 0.0,
+          "run_id": "free_halfspace_100",
+          "runtime_s": 978.8044478999982,
+          "steps": 81,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 3.980765261175422,
+          "wrms_tm": 2.61288402094616
+        },
+        {
+          "bottleneck_ohm_m": 10.000000000000002,
+          "comparison_run_ids": [
+            "free_halfspace_100",
+            "conn_halfspace_100",
+            "disconn_halfspace_100"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "connected",
+          "delta_wrms": -0.0038537465813455185,
+          "final_chi2": 6797.896720095388,
+          "final_j": 33358.86108574207,
+          "final_pg": 0.19636861250877757,
+          "final_wrms": 3.3659809664978266,
+          "init_label": "halfspace_100",
+          "npz_key": "conn_halfspace_100",
+          "phase": "start_constrained_check",
+          "replay_abs_wrms_error": 4.440892098500626e-16,
+          "run_id": "conn_halfspace_100",
+          "runtime_s": 331.2803970999994,
+          "steps": 24,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 3.9782475923784477,
+          "wrms_tm": 2.6140393698998463
+        },
+        {
+          "bottleneck_ohm_m": 100.00000000000004,
+          "comparison_run_ids": [
+            "free_halfspace_100",
+            "conn_halfspace_100",
+            "disconn_halfspace_100"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "disconnected",
+          "delta_wrms": -0.0038537465813455185,
+          "final_chi2": 6782.339665741996,
+          "final_j": 33528.81684302,
+          "final_pg": 1.5187834726431286,
+          "final_wrms": 3.3621272199164807,
+          "init_label": "halfspace_100",
+          "npz_key": "disconn_halfspace_100",
+          "phase": "start_constrained_check",
+          "replay_abs_wrms_error": 8.881784197001252e-16,
+          "run_id": "disconn_halfspace_100",
+          "runtime_s": 382.5643938999965,
+          "steps": 31,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 3.9669213767951934,
+          "wrms_tm": 2.6213228866608493
+        },
+        {
+          "bottleneck_ohm_m": 12.857976150309,
+          "comparison_run_ids": [
+            "free_wave4_free",
+            "conn_wave4_free",
+            "disconn_wave4_free"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "free",
+          "delta_wrms": -0.003955390426011007,
+          "final_chi2": 6795.979084586349,
+          "final_j": 33356.107846345505,
+          "final_pg": 0.5999023528044636,
+          "final_wrms": 3.3655061740611787,
+          "init_label": "wave4_free",
+          "npz_key": "free_wave4_free",
+          "phase": "multistart_free",
+          "replay_abs_wrms_error": 4.440892098500626e-16,
+          "run_id": "free_wave4_free",
+          "runtime_s": 476.89043049999964,
+          "steps": 37,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 3.9768902953803855,
+          "wrms_tm": 2.6148818699507532
+        },
+        {
+          "bottleneck_ohm_m": 10.000000000000002,
+          "comparison_run_ids": [
+            "free_wave4_free",
+            "conn_wave4_free",
+            "disconn_wave4_free"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "connected",
+          "delta_wrms": -0.003955390426011007,
+          "final_chi2": 6797.236841705854,
+          "final_j": 33358.81698445728,
+          "final_pg": 0.21789520420207964,
+          "final_wrms": 3.365817593023982,
+          "init_label": "wave4_free",
+          "npz_key": "conn_wave4_free",
+          "phase": "start_constrained_check",
+          "replay_abs_wrms_error": 8.881784197001252e-16,
+          "run_id": "conn_wave4_free",
+          "runtime_s": 68.41241900000023,
+          "steps": 5,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 3.977880152645359,
+          "wrms_tm": 2.614177811513528
+        },
+        {
+          "bottleneck_ohm_m": 100.00000000000004,
+          "comparison_run_ids": [
+            "free_wave4_free",
+            "conn_wave4_free",
+            "disconn_wave4_free"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "disconnected",
+          "delta_wrms": -0.003955390426011007,
+          "final_chi2": 6781.270481554133,
+          "final_j": 33528.554362873445,
+          "final_pg": 1.9898158563439954,
+          "final_wrms": 3.361862202597972,
+          "init_label": "wave4_free",
+          "npz_key": "disconn_wave4_free",
+          "phase": "start_constrained_check",
+          "replay_abs_wrms_error": 0.0,
+          "run_id": "disconn_wave4_free",
+          "runtime_s": 350.63781129999916,
+          "steps": 31,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 3.966505954410272,
+          "wrms_tm": 2.6212717242097634
+        },
+        {
+          "bottleneck_ohm_m": 12.567104957018529,
+          "comparison_run_ids": [
+            "free_wave4_conn_unconstrained",
+            "conn_wave4_conn_unconstrained",
+            "disconn_wave4_conn_unconstrained"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "free",
+          "delta_wrms": -0.004164010407250451,
+          "final_chi2": 6796.971876694679,
+          "final_j": 33356.5640901127,
+          "final_pg": 1.815913559343791,
+          "final_wrms": 3.3657519904410362,
+          "init_label": "wave4_conn_unconstrained",
+          "npz_key": "free_wave4_conn_unconstrained",
+          "phase": "multistart_free",
+          "replay_abs_wrms_error": 0.0,
+          "run_id": "free_wave4_conn_unconstrained",
+          "runtime_s": 252.5358754000008,
+          "steps": 20,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 3.977570245019177,
+          "wrms_tm": 2.6144804203232574
+        },
+        {
+          "bottleneck_ohm_m": 10.000000000000002,
+          "comparison_run_ids": [
+            "free_wave4_conn_unconstrained",
+            "conn_wave4_conn_unconstrained",
+            "disconn_wave4_conn_unconstrained"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "connected",
+          "delta_wrms": -0.004164010407250451,
+          "final_chi2": 6797.664994957502,
+          "final_j": 33358.932411153684,
+          "final_pg": 0.8188345783056548,
+          "final_wrms": 3.3659235966169083,
+          "init_label": "wave4_conn_unconstrained",
+          "npz_key": "conn_wave4_conn_unconstrained",
+          "phase": "start_constrained_check",
+          "replay_abs_wrms_error": 0.0,
+          "run_id": "conn_wave4_conn_unconstrained",
+          "runtime_s": 60.11078049999924,
+          "steps": 3,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 3.9781072233902526,
+          "wrms_tm": 2.6141052457265954
+        },
+        {
+          "bottleneck_ohm_m": 100.00000000000004,
+          "comparison_run_ids": [
+            "free_wave4_conn_unconstrained",
+            "conn_wave4_conn_unconstrained",
+            "disconn_wave4_conn_unconstrained"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "disconnected",
+          "delta_wrms": -0.004164010407250451,
+          "final_chi2": 6780.856509283519,
+          "final_j": 33528.437718129055,
+          "final_pg": 0.970893215656254,
+          "final_wrms": 3.361759586209658,
+          "init_label": "wave4_conn_unconstrained",
+          "npz_key": "disconn_wave4_conn_unconstrained",
+          "phase": "start_constrained_check",
+          "replay_abs_wrms_error": 0.0,
+          "run_id": "disconn_wave4_conn_unconstrained",
+          "runtime_s": 349.06979169999977,
+          "steps": 32,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 3.9664311307077655,
+          "wrms_tm": 2.621121728630201
+        },
+        {
+          "bottleneck_ohm_m": 23.999824637444945,
+          "comparison_run_ids": [
+            "free_wave4_disconn_unconstrained",
+            "conn_wave4_disconn_unconstrained",
+            "disconn_wave4_disconn_unconstrained"
+          ],
+          "comparison_scope": "selected",
+          "constraint": "free",
+          "delta_wrms": -0.003922959725598751,
+          "final_chi2": 6765.596051569903,
+          "final_j": 33344.59023621632,
+          "final_pg": 0.46535311062140217,
+          "final_wrms": 3.3579746007501567,
+          "init_label": "wave4_disconn_unconstrained",
+          "npz_key": "free_wave4_disconn_unconstrained",
+          "phase": "multistart_free",
+          "replay_abs_wrms_error": 4.440892098500626e-16,
+          "run_id": "free_wave4_disconn_unconstrained",
+          "runtime_s": 89.5167607000003,
+          "steps": 7,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 3.9641521992215627,
+          "wrms_tm": 2.614858347974741
+        },
+        {
+          "bottleneck_ohm_m": 10.000000000000002,
+          "comparison_run_ids": [
+            "free_wave4_disconn_unconstrained",
+            "conn_wave4_disconn_unconstrained",
+            "disconn_wave4_disconn_unconstrained"
+          ],
+          "comparison_scope": "selected",
+          "constraint": "connected",
+          "delta_wrms": -0.003922959725598751,
+          "final_chi2": 6796.637461607921,
+          "final_j": 33359.33619000661,
+          "final_pg": 4.044535458012379,
+          "final_wrms": 3.3656691909158076,
+          "init_label": "best_free",
+          "npz_key": "conn_wave4_disconn_unconstrained",
+          "phase": "final_constrained",
+          "replay_abs_wrms_error": 0.0,
+          "run_id": "conn_wave4_disconn_unconstrained",
+          "runtime_s": 135.08368999999948,
+          "steps": 15,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 3.97749817942842,
+          "wrms_tm": 2.6143768737508655
+        },
+        {
+          "bottleneck_ohm_m": 100.00000000000004,
+          "comparison_run_ids": [
+            "free_wave4_disconn_unconstrained",
+            "conn_wave4_disconn_unconstrained",
+            "disconn_wave4_disconn_unconstrained"
+          ],
+          "comparison_scope": "selected",
+          "constraint": "disconnected",
+          "delta_wrms": -0.003922959725598751,
+          "final_chi2": 6780.8026337529445,
+          "final_j": 33528.360686187465,
+          "final_pg": 1.9236225509593687,
+          "final_wrms": 3.361746231190209,
+          "init_label": "best_free",
+          "npz_key": "disconn_wave4_disconn_unconstrained",
+          "phase": "final_constrained",
+          "replay_abs_wrms_error": 0.0,
+          "run_id": "disconn_wave4_disconn_unconstrained",
+          "runtime_s": 171.58783450000192,
+          "steps": 17,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 3.9663380973073754,
+          "wrms_tm": 2.621228250971528
+        }
+      ],
+      "selected_best_free_run_id": "free_wave4_disconn_unconstrained",
+      "selected_conn_run_id": "conn_wave4_disconn_unconstrained",
+      "selected_disconn_run_id": "disconn_wave4_disconn_unconstrained",
+      "sign_audit_complete": true,
+      "sign_stable_across_starts": true,
+      "source_shard": "10pct_L2",
+      "start_deltas": {
+        "halfspace_100": -0.0038537465813459626,
+        "wave4_conn_unconstrained": -0.004164010407250451,
+        "wave4_disconn_unconstrained": -0.003922959725598751,
+        "wave4_free": -0.003955390426010119
+      },
+      "start_signs": {
+        "halfspace_100": -1,
+        "wave4_conn_unconstrained": -1,
+        "wave4_disconn_unconstrained": -1,
+        "wave4_free": -1
+      },
+      "wave4_baseline": {
+        "delta_wrms": -0.0052392111091288385,
+        "j_conn": 33368.45849653698,
+        "j_disconn": 33528.69491420807,
+        "j_free": 33382.70048343771,
+        "pg_conn": 2.01383822791275,
+        "pg_disconn": 2.477291925295578,
+        "pg_free": 4.867157001583562,
+        "steps_conn": 20,
+        "steps_disconn": 34,
+        "steps_free": 60,
+        "stop_conn": "stable_objective_and_wrms",
+        "stop_disconn": "stable_objective_and_wrms",
+        "stop_free": "iteration_limit",
+        "wrms_conn": 3.367236128064273,
+        "wrms_disconn": 3.3619969169551442,
+        "wrms_free": 3.3688158309446257
+      }
+    },
+    {
+      "closure_rounds": 0,
+      "error_idx": 2,
+      "error_model": "10pct",
+      "gate_metrics": {
+        "adequate_conn": false,
+        "adequate_disconn": false,
+        "adequate_free": false,
+        "analytic_lr_threshold": 1.4024988367034537,
+        "chi2_conn": 6684.764066024989,
+        "chi2_disconn": 6697.750691293729,
+        "chi2_free": 6684.537274673654,
+        "chi2_limit": 712.7830423864623,
+        "conn_minus_free_chi2": 0.22679135133512318,
+        "conn_minus_free_wrms": 5.6621518151889205e-05,
+        "delta_chi2": 12.986625268739772,
+        "delta_wrms": 0.00324068539365463,
+        "disconn_minus_free_chi2": 13.213416620074895,
+        "disconn_minus_free_wrms": 0.003297306911806519,
+        "gate1": "fail",
+        "gate2": "not_reached",
+        "n_data": 600,
+        "path_distance_sigma": 2.2342578628125858,
+        "verdict": "abstain_absolute_misfit",
+        "wrms_conn": 3.337854616872188,
+        "wrms_disconn": 3.3410953022658427,
+        "wrms_free": 3.337797995354036,
+        "wrms_limit": 1.089941162316008,
+        "wrms_te_conn": 3.9383167263212626,
+        "wrms_te_disconn": 3.937806508429204,
+        "wrms_te_free": 3.938122266499927,
+        "wrms_tm_conn": 2.6023466813489966,
+        "wrms_tm_disconn": 2.6114202150972115,
+        "wrms_tm_free": 2.6024957117498437
+      },
+      "j_free_le_min_constrained": true,
+      "j_free_minus_min_constrained": -0.07799678427545587,
+      "notes": "Wave 4 terminal traces: J_free - J_conn = 0.4970332470256835; 10pct L2 delta_WRMS = -0.005239211109128394. All masks read unchanged from the Wave 4 NPZ. Each pair starts from its own physical-box free endpoint; no selection by WRMS. Delta = disconnected minus connected. Four starts: 4 positive, 0 negative, 0 zero; range [+0.00309265465737, +0.00328526276131]. Selected coarse/fine deltas +0.00324068539365/+0.00306875562207. Free J minus lower paired constrained J = -0.07799678427545587 (tolerance 1e-06); this is not a global optimality test. Stability is not projected-gradient stationarity. Selected free_wave4_conn_unconstrained minus the lowest J across all constrained runs: -0.07799678427545587. Stops: 12 stable, 0 stationary, 0 at limit. Gate 1 fail; gate 2 not_reached; abstain_absolute_misfit. Nonselected halfspace_100: paired J_free - min(J_constrained) = 12.622688973307959, free pg=2.0456817400190133, stop=stable_objective_and_wrms. Last two free steps: tau=[82.3293689413757, 32.931747576550286], relative J decreases=[2.83854388583903e-06, 3.611454476552299e-06], absolute relative WRMS changes=[2.5851992004888302e-06, 5.203231126627017e-06]. Nonselected wave4_disconn_unconstrained: paired J_free - min(J_constrained) = 0.5342188730355701, free pg=3.724614599812795, stop=stable_objective_and_wrms. Last two free steps: tau=[41.47200000000001, 16.588800000000003], relative J decreases=[5.849518963764115e-06, 4.303234311414296e-06], absolute relative WRMS changes=[7.39674977112692e-06, 9.796239103687654e-06]. The traces document the stopping test, not whether damping caused early stopping.",
+      "per_start_sign_audit": [
+        {
+          "conn_j": 33581.686608919634,
+          "conn_wrms": 3.338664657447135,
+          "delta_wrms": 0.003210381381368421,
+          "disconn_j": 33795.10872907455,
+          "disconn_wrms": 3.3418750388285035,
+          "free_j": 33594.30929789294,
+          "free_wrms": 3.340570397001881,
+          "init_label": "halfspace_100",
+          "paired_run_ids": [
+            "free_halfspace_100",
+            "conn_halfspace_100",
+            "disconn_halfspace_100"
+          ],
+          "verdict": "abstain_absolute_misfit"
+        },
+        {
+          "conn_j": 33507.234398938206,
+          "conn_wrms": 3.337919145381054,
+          "delta_wrms": 0.0030926546573701863,
+          "disconn_j": 33729.525758778465,
+          "disconn_wrms": 3.3410118000384244,
+          "free_j": 33507.176362305414,
+          "free_wrms": 3.3379456812965524,
+          "init_label": "wave4_free",
+          "paired_run_ids": [
+            "free_wave4_free",
+            "conn_wave4_free",
+            "disconn_wave4_free"
+          ],
+          "verdict": "abstain_absolute_misfit"
+        },
+        {
+          "conn_j": 33507.13546897295,
+          "conn_wrms": 3.3378546168721877,
+          "delta_wrms": 0.003240685393655074,
+          "disconn_j": 33729.877525920536,
+          "disconn_wrms": 3.3410953022658427,
+          "free_j": 33507.05747218867,
+          "free_wrms": 3.3377979953540358,
+          "init_label": "wave4_conn_unconstrained",
+          "paired_run_ids": [
+            "free_wave4_conn_unconstrained",
+            "conn_wave4_conn_unconstrained",
+            "disconn_wave4_conn_unconstrained"
+          ],
+          "verdict": "abstain_absolute_misfit"
+        },
+        {
+          "conn_j": 33507.49779313679,
+          "conn_wrms": 3.337636070534978,
+          "delta_wrms": 0.0032852627613078056,
+          "disconn_j": 33729.26658288979,
+          "disconn_wrms": 3.340921333296286,
+          "free_j": 33508.032012009826,
+          "free_wrms": 3.3371210395154614,
+          "init_label": "wave4_disconn_unconstrained",
+          "paired_run_ids": [
+            "free_wave4_disconn_unconstrained",
+            "conn_wave4_disconn_unconstrained",
+            "disconn_wave4_disconn_unconstrained"
+          ],
+          "verdict": "abstain_absolute_misfit"
+        }
+      ],
+      "refined_check": {
+        "refined_delta_chi2": 12.324903060743054,
+        "refined_delta_wrms": 0.0030687556220714285,
+        "refined_verdict": "abstain_absolute_misfit",
+        "refined_wrms_conn": 3.3453442321211004,
+        "refined_wrms_disconn": 3.348412987743172,
+        "refined_wrms_free": 3.345287839675313
+      },
+      "reg_idx": 1,
+      "regularizer": "L1_IRLS",
+      "runs": [
+        {
+          "bottleneck_ohm_m": 9.639074989287645,
+          "comparison_run_ids": [
+            "free_halfspace_100",
+            "conn_halfspace_100",
+            "disconn_halfspace_100"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "free",
+          "delta_wrms": 0.003210381381367977,
+          "final_chi2": 6695.646346395183,
+          "final_j": 33594.30929789294,
+          "final_pg": 2.0456817400190133,
+          "final_wrms": 3.340570397001881,
+          "init_label": "halfspace_100",
+          "npz_key": "free_halfspace_100",
+          "phase": "multistart_free",
+          "replay_abs_wrms_error": 0.0,
+          "run_id": "free_halfspace_100",
+          "runtime_s": 626.1816060000019,
+          "steps": 56,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 3.948953524113796,
+          "wrms_tm": 2.59318090750334
+        },
+        {
+          "bottleneck_ohm_m": 10.40353698013415,
+          "comparison_run_ids": [
+            "free_wave4_free",
+            "conn_wave4_free",
+            "disconn_wave4_free"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "free",
+          "delta_wrms": 0.0030926546573701863,
+          "final_chi2": 6685.128822771786,
+          "final_j": 33507.176362305414,
+          "final_pg": 0.8624852156822911,
+          "final_wrms": 3.3379456812965524,
+          "init_label": "wave4_free",
+          "npz_key": "free_wave4_free",
+          "phase": "multistart_free",
+          "replay_abs_wrms_error": 4.440892098500626e-16,
+          "run_id": "free_wave4_free",
+          "runtime_s": 28.188883700000588,
+          "steps": 3,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 3.9382835627988464,
+          "wrms_tm": 2.6026304619674763
+        },
+        {
+          "bottleneck_ohm_m": 10.374785350925945,
+          "comparison_run_ids": [
+            "free_wave4_conn_unconstrained",
+            "conn_wave4_conn_unconstrained",
+            "disconn_wave4_conn_unconstrained"
+          ],
+          "comparison_scope": "selected",
+          "constraint": "free",
+          "delta_wrms": 0.00324068539365463,
+          "final_chi2": 6684.537274673654,
+          "final_j": 33507.05747218867,
+          "final_pg": 1.1545513779307823,
+          "final_wrms": 3.3377979953540358,
+          "init_label": "wave4_conn_unconstrained",
+          "npz_key": "free_wave4_conn_unconstrained",
+          "phase": "multistart_free",
+          "replay_abs_wrms_error": 4.440892098500626e-16,
+          "run_id": "free_wave4_conn_unconstrained",
+          "runtime_s": 35.338673400001426,
+          "steps": 3,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 3.938122266499927,
+          "wrms_tm": 2.6024957117498437
+        },
+        {
+          "bottleneck_ohm_m": 13.103924410040984,
+          "comparison_run_ids": [
+            "free_wave4_disconn_unconstrained",
+            "conn_wave4_disconn_unconstrained",
+            "disconn_wave4_disconn_unconstrained"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "free",
+          "delta_wrms": 0.0032852627613069174,
+          "final_chi2": 6681.826099426053,
+          "final_j": 33508.032012009826,
+          "final_pg": 3.724614599812795,
+          "final_wrms": 3.3371210395154614,
+          "init_label": "wave4_disconn_unconstrained",
+          "npz_key": "free_wave4_disconn_unconstrained",
+          "phase": "multistart_free",
+          "replay_abs_wrms_error": 0.0,
+          "run_id": "free_wave4_disconn_unconstrained",
+          "runtime_s": 120.83597649999865,
+          "steps": 10,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 3.9359459917351765,
+          "wrms_tm": 2.6040512312351543
+        },
+        {
+          "bottleneck_ohm_m": 9.732122365421278,
+          "comparison_run_ids": [
+            "free_halfspace_100",
+            "conn_halfspace_100",
+            "disconn_halfspace_100"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "connected",
+          "delta_wrms": 0.003210381381367977,
+          "final_chi2": 6688.009016931958,
+          "final_j": 33581.686608919634,
+          "final_pg": 3.9218409114070827,
+          "final_wrms": 3.338664657447135,
+          "init_label": "halfspace_100",
+          "npz_key": "conn_halfspace_100",
+          "phase": "start_constrained_check",
+          "replay_abs_wrms_error": 4.440892098500626e-16,
+          "run_id": "conn_halfspace_100",
+          "runtime_s": 201.3579565,
+          "steps": 14,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 3.9454910416445435,
+          "wrms_tm": 2.5935427179971113
+        },
+        {
+          "bottleneck_ohm_m": 100.00000000000004,
+          "comparison_run_ids": [
+            "free_halfspace_100",
+            "conn_halfspace_100",
+            "disconn_halfspace_100"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "disconnected",
+          "delta_wrms": 0.003210381381367977,
+          "final_chi2": 6700.877265087006,
+          "final_j": 33795.10872907455,
+          "final_pg": 3.6722244623277165,
+          "final_wrms": 3.3418750388285035,
+          "init_label": "halfspace_100",
+          "npz_key": "disconn_halfspace_100",
+          "phase": "start_constrained_check",
+          "replay_abs_wrms_error": 0.0,
+          "run_id": "disconn_halfspace_100",
+          "runtime_s": 649.5782789999976,
+          "steps": 53,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 3.9459953738921123,
+          "wrms_tm": 2.6010340365923863
+        },
+        {
+          "bottleneck_ohm_m": 10.000000000000002,
+          "comparison_run_ids": [
+            "free_wave4_free",
+            "conn_wave4_free",
+            "disconn_wave4_free"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "connected",
+          "delta_wrms": 0.0030926546573701863,
+          "final_chi2": 6685.022532660832,
+          "final_j": 33507.234398938206,
+          "final_pg": 3.3340398116710084,
+          "final_wrms": 3.337919145381054,
+          "init_label": "wave4_free",
+          "npz_key": "conn_wave4_free",
+          "phase": "start_constrained_check",
+          "replay_abs_wrms_error": 0.0,
+          "run_id": "conn_wave4_free",
+          "runtime_s": 47.9542741999976,
+          "steps": 2,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 3.9383016624501463,
+          "wrms_tm": 2.602535006055669
+        },
+        {
+          "bottleneck_ohm_m": 100.00000000000004,
+          "comparison_run_ids": [
+            "free_wave4_free",
+            "conn_wave4_free",
+            "disconn_wave4_free"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "disconnected",
+          "delta_wrms": 0.0030926546573701863,
+          "final_chi2": 6697.415908797597,
+          "final_j": 33729.525758778465,
+          "final_pg": 7.266545607627279,
+          "final_wrms": 3.3410118000384244,
+          "init_label": "wave4_free",
+          "npz_key": "disconn_wave4_free",
+          "phase": "start_constrained_check",
+          "replay_abs_wrms_error": 0.0,
+          "run_id": "disconn_wave4_free",
+          "runtime_s": 182.55598190000092,
+          "steps": 15,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 3.9375680256806693,
+          "wrms_tm": 2.611566146803336
+        },
+        {
+          "bottleneck_ohm_m": 10.000000000000002,
+          "comparison_run_ids": [
+            "free_wave4_conn_unconstrained",
+            "conn_wave4_conn_unconstrained",
+            "disconn_wave4_conn_unconstrained"
+          ],
+          "comparison_scope": "selected",
+          "constraint": "connected",
+          "delta_wrms": 0.00324068539365463,
+          "final_chi2": 6684.764066024989,
+          "final_j": 33507.13546897295,
+          "final_pg": 1.1622099828944066,
+          "final_wrms": 3.3378546168721877,
+          "init_label": "best_free",
+          "npz_key": "conn_wave4_conn_unconstrained",
+          "phase": "final_constrained",
+          "replay_abs_wrms_error": 4.440892098500626e-16,
+          "run_id": "conn_wave4_conn_unconstrained",
+          "runtime_s": 57.65781540000171,
+          "steps": 3,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 3.9383167263212626,
+          "wrms_tm": 2.6023466813489966
+        },
+        {
+          "bottleneck_ohm_m": 100.00000000000004,
+          "comparison_run_ids": [
+            "free_wave4_conn_unconstrained",
+            "conn_wave4_conn_unconstrained",
+            "disconn_wave4_conn_unconstrained"
+          ],
+          "comparison_scope": "selected",
+          "constraint": "disconnected",
+          "delta_wrms": 0.00324068539365463,
+          "final_chi2": 6697.750691293729,
+          "final_j": 33729.877525920536,
+          "final_pg": 6.307405405706195,
+          "final_wrms": 3.3410953022658427,
+          "init_label": "best_free",
+          "npz_key": "disconn_wave4_conn_unconstrained",
+          "phase": "final_constrained",
+          "replay_abs_wrms_error": 0.0,
+          "run_id": "disconn_wave4_conn_unconstrained",
+          "runtime_s": 136.39100659999895,
+          "steps": 11,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 3.937806508429204,
+          "wrms_tm": 2.6114202150972115
+        },
+        {
+          "bottleneck_ohm_m": 10.000000000000002,
+          "comparison_run_ids": [
+            "free_wave4_disconn_unconstrained",
+            "conn_wave4_disconn_unconstrained",
+            "disconn_wave4_disconn_unconstrained"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "connected",
+          "delta_wrms": 0.0032852627613069174,
+          "final_chi2": 6683.8887236017035,
+          "final_j": 33507.49779313679,
+          "final_pg": 0.37092233888853254,
+          "final_wrms": 3.337636070534978,
+          "init_label": "wave4_disconn_unconstrained",
+          "npz_key": "conn_wave4_disconn_unconstrained",
+          "phase": "start_constrained_check",
+          "replay_abs_wrms_error": 4.440892098500626e-16,
+          "run_id": "conn_wave4_disconn_unconstrained",
+          "runtime_s": 71.47838010000123,
+          "steps": 5,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 3.9380407485666282,
+          "wrms_tm": 2.60220370864795
+        },
+        {
+          "bottleneck_ohm_m": 100.00000000000004,
+          "comparison_run_ids": [
+            "free_wave4_disconn_unconstrained",
+            "conn_wave4_disconn_unconstrained",
+            "disconn_wave4_disconn_unconstrained"
+          ],
+          "comparison_scope": "paired_start",
+          "constraint": "disconnected",
+          "delta_wrms": 0.0032852627613069174,
+          "final_chi2": 6697.053213164539,
+          "final_j": 33729.26658288979,
+          "final_pg": 2.25912161594374,
+          "final_wrms": 3.340921333296286,
+          "init_label": "wave4_disconn_unconstrained",
+          "npz_key": "disconn_wave4_disconn_unconstrained",
+          "phase": "start_constrained_check",
+          "replay_abs_wrms_error": 4.440892098500626e-16,
+          "run_id": "disconn_wave4_disconn_unconstrained",
+          "runtime_s": 163.77535569999964,
+          "steps": 12,
+          "stop_reason": "stable_objective_and_wrms",
+          "verdict": "abstain_absolute_misfit",
+          "wrms_te": 3.9378239785908207,
+          "wrms_tm": 2.610948682793981
+        }
+      ],
+      "selected_best_free_run_id": "free_wave4_conn_unconstrained",
+      "selected_conn_run_id": "conn_wave4_conn_unconstrained",
+      "selected_disconn_run_id": "disconn_wave4_conn_unconstrained",
+      "sign_audit_complete": true,
+      "sign_stable_across_starts": true,
+      "source_shard": "10pct_IRLS",
+      "start_deltas": {
+        "halfspace_100": 0.003210381381368421,
+        "wave4_conn_unconstrained": 0.003240685393655074,
+        "wave4_disconn_unconstrained": 0.0032852627613078056,
+        "wave4_free": 0.0030926546573701863
+      },
+      "start_signs": {
+        "halfspace_100": 1,
+        "wave4_conn_unconstrained": 1,
+        "wave4_disconn_unconstrained": 1,
+        "wave4_free": 1
+      },
+      "wave4_baseline": {
+        "delta_wrms": 0.003150685538279685,
+        "j_conn": 33507.18724368083,
+        "j_disconn": 33729.94066316936,
+        "j_free": 33507.68427692786,
+        "pg_conn": 2.4095038524763903,
+        "pg_disconn": 2.4338229261108424,
+        "pg_free": 3.72407048970663,
+        "steps_conn": 7,
+        "steps_disconn": 13,
+        "steps_free": 33,
+        "stop_conn": "stable_objective_and_wrms",
+        "stop_disconn": "stable_objective_and_wrms",
+        "stop_free": "stable_objective_and_wrms",
+        "wrms_conn": 3.3379150820421613,
+        "wrms_disconn": 3.341065767580441,
+        "wrms_free": 3.3380695529903197
+      }
+    }
+  ],
+  "observation_model": {
+    "channels": "TE=Z'xy, TM=-Z'yx; positive time convention. EDI (mV/km)/nT, rho_a=0.2*T*|Z|^2 ohm m. Fit natural ln(rho_a) and arg(Z) in degrees. No interpolation, folding, static-shift correction, phase or skew clipping.",
+    "errors": "Treat each EDI VAR as equal variance of real and imaginary parts, with independent entries before rotation. Rotated marginal variances are (R**2) VAR (R**2)^T, with elementwise squares. Use the diagonal working approximation, ignoring induced and site/frequency covariance. e=sqrt(VAR')/|Z'|; both modes must have 0<e<=0.20 before floors. First-order SDs max(2e, fractional rho floor) and max(180e/pi, phase floor). Reported = unfloored propagated EDI SDs, not independently verified errors.",
+    "frame": "x=N, y=E for the EDI transfer functions, per their geographic metadata. ZROT 345.8 deg is recorded, not applied again as declination. Measurement axes are geomagnetic; the orientation assumption is conditional on the TF metadata. Set theta=profile azimuth - 90 deg. R=[[cos,sin],[-sin,cos]] at theta, Z'=R Z R^T; x' along assumed strike and y' along the survey. The tensor axes are dispersed, so this is a documented profile frame, not an inferred unique geological strike.",
+    "paired_mask_shared": true,
+    "per_error_model": {
+      "10pct": {
+        "floors": [
+          0.1,
+          2.86
+        ],
+        "n_channels_at_floor": [
+          244,
+          244
+        ],
+        "precision_scale": 0.22033239530251345,
+        "raw_lambda": 0.8813295812100538,
+        "sd_min_median_max": [
+          [
+            0.1,
+            2.86
+          ],
+          [
+            0.1,
+            2.86
+          ],
+          [
+            0.3864082103365715,
+            11.06977981074447
+          ]
+        ]
+      },
+      "5pct": {
+        "floors": [
+          0.05,
+          1.43
+        ],
+        "n_channels_at_floor": [
+          220,
+          220
+        ],
+        "precision_scale": 0.7917709257189511,
+        "raw_lambda": 3.1670837028758045,
+        "sd_min_median_max": [
+          [
+            0.05,
+            1.43
+          ],
+          [
+            0.05,
+            1.43
+          ],
+          [
+            0.3864082103365715,
+            11.06977981074447
+          ]
+        ]
+      },
+      "reported": {
+        "floors": [
+          0.0,
+          0.0
+        ],
+        "n_channels_at_floor": [
+          0,
+          0
+        ],
+        "precision_scale": 171.52492848145144,
+        "raw_lambda": 686.0997139258058,
+        "sd_min_median_max": [
+          [
+            0.0008249262827332444,
+            0.02363239720501529
+          ],
+          [
+            0.013313136653017928,
+            0.381393271149425
+          ],
+          [
+            0.3864082103365715,
+            11.06977981074447
+          ]
+        ]
+      }
+    }
+  },
+  "provenance": {
+    "baseline": {
+      "csv_npz_count": 133,
+      "inventory_sha256": "2d24601a368dc9c26cec4e353c9cfddc6b210ccf80f14894471ea3379250abf0",
+      "pdf_sha256": "4597473d63d67fab5d249d9b3a98d02b99e082b6f780c2f109201fd47822b06e"
+    },
+    "commands": {
+      "build": "python -B wave5_work/shards/merge_wave5.py",
+      "verify": "python -B wave5_work/shards/verify_wave5.py"
+    },
+    "environment": {
+      "math_threads": 1,
+      "numpy": "2.4.6",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "python": "3.13.12",
+      "scipy": "1.17.1",
+      "workers": 3
+    },
+    "observation_source": {
+      "archive": "data/source/edis.zip",
+      "archive_sha256": "c5d26888a3b19cb6776476807fc3fef92668ac53164c4a06687b7eb2c59f1c0f",
+      "citation": "Peacock, J. R. and Pepin, J. D. (2024). Magnetotelluric and TEM Data from the Umatilla Indian Reservation Geothermal Resources Assessment, Phase 2, 2020. USGS data release (CC0 1.0).",
+      "doi": "https://doi.org/10.5066/P9DQJTL9",
+      "n_edi": 23
+    },
+    "output_sha256": {
+      "wave5_umatilla_multistart.csv": "5497ec1d374cfc32b29ee4d03197be00b3b7a28570f46350b2c4334d7c6e4315",
+      "wave5_umatilla_profile_demo.csv": "fab15c4ae4678fb41257dac18fbf6f7c2205c40dc4e56d5725ecb8aa67319853",
+      "wave5_umatilla_profile_models.npz": "8296a6da32121f2a7fa5b4084d0d23929bb3de962552f1b1b1c0f0ef419e00de"
+    },
+    "shard_sha256": {
+      "fine3d_part1.json": "44a93d2fa6097ddae673c9cf28ea8c5220ea768f9b853014316b3ab6891dcacd",
+      "fine3d_part1.npz": "99cbef9b2e52ca2447f8641fd76cad137f2d79431246664bf9f0f45adc47a29a",
+      "fine3d_part2.json": "965def43489845db0e625dadd0211ba3e1e6d1a6a68b823981b96b3d10477c3c",
+      "fine3d_part2.npz": "5170e468a69364d1553c38b00a4e8538a650d7535c9fc8d06deab37f7f34b079",
+      "uma_10pct_IRLS.json": "d3c2b81ba6b9bd98b0b4f4358ecf22ad0dd6f23cfb2946a854e70b86e268a1a9",
+      "uma_10pct_IRLS.npz": "8f12cf5744384d709cfe6e98717578bbd23329871e1c8092ec08315754f07eda",
+      "uma_10pct_L2.json": "2b2f3f2a94ddbf954435f43c0a57df910a7e49601a7fd43d38c26403cc40cde7",
+      "uma_10pct_L2.npz": "a77ed82462fc395446db12194d7a4f4932af14fad19f52ae5b9f3604da3fd89f",
+      "uma_5pct.json": "01849a544cb0d17d65aa47b8e6974088b832e1ce1265c899305e87852613d052",
+      "uma_5pct.npz": "6ae95f4d09a7604bf7c4e13b11bf9176e4101ada0f15c0e1b599bcfe3229f20f",
+      "uma_reported.json": "6b304102e2048876fea92a73c9ac5d56b9650405f44368448555c6f0be4c7b25",
+      "uma_reported.npz": "dfed07ca84200aefee591ad24db1d8b496d56668bc7d89a38dbfac92ced13881"
+    },
+    "shards": {
+      "fine3d_part1": {
+        "archive_checks": {
+          "compared_scalars": 288,
+          "max_abs_diff_sigma": 0.0
+        },
+        "aspect": 1.0,
+        "command": "python -B wave5_work/shards/run_fine3d_part1.py",
+        "environment": {
+          "numpy": "2.4.6",
+          "python": "3.13.12",
+          "scipy": "1.17.1"
+        },
+        "grid": {
+          "air_Sm": 1e-08,
+          "extent_km": 120.0,
+          "m": 4,
+          "name": "fine"
+        },
+        "length_km": 20.0,
+        "model_ids": [
+          0,
+          1,
+          13,
+          47,
+          49,
+          62
+        ],
+        "period_indices": [
+          12,
+          13,
+          14
+        ],
+        "periods_s": [
+          1.0,
+          1.7782794100389228,
+          3.1622776601683795
+        ],
+        "shard": "part1"
+      },
+      "fine3d_part2": {
+        "archive_checks": {
+          "compared_scalars": 192,
+          "max_abs_diff_sigma": 0.0
+        },
+        "aspect": 1.0,
+        "command": "python -B wave5_work/shards/run_fine3d_part2.py",
+        "environment": {
+          "numpy": "2.4.6",
+          "python": "3.13.12",
+          "scipy": "1.17.1"
+        },
+        "grid": {
+          "air_Sm": 1e-08,
+          "extent_km": 120.0,
+          "m": 4,
+          "name": "fine"
+        },
+        "length_km": 20.0,
+        "model_ids": [
+          0,
+          1,
+          13,
+          47,
+          49,
+          62
+        ],
+        "period_indices": [
+          15,
+          16
+        ],
+        "periods_s": [
+          5.623413251903491,
+          10.0
+        ],
+        "shard": "part2"
+      },
+      "uma_10pct_IRLS": {
+        "command": "python -B wave5_work/shards/run_uma_10pct_IRLS.py",
+        "config": {
+          "j_consistency_tol": 1e-06,
+          "lambda": 4.0,
+          "masks_source": "MT-connectivity-GJI/data/umatilla_profile_models.npz",
+          "max_steps": 240,
+          "pg_tol": 1e-05,
+          "step_tol": 1e-05,
+          "tv_eps": 0.05
+        },
+        "environment": {
+          "numpy": "2.4.6",
+          "python": "3.13.12",
+          "scipy": "1.17.1"
+        },
+        "shard": "10pct_IRLS"
+      },
+      "uma_10pct_L2": {
+        "command": "python -B wave5_work/shards/run_uma_10pct_L2.py",
+        "config": {
+          "j_consistency_tol": 1e-06,
+          "lambda": 4.0,
+          "masks_source": "MT-connectivity-GJI/data/umatilla_profile_models.npz",
+          "max_steps": 240,
+          "pg_tol": 1e-05,
+          "step_tol": 1e-05,
+          "tv_eps": 0.05
+        },
+        "environment": {
+          "numpy": "2.4.6",
+          "python": "3.13.12",
+          "scipy": "1.17.1"
+        },
+        "shard": "10pct_L2"
+      },
+      "uma_5pct": {
+        "command": "python -B wave5_work/shards/run_uma_5pct.py",
+        "config": {
+          "j_consistency_tol": 1e-06,
+          "lambda": 4.0,
+          "masks_source": "MT-connectivity-GJI/data/umatilla_profile_models.npz",
+          "max_steps": 240,
+          "pg_tol": 1e-05,
+          "step_tol": 1e-05,
+          "tv_eps": 0.05
+        },
+        "environment": {
+          "numpy": "2.4.6",
+          "python": "3.13.12",
+          "scipy": "1.17.1"
+        },
+        "shard": "5pct"
+      },
+      "uma_reported": {
+        "command": "python -B wave5_work/shards/run_uma_reported.py",
+        "config": {
+          "j_consistency_tol": 1e-06,
+          "lambda": 4.0,
+          "masks_source": "MT-connectivity-GJI/data/umatilla_profile_models.npz",
+          "max_steps": 240,
+          "pg_tol": 1e-05,
+          "step_tol": 1e-05,
+          "tv_eps": 0.05
+        },
+        "environment": {
+          "numpy": "2.4.6",
+          "python": "3.13.12",
+          "scipy": "1.17.1"
+        },
+        "shard": "reported"
+      }
+    },
+    "source_sha256": {
+      "MT-connectivity-GJI/data/all_pairs.csv": "199aa5c0572f53bc7d1ce19f8a4d8424fcf3fcce698583a81e0a719764a33a90",
+      "MT-connectivity-GJI/data/robust_offgrid_models.csv": "9dceed72693c37ea367cf946cdd27908494bd1a760904cc4dabe395f87a7a487",
+      "MT-connectivity-GJI/data/source/edis.zip": "c5d26888a3b19cb6776476807fc3fef92668ac53164c4a06687b7eb2c59f1c0f",
+      "MT-connectivity-GJI/data/strike_fine_primary.csv": "a9ac12a33042a93a0a8394a9d483670e538f49b75903b1a43be1c9ab14a6c1b1",
+      "MT-connectivity-GJI/data/strike_fine_solves.csv": "db8e8f744ca77e509e4bc60a2b84ed43285daa9518a3cd8e28f76109b4f70528",
+      "MT-connectivity-GJI/data/strike_fine_stations.csv": "e48e48e8a0999f38eed8fe9704b261428bba1bbe69346c2a353ec35783a5a548",
+      "MT-connectivity-GJI/data/te_anchor.npz": "a50a5b1f19c48ca95efb4d3cb934325ec7680d90a6b4a42b42c73cc663853dca",
+      "MT-connectivity-GJI/data/tipper_summary.json": "5f4e0f06343dbe49b06f9a16cc68b1e4217b366eff4525e2f434b2dde6218173",
+      "MT-connectivity-GJI/data/tm_fine.npz": "cee17e059c13e03c7e6be6104e562765ea4a793bfcef1c2298c074f00c351fac",
+      "MT-connectivity-GJI/data/umatilla_profile_demo.csv": "04db34c174a92e9dad7a1eda453debbadc64c21de0d4710826f7ce73d05aab58",
+      "MT-connectivity-GJI/data/umatilla_profile_models.npz": "802f2aeb64a65c3a7e8d6824f9cbd8f36a08cc2f840839951defdc44d957d7ec",
+      "MT-connectivity-GJI/data/umatilla_profile_summary.json": "66395a53daecd3b19a10442bbf7144e45e6c74faae6ad7e229f8e7591ce7b0a8",
+      "MT-connectivity-GJI/data/wave4_3d_blind.csv": "a1adf1702f12b227710e42b8a235d6e8a50c93a1a017e3e79dca96c3cf28bdc9",
+      "MT-connectivity-GJI/data/wave4_3d_summary.json": "39b8b3e8b30c24465e18d89560069f2b8d3821d8a09d170c2eec4ac1f4d7f313",
+      "MT-connectivity-GJI/data/wave4_auc_unpaired.csv": "3e9701732439d547bb0aff749b2698ded71377ed5b3525d7131201a6b637a924",
+      "MT-connectivity-GJI/design.py": "34e5c3fea8546ad8696829a14ac3f0dd278a0cbe3fd767bfcfc0a0736ac5cd1f",
+      "MT-connectivity-GJI/field.py": "18c9d0789f3b392e6aa2893fcf3f20b111c247d28754f779a6d5512d44c16fca",
+      "MT-connectivity-GJI/field_profile_demo.py": "d5b41426ff78951a56d3fc5f954d4662c3e08f4fc24c17dae2892ce0efeab823",
+      "MT-connectivity-GJI/forward_te.py": "5ff73a8bfb9544e0d0497ebb1b957d6fee05324606dc143e63941afa9feba0b6",
+      "MT-connectivity-GJI/forward_tm.py": "2385c4794e5f8c1ca1f832d4de24f32eedc248b4c979f60de850ac7363be757b",
+      "MT-connectivity-GJI/fv3d.py": "03e858022144b6e4e5ff6073b52a1555582a62b6b7a687479020a87efd6a86c9",
+      "MT-connectivity-GJI/fv3d_run.py": "0179f6705f0aed06b3b46c2179471cd4fc8f445de100e7ba6a7a96285f1fb28f",
+      "MT-connectivity-GJI/inversion_ensemble.py": "66fee58db6a1500b721433dc280fd9b69639e1b83d76e2e05e970e528024fa6a",
+      "MT-connectivity-GJI/plot_fig12.py": "21caad888459da2dc014d96026c3f02c7706d2b6886faf833832f4b76667f4c3",
+      "MT-connectivity-GJI/robust.py": "eacb34d6f1ed17782028aaaa9ebbb81865193cf49ddec3adf15ce24e77ef63c4",
+      "MT-connectivity-GJI/smooth_operators.py": "ae092e31f274954230bdef23e4893ea453579318574a033450c3838a801d4109",
+      "MT-connectivity-GJI/strike_forward.py": "1cc5ce8a32f5294330ed477705c4445d9cb4c0394ee51f972a983cf3f9ff7f43",
+      "MT-connectivity-GJI/strike_sweep.py": "bfcaf1c08baf1faba74715b4096fe0712b3609b39439d37484795fb08381d245",
+      "MT-connectivity-GJI/wave4_3d_blind.py": "e2caad735c61a8d52e528f22c4922f0df9230b255a0fcaed67a86b103e644556",
+      "wave5_work/shards/merge_wave5.py": "647398e445f165b6710db096d23cbd5e76e7dfbdf7782599ab1061315c63263e",
+      "wave5_work/shards/plot_fig12_wave5.py": "8d25f4ecee8eeb09edfeaabd028abdfb60da7b30a2da1243cd9df451cfe2dc40",
+      "wave5_work/shards/run_fine3d_part1.py": "40b84208c51340bf23b5defac7498656ca9352881e11177bc7e05ba3c356747e",
+      "wave5_work/shards/run_fine3d_part2.py": "8286172ac4a2d4c864683d8b27ab776714dd1d65adaca12ecd653e730300fd97",
+      "wave5_work/shards/run_uma_10pct_IRLS.py": "abbef69cc582406babb6ee40514943de0d34819c050acb014bcdc655acc80779",
+      "wave5_work/shards/run_uma_10pct_L2.py": "25af24bce872a4812bc9c10b147cffcf0b51fc0f08d83671ec25cd81f1d94b9c",
+      "wave5_work/shards/run_uma_5pct.py": "f18ed6e816923a2a5fe28cc8ab8515f1285501fdf359feb1677768b888b97f17",
+      "wave5_work/shards/run_uma_reported.py": "8f9db1f1fc9494fce6d4c5258779c7c21cc36988fcb571f9c236930b6081a513",
+      "wave5_work/shards/verify_wave5.py": "30c17a0fcd727c61c88cd4b03a39f661be8e7ec1730889b574eded53f4f947e7"
+    }
+  },
+  "selected_forward_replays": [
+    {
+      "abs_wrms_replay_error": 7.105427357601002e-15,
+      "anchor_rho_ohm_m": [
+        35.81788057856086,
+        49.5509280951606
+      ],
+      "bottleneck_ohm_m": 49.5509280951606,
+      "channel_wrms": [
+        [
+          79.76830450811082,
+          39.011038814110215
+        ],
+        [
+          35.55056903656318,
+          46.19465230528152
+        ]
+      ],
+      "chi2": 1692394.8620825994,
+      "conductive_components": [
+        {
+          "area_km2": 0.12376247830663802,
+          "cells": 1,
+          "extent_depth_km": [
+            0.7,
+            1.0
+          ],
+          "extent_x_km": [
+            7.10089552988047,
+            7.51343712423593
+          ],
+          "min_at_x_depth_km": [
+            7.3071663270582,
+            0.85
+          ],
+          "min_rho_ohm_m": 9.428518618825724
+        }
+      ],
+      "constraint": "free",
+      "error_model": "reported",
+      "fixed_earth_static_check": {
+        "add_to_predicted_ln_rho_a": [
+          [
+            -0.04718197263652262,
+            0.08328722343061083,
+            0.0685859035139447,
+            0.10806012173678338,
+            -0.6058258467683383,
+            0.41751532670167085,
+            -0.0407542862579235,
+            0.19056145326426152
+          ],
+          [
+            0.005988902535238049,
+            -0.002594807273532865,
+            -0.03209975234801255,
+            0.016700661239496015,
+            0.010042279375088583,
+            0.004326609919495625,
+            0.0014216040825452022,
+            0.021495556123178012
+          ]
+        ],
+        "wrms": 45.10600295955334
+      },
+      "gap_min_ohm_m": 44.04453598004528,
+      "initial_wrms": 53.11314557948095,
+      "last_relative_reduction": 7.806449831004869e-08,
+      "link_max_ohm_m": 69.04163909548916,
+      "lowest_wrms_on_accepted_trace": 53.1096324497207,
+      "max_abs_replay_error": 0.0,
+      "n_data": 600,
+      "normalized_objective": 10956.221017358452,
+      "penalty_value": 272.3658974838054,
+      "period_wrms": [
+        95.39825484268673,
+        74.24912105285739,
+        95.98792303581955,
+        88.93107852453825,
+        77.63217137573191,
+        66.54393738374479,
+        59.22611304168587,
+        48.31729299488424,
+        37.08059189803963,
+        29.333288881764922,
+        25.248294187711462,
+        22.41908934962399,
+        22.17705549116386,
+        23.597703742490253,
+        16.041897698261486,
+        10.162557766572432,
+        5.925189823162305,
+        4.601583762789686,
+        3.7902746261496936,
+        4.967691692597411
+      ],
+      "phase_contribution_to_wrms": 30.23163513176994,
+      "projected_gradient": 0.12184506226407876,
+      "regularizer": "L2",
+      "rejected_steps": 0.0,
+      "rho_range_ohm_m": [
+        7.680059059032675,
+        5000.000000000004
+      ],
+      "station_wrms": [
+        25.214111418801643,
+        19.01698282274594,
+        34.30310761929785,
+        69.23603903108135,
+        103.67873419368128,
+        70.45613945523405,
+        27.68066168581313,
+        12.45986051834524
+      ],
+      "steps": 5,
+      "stop": "stable_objective_and_wrms",
+      "wrms": 53.10986823059344,
+      "wrms_last_five": [
+        53.11156019669104,
+        53.11087342800586,
+        53.11001793849505,
+        53.1096324497207,
+        53.109868230593435
+      ]
+    },
+    {
+      "abs_wrms_replay_error": 7.105427357601002e-15,
+      "anchor_rho_ohm_m": [
+        10.000000000000002,
+        10.000000000000002
+      ],
+      "bottleneck_ohm_m": 10.000000000000002,
+      "channel_wrms": [
+        [
+          80.18417509254455,
+          40.0475917187236
+        ],
+        [
+          34.305112012301166,
+          47.36477784318761
+        ]
+      ],
+      "chi2": 1718036.16420787,
+      "constraint": "connected",
+      "error_model": "reported",
+      "fixed_earth_static_check": {
+        "add_to_predicted_ln_rho_a": [
+          [
+            -0.050630247529548415,
+            0.10375406516123677,
+            0.08018258973886194,
+            0.0991213577707498,
+            -0.5989556639854193,
+            0.4472002965304106,
+            -0.04019047419875485,
+            0.17423494189181066
+          ],
+          [
+            0.006181566691292435,
+            -0.0034026730343837117,
+            -0.03613611507661733,
+            0.020832170318152526,
+            0.01013308514141317,
+            0.0038589476256150643,
+            0.0018420902696699752,
+            0.02262651455941248
+          ]
+        ],
+        "wrms": 45.24898642973654
+      },
+      "gap_min_ohm_m": 10.000000000000002,
+      "initial_wrms": 53.41735918587469,
+      "last_relative_reduction": 6.056585455382901e-08,
+      "link_max_ohm_m": 10.000000000000002,
+      "lowest_wrms_on_accepted_trace": 53.41735918587469,
+      "max_abs_replay_error": 0.0,
+      "n_data": 600,
+      "normalized_objective": 11124.22921805467,
+      "penalty_value": 276.99538853150045,
+      "period_wrms": [
+        95.20346059166228,
+        74.91740597446989,
+        97.00928314606176,
+        90.08163929119657,
+        78.52745178839098,
+        67.11273905102477,
+        60.48043638376624,
+        50.52538253688547,
+        39.57670716260402,
+        30.676789728311654,
+        25.361863317231226,
+        20.767138225991427,
+        19.234792546953532,
+        19.65557445803335,
+        12.713738510955489,
+        7.898216931304628,
+        4.554141570183607,
+        3.929018906727929,
+        3.0117746566851795,
+        3.73322763081241
+      ],
+      "phase_contribution_to_wrms": 31.01302864363659,
+      "projected_gradient": 1.2619638332293448,
+      "regularizer": "L2",
+      "rejected_steps": 5.0,
+      "rho_range_ohm_m": [
+        9.319326335697843,
+        5000.000000000004
+      ],
+      "station_wrms": [
+        25.271295802528872,
+        19.30602663829846,
+        36.201414621930624,
+        69.39023996839919,
+        103.77050229571218,
+        71.72402694722348,
+        26.936852053458203,
+        12.238235514711443
+      ],
+      "steps": 18,
+      "stop": "stable_objective_and_wrms",
+      "wrms": 53.51068684863909,
+      "wrms_last_five": [
+        53.51065405469985,
+        53.50848070094124,
+        53.510049944495,
+        53.510459795702815,
+        53.51068684863908
+      ]
+    },
+    {
+      "abs_wrms_replay_error": 0.0,
+      "anchor_rho_ohm_m": [
+        10.000000000000002,
+        10.000000000000002
+      ],
+      "bottleneck_ohm_m": 100.00000000000004,
+      "channel_wrms": [
+        [
+          79.80631440287372,
+          39.2079882844619
+        ],
+        [
+          35.40673621673992,
+          46.14262938185917
+        ]
+      ],
+      "chi2": 1693364.0069517368,
+      "constraint": "disconnected",
+      "error_model": "reported",
+      "fixed_earth_static_check": {
+        "add_to_predicted_ln_rho_a": [
+          [
+            -0.04748243514045573,
+            0.08534466381571945,
+            0.06892524845957172,
+            0.10746091935666006,
+            -0.604181982281122,
+            0.4240357578765426,
+            -0.040605075218651705,
+            0.18906051061359996
+          ],
+          [
+            0.006004156265317496,
+            -0.002764721454690386,
+            -0.03207480545220314,
+            0.017351070042200937,
+            0.010068756388776617,
+            0.00433150196759039,
+            0.0014230889828690154,
+            0.022265485427811805
+          ]
+        ],
+        "wrms": 45.064401740404584
+      },
+      "gap_min_ohm_m": 100.00000000000004,
+      "initial_wrms": 53.11178287402548,
+      "last_relative_reduction": 5.455534454412714e-06,
+      "link_max_ohm_m": 100.00000000000004,
+      "lowest_wrms_on_accepted_trace": 53.11178287402548,
+      "max_abs_replay_error": 0.0,
+      "n_data": 600,
+      "normalized_objective": 11012.149718803606,
+      "penalty_value": 284.9355305433459,
+      "period_wrms": [
+        95.34847817824657,
+        74.30003918603154,
+        96.1270147631342,
+        89.13243372779061,
+        77.7963954054454,
+        66.61574673133433,
+        59.33001434966845,
+        48.585272483336524,
+        37.32642786758258,
+        29.392323210809387,
+        25.082463082404274,
+        21.931716644595777,
+        21.47654354634489,
+        22.744454286673314,
+        15.493462707726618,
+        9.885870671906877,
+        5.800860562229816,
+        4.5391381497216905,
+        3.7039170365693437,
+        4.8932792423055655
+      ],
+      "phase_contribution_to_wrms": 30.275438029804434,
+      "projected_gradient": 2.5191356577631474,
+      "regularizer": "L2",
+      "rejected_steps": 2.0,
+      "rho_range_ohm_m": [
+        7.893497926613495,
+        5000.000000000004
+      ],
+      "station_wrms": [
+        25.242321912836168,
+        18.857693792862488,
+        34.49434368537745,
+        69.32765009040459,
+        103.51723499713411,
+        70.74125549574457,
+        27.319884335196516,
+        12.4129852309165
+      ],
+      "steps": 5,
+      "stop": "stable_objective_and_wrms",
+      "wrms": 53.12507265801677,
+      "wrms_last_five": [
+        53.11179373031699,
+        53.12243470996478,
+        53.12573474785867,
+        53.125541065165045,
+        53.12507265801677
+      ]
+    },
+    {
+      "abs_wrms_replay_error": 0.0,
+      "anchor_rho_ohm_m": [
+        55.332796356948435,
+        77.33581747308773
+      ],
+      "bottleneck_ohm_m": 77.33581747308773,
+      "channel_wrms": [
+        [
+          78.56253622187324,
+          38.84600139168982
+        ],
+        [
+          35.64793396457178,
+          45.84952930973489
+        ]
+      ],
+      "chi2": 1658105.7683404528,
+      "conductive_components": [
+        {
+          "area_km2": 0.12376247830663802,
+          "cells": 1,
+          "extent_depth_km": [
+            0.7,
+            1.0
+          ],
+          "extent_x_km": [
+            7.10089552988047,
+            7.51343712423593
+          ],
+          "min_at_x_depth_km": [
+            7.3071663270582,
+            0.85
+          ],
+          "min_rho_ohm_m": 2.510124200256971
+        }
+      ],
+      "constraint": "free",
+      "error_model": "reported",
+      "fixed_earth_static_check": {
+        "add_to_predicted_ln_rho_a": [
+          [
+            -0.044505795236439424,
+            0.07985572761130945,
+            0.04551456660951399,
+            0.12640418359852254,
+            -0.5895025883662662,
+            0.39235778628226153,
+            -0.040363591754220884,
+            0.11548240812494497
+          ],
+          [
+            0.007043224461163125,
+            -0.0007551990390583836,
+            -0.02013353319353154,
+            0.0046938773916272245,
+            0.009882965064244149,
+            0.003653939113655901,
+            0.0011329399853539318,
+            0.038924179463026704
+          ]
+        ],
+        "wrms": 45.08943123533946
+      },
+      "gap_min_ohm_m": 71.15684170392797,
+      "initial_wrms": 52.569026085954974,
+      "last_relative_reduction": 1.2873552335257443e-08,
+      "link_max_ohm_m": 78.30388626743759,
+      "lowest_wrms_on_accepted_trace": 52.569026085954974,
+      "max_abs_replay_error": 0.0,
+      "n_data": 600,
+      "normalized_objective": 11274.253803698748,
+      "penalty_value": 401.8509313218018,
+      "period_wrms": [
+        95.23717267145476,
+        72.4186270007893,
+        94.26940783023086,
+        87.59806924458874,
+        76.61451435465852,
+        65.60801326515555,
+        58.55745130046402,
+        47.47654762212476,
+        36.3844213040094,
+        28.596792609975605,
+        24.83172476720891,
+        23.087942328248303,
+        23.852143918222634,
+        26.178111556499868,
+        17.977809761411518,
+        11.35343218793171,
+        6.619764635507344,
+        5.106316905125622,
+        4.338108350403343,
+        5.4560059939334975
+      ],
+      "phase_contribution_to_wrms": 30.046593659046458,
+      "projected_gradient": 0.10363264626827551,
+      "regularizer": "L1_IRLS",
+      "rejected_steps": 0.0,
+      "rho_range_ohm_m": [
+        2.510124200256971,
+        5000.000000000004
+      ],
+      "station_wrms": [
+        24.813603407025216,
+        20.06030992593714,
+        32.30621587739908,
+        68.51762872378167,
+        103.8325212984659,
+        67.96946345427746,
+        29.13702694719837,
+        12.850902620989881
+      ],
+      "steps": 2,
+      "stop": "stable_objective_and_wrms",
+      "wrms": 52.56909371389956,
+      "wrms_last_five": [
+        52.569026085954974,
+        52.56917112775893,
+        52.56909371389956
+      ]
+    },
+    {
+      "abs_wrms_replay_error": 7.105427357601002e-15,
+      "anchor_rho_ohm_m": [
+        10.000000000000002,
+        10.000000000000002
+      ],
+      "bottleneck_ohm_m": 10.000000000000002,
+      "channel_wrms": [
+        [
+          78.96024483728246,
+          40.16794233267564
+        ],
+        [
+          34.196437881263506,
+          46.955946009953045
+        ]
+      ],
+      "chi2": 1683366.162819223,
+      "constraint": "connected",
+      "error_model": "reported",
+      "fixed_earth_static_check": {
+        "add_to_predicted_ln_rho_a": [
+          [
+            -0.04889161500771831,
+            0.11105847719919253,
+            0.07728979332004046,
+            0.10562762101292351,
+            -0.5806171011698082,
+            0.43835663922599105,
+            -0.043718339465095936,
+            0.14531229612607133
+          ],
+          [
+            0.0066412433219714545,
+            -0.005465409214608219,
+            -0.029951562518613004,
+            0.012692511816364717,
+            0.010120918804942012,
+            0.0031098244761376477,
+            0.0018476118226926738,
+            0.03816847264019344
+          ]
+        ],
+        "wrms": 45.033020741928226
+      },
+      "gap_min_ohm_m": 10.000000000000002,
+      "initial_wrms": 52.91434519710734,
+      "last_relative_reduction": 1.960034921033582e-07,
+      "link_max_ohm_m": 10.000000000000002,
+      "lowest_wrms_on_accepted_trace": 52.91434519710734,
+      "max_abs_replay_error": 0.0,
+      "n_data": 600,
+      "normalized_objective": 11573.35268969294,
+      "penalty_value": 439.80827195564655,
+      "period_wrms": [
+        94.5559267707061,
+        73.84448653361261,
+        95.5186240323984,
+        89.10806662164235,
+        77.80386622515802,
+        66.08093527601248,
+        59.9095319717965,
+        50.227986127878374,
+        39.43438791500847,
+        30.405603505902963,
+        24.966591437966933,
+        20.494904494116177,
+        19.30834567317179,
+        20.349885366067845,
+        13.457998925084325,
+        8.489741286731238,
+        4.959195542348207,
+        4.234709286080411,
+        3.458910039789105,
+        4.190187151326604
+      ],
+      "phase_contribution_to_wrms": 30.896296124822072,
+      "projected_gradient": 0.7696832139209597,
+      "regularizer": "L1_IRLS",
+      "rejected_steps": 7.0,
+      "rho_range_ohm_m": [
+        3.25680735788111,
+        5000.000000000004
+      ],
+      "station_wrms": [
+        25.144593973576125,
+        20.278337335287645,
+        34.415749314939504,
+        68.05406901964113,
+        103.33741680072967,
+        70.52049136181677,
+        27.92149722083035,
+        12.876505213835989
+      ],
+      "steps": 30,
+      "stop": "stable_objective_and_wrms",
+      "wrms": 52.96801177470579,
+      "wrms_last_five": [
+        52.96837263287062,
+        52.967682816508116,
+        52.96848926762857,
+        52.96829620623284,
+        52.9680117747058
+      ]
+    },
+    {
+      "abs_wrms_replay_error": 7.105427357601002e-15,
+      "anchor_rho_ohm_m": [
+        10.000000000000002,
+        10.000000000000002
+      ],
+      "bottleneck_ohm_m": 100.00000000000004,
+      "channel_wrms": [
+        [
+          78.56897798393895,
+          38.91246769924565
+        ],
+        [
+          35.64367738862429,
+          45.72538976669892
+        ]
+      ],
+      "chi2": 1657282.117647957,
+      "constraint": "disconnected",
+      "error_model": "reported",
+      "fixed_earth_static_check": {
+        "add_to_predicted_ln_rho_a": [
+          [
+            -0.04472033190720512,
+            0.08372448862628373,
+            0.04788366085804115,
+            0.12593228020772723,
+            -0.5892732531844321,
+            0.39333902020730216,
+            -0.04121404938479917,
+            0.11541452783027366
+          ],
+          [
+            0.007019891531908445,
+            -0.001461088444457511,
+            -0.02093544872998909,
+            0.004926865208773923,
+            0.009895028843539468,
+            0.003674374327190677,
+            0.0011201975126188817,
+            0.038917520529527266
+          ]
+        ],
+        "wrms": 45.054795851041675
+      },
+      "gap_min_ohm_m": 100.00000000000004,
+      "initial_wrms": 52.55052806491308,
+      "last_relative_reduction": 1.9407596665299565e-06,
+      "link_max_ohm_m": 100.00000000000004,
+      "lowest_wrms_on_accepted_trace": 52.54589471905969,
+      "max_abs_replay_error": 0.0,
+      "n_data": 600,
+      "normalized_objective": 11383.196048749425,
+      "penalty_value": 430.2869750737913,
+      "period_wrms": [
+        95.2009297127645,
+        72.48882604317417,
+        94.24379921133207,
+        87.58906590913683,
+        76.66524255756318,
+        65.55910001818016,
+        58.51403626294919,
+        47.61488616847565,
+        36.62198846804987,
+        28.846312003801298,
+        24.874314853019,
+        22.860048498955653,
+        23.488611569591665,
+        25.732635806993617,
+        17.694681089963538,
+        11.227449382738767,
+        6.556842187718777,
+        5.007284158662759,
+        4.264743927206831,
+        5.430285077820302
+      ],
+      "phase_contribution_to_wrms": 30.020790345031603,
+      "projected_gradient": 0.5574766711518659,
+      "regularizer": "L1_IRLS",
+      "rejected_steps": 2.0,
+      "rho_range_ohm_m": [
+        2.582758969078161,
+        5000.000000000004
+      ],
+      "station_wrms": [
+        24.848446987058427,
+        19.836552130886822,
+        32.3715949035566,
+        68.52686124980858,
+        103.68172667991267,
+        68.21552629929458,
+        28.857731253364,
+        12.824243473492684
+      ],
+      "steps": 10,
+      "stop": "stable_objective_and_wrms",
+      "wrms": 52.55603545499408,
+      "wrms_last_five": [
+        52.55586561628957,
+        52.553437655995616,
+        52.5552454466047,
+        52.555685969638496,
+        52.556035454994074
+      ]
+    },
+    {
+      "abs_wrms_replay_error": 0.0,
+      "anchor_rho_ohm_m": [
+        23.004185085177653,
+        6.903491897515174
+      ],
+      "bottleneck_ohm_m": 23.004185085177653,
+      "channel_wrms": [
+        [
+          9.259723985283651,
+          5.209818738284531
+        ],
+        [
+          5.133604512669877,
+          4.153607229701478
+        ]
+      ],
+      "chi2": 23473.657182082636,
+      "conductive_components": [
+        {
+          "area_km2": 4.189905640966056,
+          "cells": 9,
+          "extent_depth_km": [
+            2.55,
+            4.5
+          ],
+          "extent_x_km": [
+            4.331351385777857,
+            6.688353935525009
+          ],
+          "min_at_x_depth_km": [
+            6.004142748887407,
+            2.9749999999999996
+          ],
+          "min_rho_ohm_m": 1.3806638837622867
+        },
+        {
+          "area_km2": 0.5291475840466909,
+          "cells": 3,
+          "extent_depth_km": [
+            1.0,
+            1.4
+          ],
+          "extent_x_km": [
+            3.964363204580873,
+            5.287232164697601
+          ],
+          "min_at_x_depth_km": [
+            4.1478572951793655,
+            1.2
+          ],
+          "min_rho_ohm_m": 2.6132736546181916
+        }
+      ],
+      "constraint": "free",
+      "error_model": "5pct",
+      "fixed_earth_static_check": {
+        "add_to_predicted_ln_rho_a": [
+          [
+            -0.10233743600079578,
+            0.08561985384689019,
+            0.3224405334760403,
+            0.2053239354153971,
+            -0.9310869566553761,
+            0.32036538092910344,
+            -0.04889529210951034,
+            0.03285475239601089
+          ],
+          [
+            0.008888236630758394,
+            -0.0011047151287583283,
+            -0.006189522134295304,
+            0.010827335910995916,
+            0.04384001468772496,
+            0.006497541443063314,
+            0.0012149518846662568,
+            0.003597263394496255
+          ]
+        ],
+        "wrms": 5.3091196714561875
+      },
+      "gap_min_ohm_m": 13.493060876953713,
+      "initial_wrms": 6.26320369855431,
+      "last_relative_reduction": 5.988841836890302e-07,
+      "link_max_ohm_m": 118.36762151101858,
+      "lowest_wrms_on_accepted_trace": 6.254819099713254,
+      "max_abs_replay_error": 0.0,
+      "n_data": 600,
+      "normalized_objective": 32032.15189998857,
+      "penalty_value": 596.2802242411811,
+      "period_wrms": [
+        7.0240583308069775,
+        5.783316357511879,
+        6.186009418314706,
+        7.113092084602145,
+        7.958953720252309,
+        8.254991708883985,
+        7.656696977504566,
+        8.124566659037253,
+        7.139225724757393,
+        7.560538634220664,
+        6.437102334881262,
+        5.917779669578011,
+        5.527108803233178,
+        5.738704907967443,
+        4.859869583382408,
+        3.91664666111217,
+        2.7062024889246827,
+        3.0624391898695973,
+        1.9630544852216794,
+        2.302865241306005
+      ],
+      "phase_contribution_to_wrms": 3.3314660550727893,
+      "projected_gradient": 0.2657199976247355,
+      "regularizer": "L2",
+      "rejected_steps": 7.0,
+      "rho_range_ohm_m": [
+        0.694836573297533,
+        5000.000000000004
+      ],
+      "station_wrms": [
+        2.0868059429312997,
+        2.08555958885783,
+        5.402428542182726,
+        6.44505207755176,
+        11.139930367418783,
+        8.67996340444869,
+        2.882676393745132,
+        5.8161356329536105
+      ],
+      "steps": 22,
+      "stop": "stable_objective_and_wrms",
+      "wrms": 6.254819099713254,
+      "wrms_last_five": [
+        6.254975270403241,
+        6.254931038905252,
+        6.2548386935975016,
+        6.254832807440076,
+        6.254819099713254
+      ]
+    },
+    {
+      "abs_wrms_replay_error": 8.881784197001252e-16,
+      "anchor_rho_ohm_m": [
+        8.04087861079122,
+        8.79101520578682
+      ],
+      "bottleneck_ohm_m": 10.000000000000002,
+      "channel_wrms": [
+        [
+          9.293116407990343,
+          5.227513513213527
+        ],
+        [
+          5.08324300917679,
+          4.211387537410295
+        ]
+      ],
+      "chi2": 23589.60818758333,
+      "constraint": "connected",
+      "error_model": "5pct",
+      "fixed_earth_static_check": {
+        "add_to_predicted_ln_rho_a": [
+          [
+            -0.11459689034364905,
+            0.09868012389801989,
+            0.34576557419564985,
+            0.20618121212585122,
+            -0.9294453271521037,
+            0.3194715673937962,
+            -0.05137440615183178,
+            0.03520745703744139
+          ],
+          [
+            0.0096026253497683,
+            -0.002045382249644661,
+            -0.009248664915245631,
+            0.011388647260028376,
+            0.044848163494802536,
+            0.005856350029681919,
+            0.0012502112336262412,
+            0.0035977972963299964
+          ]
+        ],
+        "wrms": 5.3094308293881785
+      },
+      "gap_min_ohm_m": 10.000000000000002,
+      "initial_wrms": 6.381259904499833,
+      "last_relative_reduction": 1.7223458531612224e-06,
+      "link_max_ohm_m": 10.000000000000002,
+      "lowest_wrms_on_accepted_trace": 6.268498779636733,
+      "max_abs_replay_error": 0.0,
+      "n_data": 600,
+      "normalized_objective": 32048.31508611884,
+      "penalty_value": 563.7097353203812,
+      "period_wrms": [
+        6.988279586710729,
+        5.755606829998796,
+        6.177609481446555,
+        7.112882787568876,
+        7.958576162034266,
+        8.252745566825341,
+        7.663079528933571,
+        8.13244702367308,
+        7.168764029071347,
+        7.620971527350835,
+        6.532711186707114,
+        6.007271961463729,
+        5.552925421511751,
+        5.720121075079223,
+        4.8856578194049645,
+        3.9512245739105873,
+        2.722078956162152,
+        3.073893749252814,
+        1.9591385855690255,
+        2.300247020118273
+      ],
+      "phase_contribution_to_wrms": 3.3564371929579138,
+      "projected_gradient": 0.23025390594418127,
+      "regularizer": "L2",
+      "rejected_steps": 7.0,
+      "rho_range_ohm_m": [
+        1.1685832110492325,
+        5000.000000000004
+      ],
+      "station_wrms": [
+        2.1632847938785984,
+        2.193379146337479,
+        5.544790585596711,
+        6.423904194286327,
+        11.114985182736062,
+        8.678672085852932,
+        2.869810751030527,
+        5.8082582255074575
+      ],
+      "steps": 20,
+      "stop": "stable_objective_and_wrms",
+      "wrms": 6.270248292210781,
+      "wrms_last_five": [
+        6.270754271458063,
+        6.270381526765621,
+        6.2701997700376495,
+        6.270230860437442,
+        6.2702482922107805
+      ]
+    },
+    {
+      "abs_wrms_replay_error": 8.881784197001252e-16,
+      "anchor_rho_ohm_m": [
+        10.000000000000002,
+        5.453347027101855
+      ],
+      "bottleneck_ohm_m": 100.00000000000004,
+      "channel_wrms": [
+        [
+          9.265642120517294,
+          5.216889965698637
+        ],
+        [
+          5.167109386164765,
+          4.1297645661906675
+        ]
+      ],
+      "chi2": 23523.30594007011,
+      "constraint": "disconnected",
+      "error_model": "5pct",
+      "fixed_earth_static_check": {
+        "add_to_predicted_ln_rho_a": [
+          [
+            -0.10185233246126005,
+            0.0864096805991397,
+            0.32414155677523787,
+            0.20530395884898592,
+            -0.9310289253669404,
+            0.32098918113670183,
+            -0.05082007937046767,
+            0.032441208683787665
+          ],
+          [
+            0.008895854257620281,
+            -0.0009690020817497787,
+            -0.0063056200285479935,
+            0.011196508690139115,
+            0.04396656463719391,
+            0.006965526667264377,
+            0.0012085660348078095,
+            0.0036442721792135984
+          ]
+        ],
+        "wrms": 5.315308764490792
+      },
+      "gap_min_ohm_m": 100.00000000000004,
+      "initial_wrms": 6.2689912193671224,
+      "last_relative_reduction": 5.31761488653526e-06,
+      "link_max_ohm_m": 100.00000000000004,
+      "lowest_wrms_on_accepted_trace": 6.259564753931067,
+      "max_abs_replay_error": 0.0,
+      "n_data": 600,
+      "normalized_objective": 32161.18645982387,
+      "penalty_value": 612.8623735716122,
+      "period_wrms": [
+        7.034857214723642,
+        5.783761374724617,
+        6.183092898883339,
+        7.112306083633506,
+        7.9616869608770555,
+        8.269811650123865,
+        7.689107937446286,
+        8.155291567761582,
+        7.16019971570605,
+        7.555088062693346,
+        6.398548899261011,
+        5.862138152880462,
+        5.478749621782108,
+        5.738449007045189,
+        4.919634322543915,
+        3.977975294381002,
+        2.749011453818523,
+        3.090208829494776,
+        2.000464564716214,
+        2.3605074913075796
+      ],
+      "phase_contribution_to_wrms": 3.3268189117523033,
+      "projected_gradient": 0.8370849506154912,
+      "regularizer": "L2",
+      "rejected_steps": 2.0,
+      "rho_range_ohm_m": [
+        0.7977689419470466,
+        5000.000000000004
+      ],
+      "station_wrms": [
+        2.1000441766997704,
+        2.0917069255920477,
+        5.406209751226414,
+        6.460764586243397,
+        11.141378474975284,
+        8.689933510707462,
+        2.8950646564972864,
+        5.82192571149012
+      ],
+      "steps": 7,
+      "stop": "stable_objective_and_wrms",
+      "wrms": 6.26143033979592,
+      "wrms_last_five": [
+        6.261088329800859,
+        6.261418836750467,
+        6.261433068593399,
+        6.2614269208884235,
+        6.261430339795921
+      ]
+    },
+    {
+      "abs_wrms_replay_error": 0.0,
+      "anchor_rho_ohm_m": [
+        13.713102775688451,
+        10.71369398284091
+      ],
+      "bottleneck_ohm_m": 18.536535400393248,
+      "channel_wrms": [
+        [
+          9.1947801166085,
+          5.186470078121865
+        ],
+        [
+          5.052607156783252,
+          4.205235059610725
+        ]
+      ],
+      "chi2": 23198.444137708353,
+      "conductive_components": [
+        {
+          "area_km2": 0.4062493310408902,
+          "cells": 1,
+          "extent_depth_km": [
+            2.55,
+            3.4
+          ],
+          "extent_x_km": [
+            5.765172554157472,
+            6.2431129436173425
+          ],
+          "min_at_x_depth_km": [
+            6.004142748887407,
+            2.9749999999999996
+          ],
+          "min_rho_ohm_m": 0.568168665884797
+        },
+        {
+          "area_km2": 0.33797142826274196,
+          "cells": 2,
+          "extent_depth_km": [
+            1.0,
+            1.4
+          ],
+          "extent_x_km": [
+            3.964363204580873,
+            4.809291775237728
+          ],
+          "min_at_x_depth_km": [
+            4.570321580507793,
+            1.2
+          ],
+          "min_rho_ohm_m": 2.2141448803388952
+        }
+      ],
+      "constraint": "free",
+      "error_model": "5pct",
+      "fixed_earth_static_check": {
+        "add_to_predicted_ln_rho_a": [
+          [
+            -0.12278728767992633,
+            0.10182618621087358,
+            0.32987250062967394,
+            0.22290572218668392,
+            -0.9186317114686139,
+            0.3098858985220153,
+            -0.060091556519219366,
+            0.049173442290302564
+          ],
+          [
+            0.009828112772354708,
+            -0.004218314499209845,
+            -0.0045415598376401895,
+            0.0037176167187166634,
+            0.046538785760709016,
+            0.0026009348757944197,
+            0.00332866617613356,
+            0.005325715448825017
+          ]
+        ],
+        "wrms": 5.270958546237463
+      },
+      "gap_min_ohm_m": 18.536535400393248,
+      "initial_wrms": 6.219449861200413,
+      "last_relative_reduction": 9.463249537322582e-07,
+      "link_max_ohm_m": 18.536535400393248,
+      "lowest_wrms_on_accepted_trace": 6.217272753214987,
+      "max_abs_replay_error": 0.0,
+      "n_data": 600,
+      "normalized_objective": 32285.513494547224,
+      "penalty_value": 746.5185612347883,
+      "period_wrms": [
+        6.960947726147316,
+        5.648803545633651,
+        6.0410693626529115,
+        6.988107868146206,
+        7.870346769110015,
+        8.203425099735734,
+        7.67367801184074,
+        8.206173663170224,
+        7.241640496021666,
+        7.600916056558877,
+        6.380432679274738,
+        5.801151200236827,
+        5.439480307683304,
+        5.704617910718666,
+        4.796087740831793,
+        3.9263450572081466,
+        2.704348511916433,
+        2.983091138401835,
+        1.9990501251530912,
+        2.411753184921575
+      ],
+      "phase_contribution_to_wrms": 3.3385428624563387,
+      "projected_gradient": 3.4831409746191646,
+      "regularizer": "L1_IRLS",
+      "rejected_steps": 2.0,
+      "rho_range_ohm_m": [
+        0.568168665884797,
+        5000.000000000004
+      ],
+      "station_wrms": [
+        2.176477173169269,
+        1.9936850823246515,
+        5.488945555816713,
+        6.449992153505659,
+        11.048223267282415,
+        8.585005930051683,
+        2.8055596138640775,
+        5.755992954204796
+      ],
+      "steps": 12,
+      "stop": "stable_objective_and_wrms",
+      "wrms": 6.218044191130138,
+      "wrms_last_five": [
+        6.217831719560383,
+        6.217868938746178,
+        6.217950456304947,
+        6.217991708166926,
+        6.218044191130138
+      ]
+    },
+    {
+      "abs_wrms_replay_error": 0.0,
+      "anchor_rho_ohm_m": [
+        9.614228388718654,
+        10.000000000000002
+      ],
+      "bottleneck_ohm_m": 10.000000000000002,
+      "channel_wrms": [
+        [
+          9.213540496928049,
+          5.185565026835905
+        ],
+        [
+          5.0000367100235295,
+          4.245206148394177
+        ]
+      ],
+      "chi2": 23220.233322003514,
+      "constraint": "connected",
+      "error_model": "5pct",
+      "fixed_earth_static_check": {
+        "add_to_predicted_ln_rho_a": [
+          [
+            -0.12752729444101993,
+            0.10505016881822937,
+            0.33962939270847387,
+            0.22352207450139067,
+            -0.9186181037496219,
+            0.3094716365522942,
+            -0.05947157951666136,
+            0.04991969371231607
+          ],
+          [
+            0.010079613849755349,
+            -0.00420515751876534,
+            -0.0059181486996002725,
+            0.0036982911677309735,
+            0.046813827535718514,
+            0.001966060854349035,
+            0.003232329790611514,
+            0.005277369182287576
+          ]
+        ],
+        "wrms": 5.266093583692039
+      },
+      "gap_min_ohm_m": 10.000000000000002,
+      "initial_wrms": 6.229350081680542,
+      "last_relative_reduction": 1.9543477092209827e-07,
+      "link_max_ohm_m": 10.000000000000002,
+      "lowest_wrms_on_accepted_trace": 6.220834598335295,
+      "max_abs_replay_error": 0.0,
+      "n_data": 600,
+      "normalized_objective": 32294.981356244924,
+      "penalty_value": 742.0056376700543,
+      "period_wrms": [
+        6.935917602513301,
+        5.633012837331567,
+        6.04406444212698,
+        6.997720626569667,
+        7.8807512490279334,
+        8.203805237484461,
+        7.652265048488477,
+        8.174466754305083,
+        7.218125648442424,
+        7.6222992071831115,
+        6.464222630273405,
+        5.89907510220153,
+        5.4770990441773755,
+        5.673263448316216,
+        4.762503977246567,
+        3.9147160074763128,
+        2.694777319102694,
+        2.9723111379049523,
+        1.9914488790063878,
+        2.4024866071279916
+      ],
+      "phase_contribution_to_wrms": 3.350815568257502,
+      "projected_gradient": 1.4452577836411962,
+      "regularizer": "L1_IRLS",
+      "rejected_steps": 5.0,
+      "rho_range_ohm_m": [
+        0.5726196827468492,
+        5000.000000000004
+      ],
+      "station_wrms": [
+        2.1924727730448934,
+        2.036141410260337,
+        5.555644357521506,
+        6.423563482257023,
+        11.039270766041975,
+        8.575975243308104,
+        2.7967176568984464,
+        5.751881664528432
+      ],
+      "steps": 14,
+      "stop": "stable_objective_and_wrms",
+      "wrms": 6.220963660881315,
+      "wrms_last_five": [
+        6.220956780154043,
+        6.220834598335295,
+        6.220944507898951,
+        6.2209958743669835,
+        6.220963660881315
+      ]
+    },
+    {
+      "abs_wrms_replay_error": 8.881784197001252e-16,
+      "anchor_rho_ohm_m": [
+        10.000000000000002,
+        7.055686030993111
+      ],
+      "bottleneck_ohm_m": 100.00000000000004,
+      "channel_wrms": [
+        [
+          9.183861086562258,
+          5.197883355769033
+        ],
+        [
+          5.060756741597236,
+          4.196658293644848
+        ]
+      ],
+      "chi2": 23187.674320303973,
+      "constraint": "disconnected",
+      "error_model": "5pct",
+      "fixed_earth_static_check": {
+        "add_to_predicted_ln_rho_a": [
+          [
+            -0.12221757165232566,
+            0.09570360750989784,
+            0.3239413947622215,
+            0.223700563263,
+            -0.918128455738834,
+            0.31101407417340216,
+            -0.05971622546500457,
+            0.048844421164716004
+          ],
+          [
+            0.009530299310852749,
+            -0.004370314722415157,
+            -0.00375797826896794,
+            0.003515621501593068,
+            0.04617877314949026,
+            0.0024369400177960037,
+            0.0032069382420039263,
+            0.005130998690506728
+          ]
+        ],
+        "wrms": 5.2743816456080985
+      },
+      "gap_min_ohm_m": 100.00000000000004,
+      "initial_wrms": 6.236151092700501,
+      "last_relative_reduction": 1.4526571959772028e-06,
+      "link_max_ohm_m": 100.00000000000004,
+      "lowest_wrms_on_accepted_trace": 6.21660066814439,
+      "max_abs_replay_error": 0.0,
+      "n_data": 600,
+      "normalized_objective": 32430.816117757542,
+      "penalty_value": 786.2447641699237,
+      "period_wrms": [
+        6.9813020918445305,
+        5.659505205038028,
+        6.040397002560826,
+        6.98501489890428,
+        7.865615356007131,
+        8.196975221443587,
+        7.670037530995796,
+        8.20909691518081,
+        7.246485758998804,
+        7.599640780583557,
+        6.361186935699159,
+        5.758880926763034,
+        5.385137988913901,
+        5.670740162171433,
+        4.81548293238664,
+        3.9709623683686712,
+        2.754503436727814,
+        3.0125917453363327,
+        2.028540992136329,
+        2.485423882205634
+      ],
+      "phase_contribution_to_wrms": 3.34028188233414,
+      "projected_gradient": 1.1705942758038894,
+      "regularizer": "L1_IRLS",
+      "rejected_steps": 9.0,
+      "rho_range_ohm_m": [
+        0.6070449839950275,
+        5000.000000000004
+      ],
+      "station_wrms": [
+        2.1950568173175635,
+        1.9621756415636364,
+        5.466207857503705,
+        6.463956783176332,
+        11.041196227474865,
+        8.589098123883598,
+        2.8086831233160785,
+        5.760978591033385
+      ],
+      "steps": 28,
+      "stop": "stable_objective_and_wrms",
+      "wrms": 6.216600668144391,
+      "wrms_last_five": [
+        6.217180798653448,
+        6.216618828310974,
+        6.216683758664012,
+        6.216650389264069,
+        6.21660066814439
+      ]
+    },
+    {
+      "abs_wrms_replay_error": 4.440892098500626e-16,
+      "anchor_rho_ohm_m": [
+        23.999824637444945,
+        8.570483656423034
+      ],
+      "bottleneck_ohm_m": 23.999824637444945,
+      "channel_wrms": [
+        [
+          4.873840010208959,
+          2.7703228822779185
+        ],
+        [
+          2.802159405309369,
+          2.4130625825250833
+        ]
+      ],
+      "chi2": 6765.596051569903,
+      "conductive_components": [
+        {
+          "area_km2": 5.0010461523059515,
+          "cells": 8,
+          "extent_depth_km": [
+            4.5,
+            5.9
+          ],
+          "extent_x_km": [
+            -0.2,
+            3.372175823075679
+          ],
+          "min_at_x_depth_km": [
+            0.8201397095392247,
+            5.2
+          ],
+          "min_rho_ohm_m": 8.980257915607822
+        },
+        {
+          "area_km2": 2.795951278340248,
+          "cells": 6,
+          "extent_depth_km": [
+            2.55,
+            4.5
+          ],
+          "extent_x_km": [
+            4.331351385777857,
+            6.2431129436173425
+          ],
+          "min_at_x_depth_km": [
+            5.526202359427536,
+            2.9749999999999996
+          ],
+          "min_rho_ohm_m": 1.084430744072841
+        },
+        {
+          "area_km2": 0.5291475840466909,
+          "cells": 3,
+          "extent_depth_km": [
+            1.0,
+            1.4
+          ],
+          "extent_x_km": [
+            3.964363204580873,
+            5.287232164697601
+          ],
+          "min_at_x_depth_km": [
+            4.1478572951793655,
+            1.2
+          ],
+          "min_rho_ohm_m": 2.648942736586342
+        }
+      ],
+      "constraint": "free",
+      "error_model": "10pct",
+      "fixed_earth_static_check": {
+        "add_to_predicted_ln_rho_a": [
+          [
+            -0.11020311087630906,
+            0.09335608863618407,
+            0.3723219801534692,
+            0.19247312484450665,
+            -0.9217446444044913,
+            0.28535054411447636,
+            -0.05455635833640239,
+            0.034395875158326886
+          ],
+          [
+            0.007736142094162833,
+            -0.0008959022548357318,
+            -0.006114799791490152,
+            0.010988230673908177,
+            0.041242344110949604,
+            0.006802524298854102,
+            0.0014562278044492902,
+            0.003987503282234731
+          ]
+        ],
+        "wrms": 2.881956632754521
+      },
+      "gap_min_ohm_m": 9.645319756859285,
+      "initial_wrms": 3.3619969169551442,
+      "last_relative_reduction": 3.872109228031384e-06,
+      "link_max_ohm_m": 109.62868365343512,
+      "lowest_wrms_on_accepted_trace": 3.3579746007501567,
+      "max_abs_replay_error": 0.0,
+      "n_data": 600,
+      "normalized_objective": 33344.59023621631,
+      "penalty_value": 659.5686766332369,
+      "period_wrms": [
+        3.8258258992842364,
+        3.217397545047967,
+        3.371380005700509,
+        3.6228376650735648,
+        4.026911374527838,
+        4.252592860562771,
+        4.030022481118452,
+        4.246202442355781,
+        3.712354415564723,
+        3.8896983162780208,
+        3.311927426390084,
+        3.021671562832499,
+        2.775177000952124,
+        2.987897686616313,
+        2.7465310901684075,
+        2.520226318412242,
+        2.3044822261099305,
+        2.621623422466866,
+        1.7433969150786004,
+        1.9822425980423837
+      ],
+      "phase_contribution_to_wrms": 1.8369512717581309,
+      "projected_gradient": 0.46535311062140217,
+      "regularizer": "L2",
+      "rejected_steps": 3.0,
+      "rho_range_ohm_m": [
+        0.564775751947192,
+        5000.000000000004
+      ],
+      "station_wrms": [
+        1.1221643917867767,
+        1.247718579980675,
+        3.040716338185238,
+        3.2694572724989257,
+        5.730398420702341,
+        4.478724613181552,
+        1.7790575616375435,
+        3.6513289718512487
+      ],
+      "steps": 7,
+      "stop": "stable_objective_and_wrms",
+      "wrms": 3.3579746007501563,
+      "wrms_last_five": [
+        3.3583843305414334,
+        3.3581764744781606,
+        3.3580290033553926,
+        3.358000551304328,
+        3.3579746007501567
+      ]
+    },
+    {
+      "abs_wrms_replay_error": 0.0,
+      "anchor_rho_ohm_m": [
+        6.944572355591219,
+        9.488372098080534
+      ],
+      "bottleneck_ohm_m": 10.000000000000002,
+      "channel_wrms": [
+        [
+          4.891854251528365,
+          2.7768229177455033
+        ],
+        [
+          2.7813125853869254,
+          2.4360281563181894
+        ]
+      ],
+      "chi2": 6796.637461607921,
+      "constraint": "connected",
+      "error_model": "10pct",
+      "fixed_earth_static_check": {
+        "add_to_predicted_ln_rho_a": [
+          [
+            -0.12127573389905037,
+            0.10183651863372867,
+            0.39321511641603585,
+            0.19335549882788428,
+            -0.9199180907034773,
+            0.28456801747537697,
+            -0.057561686049936306,
+            0.03810177178819502
+          ],
+          [
+            0.008116499610970275,
+            -0.0018014222650221399,
+            -0.008603167328999461,
+            0.011641757215755708,
+            0.042197056502964105,
+            0.006312256219656492,
+            0.0019758570390871174,
+            0.0058057619005516
+          ]
+        ],
+        "wrms": 2.8819675853873994
+      },
+      "gap_min_ohm_m": 10.000000000000002,
+      "initial_wrms": 3.4106444325238456,
+      "last_relative_reduction": 6.398145647068532e-06,
+      "link_max_ohm_m": 10.000000000000002,
+      "lowest_wrms_on_accepted_trace": 3.365093955948314,
+      "max_abs_replay_error": 0.0,
+      "n_data": 600,
+      "normalized_objective": 33359.33619000661,
+      "penalty_value": 628.0340506421026,
+      "period_wrms": [
+        3.812506081314524,
+        3.208339750421355,
+        3.3689170642906494,
+        3.6230675167867203,
+        4.025294746956366,
+        4.248040789221945,
+        4.029892698618458,
+        4.2496276198467005,
+        3.7271808798834067,
+        3.9164757055020245,
+        3.3517222890022333,
+        3.0590113998060757,
+        2.784193589143104,
+        2.9799322941991404,
+        2.7517104646060897,
+        2.5544975275901898,
+        2.3285519524154616,
+        2.6300962108892882,
+        1.7425704899589995,
+        1.9882526591732428
+      ],
+      "phase_contribution_to_wrms": 1.8469555148197019,
+      "projected_gradient": 4.044535458012379,
+      "regularizer": "L2",
+      "rejected_steps": 3.0,
+      "rho_range_ohm_m": [
+        0.6397742072498022,
+        5000.000000000004
+      ],
+      "station_wrms": [
+        1.1577789191664292,
+        1.289590001719446,
+        3.1110755253857576,
+        3.2603947814233094,
+        5.715311173891568,
+        4.478280064502716,
+        1.779813793342885,
+        3.6470661942468925
+      ],
+      "steps": 15,
+      "stop": "stable_objective_and_wrms",
+      "wrms": 3.3656691909158076,
+      "wrms_last_five": [
+        3.3655608747723544,
+        3.3653735140613623,
+        3.365708730226997,
+        3.365699324767857,
+        3.3656691909158076
+      ]
+    },
+    {
+      "abs_wrms_replay_error": 0.0,
+      "anchor_rho_ohm_m": [
+        10.000000000000002,
+        7.229132846499403
+      ],
+      "bottleneck_ohm_m": 100.00000000000004,
+      "channel_wrms": [
+        [
+          4.876176850186407,
+          2.7724673361484253
+        ],
+        [
+          2.827589892820445,
+          2.3971671792768605
+        ]
+      ],
+      "chi2": 6780.8026337529445,
+      "constraint": "disconnected",
+      "error_model": "10pct",
+      "fixed_earth_static_check": {
+        "add_to_predicted_ln_rho_a": [
+          [
+            -0.10892163948118813,
+            0.0925987946692618,
+            0.3720885815156532,
+            0.19198706657364628,
+            -0.9221157631603588,
+            0.28633119700053405,
+            -0.0547517898442496,
+            0.03221687412099352
+          ],
+          [
+            0.007592311547384881,
+            -0.000736739763956629,
+            -0.006184195890282261,
+            0.011298519549860655,
+            0.04128939718015499,
+            0.007356667034801611,
+            0.0013920509755386335,
+            0.0037162293281611603
+          ]
+        ],
+        "wrms": 2.8862011176775297
+      },
+      "gap_min_ohm_m": 100.00000000000004,
+      "initial_wrms": 3.3705607706085816,
+      "last_relative_reduction": 3.191865366458657e-07,
+      "link_max_ohm_m": 100.00000000000004,
+      "lowest_wrms_on_accepted_trace": 3.361719811145599,
+      "max_abs_replay_error": 0.0,
+      "n_data": 600,
+      "normalized_objective": 33528.36068618747,
+      "penalty_value": 688.2571511653292,
+      "period_wrms": [
+        3.8321978681155144,
+        3.220286368361649,
+        3.3719109388461845,
+        3.6237177039969395,
+        4.030220936355902,
+        4.26258013961966,
+        4.047197122764625,
+        4.2619565611692565,
+        3.724076387408037,
+        3.888362122971744,
+        3.2908120187113683,
+        2.987694534002603,
+        2.7419538609036493,
+        2.9789009900294317,
+        2.7638410995372547,
+        2.5433364939576126,
+        2.329834319052112,
+        2.639931201558496,
+        1.7705117598735243,
+        2.0192260057400877
+      ],
+      "phase_contribution_to_wrms": 1.8325518829907739,
+      "projected_gradient": 1.9236225509593687,
+      "regularizer": "L2",
+      "rejected_steps": 3.0,
+      "rho_range_ohm_m": [
+        0.616974691331296,
+        5000.000000000004
+      ],
+      "station_wrms": [
+        1.1285582454643768,
+        1.2462651500343835,
+        3.037196826772595,
+        3.2765158951661326,
+        5.734629650235485,
+        4.488887311858556,
+        1.7822303348939,
+        3.654155046082357
+      ],
+      "steps": 17,
+      "stop": "stable_objective_and_wrms",
+      "wrms": 3.361746231190209,
+      "wrms_last_five": [
+        3.3618245491453584,
+        3.361768082033835,
+        3.361719811145599,
+        3.3617338594440747,
+        3.361746231190209
+      ]
+    },
+    {
+      "abs_wrms_replay_error": 4.440892098500626e-16,
+      "anchor_rho_ohm_m": [
+        8.420403422691665,
+        9.067051034893048
+      ],
+      "bottleneck_ohm_m": 10.374785350925945,
+      "channel_wrms": [
+        [
+          4.841183213195609,
+          2.753281509050262
+        ],
+        [
+          2.756699229573046,
+          2.4385604804933627
+        ]
+      ],
+      "chi2": 6684.537274673654,
+      "conductive_components": [
+        {
+          "area_km2": 3.9762245141788575,
+          "cells": 9,
+          "extent_depth_km": [
+            2.55,
+            4.5
+          ],
+          "extent_x_km": [
+            2.8890581431601303,
+            5.765172554157472
+          ],
+          "min_at_x_depth_km": [
+            5.526202359427536,
+            2.9749999999999996
+          ],
+          "min_rho_ohm_m": 0.7313065870613071
+        },
+        {
+          "area_km2": 1.375021489046813,
+          "cells": 3,
+          "extent_depth_km": [
+            3.4,
+            4.5
+          ],
+          "extent_x_km": [
+            -0.2,
+            1.050019535497103
+          ],
+          "min_at_x_depth_km": [
+            -0.009904985594133026,
+            3.95
+          ],
+          "min_rho_ohm_m": 7.559480745031453
+        },
+        {
+          "area_km2": 0.33797142826274196,
+          "cells": 2,
+          "extent_depth_km": [
+            1.0,
+            1.4
+          ],
+          "extent_x_km": [
+            3.964363204580873,
+            4.809291775237728
+          ],
+          "min_at_x_depth_km": [
+            4.570321580507793,
+            1.2
+          ],
+          "min_rho_ohm_m": 2.2485146973736243
+        },
+        {
+          "area_km2": 0.16501663774218397,
+          "cells": 1,
+          "extent_depth_km": [
+            1.0,
+            1.4
+          ],
+          "extent_x_km": [
+            7.10089552988047,
+            7.51343712423593
+          ],
+          "min_at_x_depth_km": [
+            7.3071663270582,
+            1.2
+          ],
+          "min_rho_ohm_m": 6.54863931062256
+        }
+      ],
+      "constraint": "free",
+      "error_model": "10pct",
+      "fixed_earth_static_check": {
+        "add_to_predicted_ln_rho_a": [
+          [
+            -0.14183865891963218,
+            0.09557899237716057,
+            0.38484504738806297,
+            0.21463729578499766,
+            -0.9074558623982031,
+            0.2772167915929872,
+            -0.0716983740248611,
+            0.041376563246263494
+          ],
+          [
+            0.008993914482358896,
+            -0.002223739728731299,
+            -0.0047696157326962444,
+            0.003037352208385459,
+            0.04400027582118135,
+            0.0017814293813456763,
+            0.00333268589426191,
+            0.005012464636232004
+          ]
+        ],
+        "wrms": 2.85784867195877
+      },
+      "gap_min_ohm_m": 10.374785350925945,
+      "initial_wrms": 3.3379150820421613,
+      "last_relative_reduction": 1.3919136213624839e-06,
+      "link_max_ohm_m": 10.374785350925945,
+      "lowest_wrms_on_accepted_trace": 3.3377909914650323,
+      "max_abs_replay_error": 0.0,
+      "n_data": 600,
+      "normalized_objective": 33507.05747218868,
+      "penalty_value": 792.1587707904957,
+      "period_wrms": [
+        3.773415262057156,
+        3.124920459003619,
+        3.277263540599806,
+        3.548800621421246,
+        3.9832976431132696,
+        4.2326882556968295,
+        4.030640545920633,
+        4.265314480925921,
+        3.7496575496951414,
+        3.923095969193684,
+        3.3192261194985564,
+        2.9952596719900764,
+        2.749190768866513,
+        2.978803984991264,
+        2.7398272304851123,
+        2.4812484906335275,
+        2.2811731066988417,
+        2.5803119081119505,
+        1.7727210041424704,
+        2.089276966324725
+      ],
+      "phase_contribution_to_wrms": 1.8389627704974147,
+      "projected_gradient": 1.1545513779307823,
+      "regularizer": "L1_IRLS",
+      "rejected_steps": 1.0,
+      "rho_range_ohm_m": [
+        0.0958031661705659,
+        5000.000000000004
+      ],
+      "station_wrms": [
+        1.211043011133308,
+        1.1137653308953237,
+        3.1333914030462866,
+        3.2598857625669884,
+        5.670750817775933,
+        4.427014463334868,
+        1.780665920125429,
+        3.596200705078366
+      ],
+      "steps": 3,
+      "stop": "stable_objective_and_wrms",
+      "wrms": 3.337797995354036,
+      "wrms_last_five": [
+        3.3379150820421613,
+        3.337814455959545,
+        3.3377909914650323,
+        3.3377979953540358
+      ]
+    },
+    {
+      "abs_wrms_replay_error": 4.440892098500626e-16,
+      "anchor_rho_ohm_m": [
+        8.442335952899626,
+        9.162572562506691
+      ],
+      "bottleneck_ohm_m": 10.000000000000002,
+      "channel_wrms": [
+        [
+          4.841397138715791,
+          2.7534616428921246
+        ],
+        [
+          2.755630633403949,
+          2.4394500019680723
+        ]
+      ],
+      "chi2": 6684.764066024989,
+      "constraint": "connected",
+      "error_model": "10pct",
+      "fixed_earth_static_check": {
+        "add_to_predicted_ln_rho_a": [
+          [
+            -0.14181943164688843,
+            0.09581401566585815,
+            0.38508636075163366,
+            0.21464603543331331,
+            -0.9074487028717325,
+            0.27719221396154275,
+            -0.07175423894072858,
+            0.04135194401270245
+          ],
+          [
+            0.009009593676056839,
+            -0.002252318313662855,
+            -0.0047287977655307255,
+            0.003067323153351285,
+            0.0440412085974946,
+            0.0018702603922510662,
+            0.003317940871759113,
+            0.004901869001766087
+          ]
+        ],
+        "wrms": 2.857806031997977
+      },
+      "gap_min_ohm_m": 10.000000000000002,
+      "initial_wrms": 3.3377762634098818,
+      "last_relative_reduction": 3.161516620719951e-07,
+      "link_max_ohm_m": 10.000000000000002,
+      "lowest_wrms_on_accepted_trace": 3.3377762634098818,
+      "max_abs_replay_error": 0.0,
+      "n_data": 600,
+      "normalized_objective": 33507.135468972956,
+      "penalty_value": 791.9209413365688,
+      "period_wrms": [
+        3.7732335728249833,
+        3.1246740441141148,
+        3.277065912505234,
+        3.548694360701812,
+        3.9832769263372416,
+        4.23265719921325,
+        4.0305983263419884,
+        4.265265812946965,
+        3.749682428812202,
+        3.9234295520549285,
+        3.320232884906854,
+        2.9966799324280706,
+        2.7502871334238725,
+        2.979090757714904,
+        2.7395250846211736,
+        2.4809526799986044,
+        2.2804090355111213,
+        2.579815222642139,
+        1.7721679949694482,
+        2.087521904635375
+      ],
+      "phase_contribution_to_wrms": 1.8393251025158814,
+      "projected_gradient": 1.1622099828944066,
+      "regularizer": "L1_IRLS",
+      "rejected_steps": 2.0,
+      "rho_range_ohm_m": [
+        0.0962652336349982,
+        5000.000000000004
+      ],
+      "station_wrms": [
+        1.2106161095297157,
+        1.114520022867288,
+        3.1345084275077735,
+        3.2598252418343763,
+        5.670782359099383,
+        4.426500372964119,
+        1.7807931167277558,
+        3.596099583772386
+      ],
+      "steps": 3,
+      "stop": "stable_objective_and_wrms",
+      "wrms": 3.337854616872188,
+      "wrms_last_five": [
+        3.3377762634098818,
+        3.3378682353081417,
+        3.337875154500427,
+        3.3378546168721877
+      ]
+    },
+    {
+      "abs_wrms_replay_error": 0.0,
+      "anchor_rho_ohm_m": [
+        8.257976744002065,
+        6.479825239394282
+      ],
+      "bottleneck_ohm_m": 100.00000000000004,
+      "channel_wrms": [
+        [
+          4.8398059867078755,
+          2.7547991227458692
+        ],
+        [
+          2.79108601447786,
+          2.4184437019337093
+        ]
+      ],
+      "chi2": 6697.750691293729,
+      "constraint": "disconnected",
+      "error_model": "10pct",
+      "fixed_earth_static_check": {
+        "add_to_predicted_ln_rho_a": [
+          [
+            -0.13641333587408463,
+            0.0893106002251601,
+            0.37922364687590265,
+            0.21504169246492968,
+            -0.9082188199135229,
+            0.27784671924933285,
+            -0.07248356932896483,
+            0.03876488586345149
+          ],
+          [
+            0.008606087431482671,
+            -0.0014522952586987,
+            -0.0041186760410087155,
+            0.00269946926644253,
+            0.04340587497406034,
+            0.0010926325829070333,
+            0.0028272320599505986,
+            0.005986023394697142
+          ]
+        ],
+        "wrms": 2.864401824279446
+      },
+      "gap_min_ohm_m": 100.00000000000004,
+      "initial_wrms": 3.3589884589384513,
+      "last_relative_reduction": 5.6911190974284764e-06,
+      "link_max_ohm_m": 100.00000000000004,
+      "lowest_wrms_on_accepted_trace": 3.341040043494887,
+      "max_abs_replay_error": 0.0,
+      "n_data": 600,
+      "normalized_objective": 33729.877525920536,
+      "penalty_value": 832.8711901907807,
+      "period_wrms": [
+        3.785405664070047,
+        3.1329505850327823,
+        3.28048320763547,
+        3.5488016270905915,
+        3.9826260742880777,
+        4.2369223837136625,
+        4.042882731601637,
+        4.279759750848596,
+        3.761185406566499,
+        3.9213716170284014,
+        3.2937972055385774,
+        2.9517707879293402,
+        2.700290500100283,
+        2.955612786996431,
+        2.7494624031024872,
+        2.5107612504608143,
+        2.327111997756701,
+        2.6143054201036966,
+        1.8152817778891759,
+        2.162145001198975
+      ],
+      "phase_contribution_to_wrms": 1.8328794386227534,
+      "projected_gradient": 6.307405405706195,
+      "regularizer": "L1_IRLS",
+      "rejected_steps": 3.0,
+      "rho_range_ohm_m": [
+        0.12528977195683014,
+        5000.000000000004
+      ],
+      "station_wrms": [
+        1.2161677106475264,
+        1.10277342208866,
+        3.1210748538365634,
+        3.265534198763659,
+        5.674715674510129,
+        4.442667213028001,
+        1.7788379766078417,
+        3.603832837216348
+      ],
+      "steps": 11,
+      "stop": "stable_objective_and_wrms",
+      "wrms": 3.3410953022658427,
+      "wrms_last_five": [
+        3.3413336082415297,
+        3.3411056241712083,
+        3.341040043494887,
+        3.341070081019309,
+        3.3410953022658427
+      ]
+    }
+  ],
+  "study": "Wave 5 Umatilla multi-start re-inversion with frozen Wave 4 masks",
+  "target": {
+    "anchor_centres_x_km": [
+      0.3852249561965401,
+      5.526202359427536
+    ],
+    "anchor_depth_edges_km": [
+      3.4,
+      4.5
+    ],
+    "anchor_rho_ohm_m": [
+      6.970149075136424,
+      7.642755357334993
+    ],
+    "barrier_cell_count": 3,
+    "gap_centre_rho_ohm_m": 15.46683189536231,
+    "gap_col": 8,
+    "gap_x_edges_km": [
+      1.9695388393286164,
+      2.4292984912443734
+    ],
+    "hypothesis": "Both refits require anchors <=10 ohm m. Connected: <=10 ohm m along their entire common row. Disconnected: >=100 ohm m through the three-row depth window at the gap; no other path cells fixed. All remaining cells are reoptimized, not patched after the fit.",
+    "interpretation": "Minimum possible maximum cell rho on a 4-neighbour path in the ROI between those exact anchors. No claim about out-of-window paths or 3-D bypasses. The imposed hypotheses are sufficient, not exhaustive.",
+    "left_col": 4,
+    "link_cell_count": 13,
+    "nearest_receiver_distance_to_gap_centre_km": 0.9195193038315135,
+    "receivers_above_barrier": 0,
+    "reference": "5pct, L2, free",
+    "right_col": 16,
+    "roi_depth_edges_km": [
+      2.55,
+      5.9
+    ],
+    "roi_x_edges_km": [
+      0.18019002881173396,
+      5.765172554157472
+    ],
+    "row": 10,
+    "rule": "Within 1-6 km depth (cell centres), select the row minimizing the larger of the left/right outer-third resistivity minima under the receivers; use these two cells as anchors. Barrier at maximum strictly between them. All extrema break ties by first index. Freeze for all 18 fits.",
+    "selection_source": "Frozen Wave 4; anchor resistivities refer to that fit."
+  }
+}

@@ -1,0 +1,1265 @@
+\documentclass[12pt,a4paper,onecolumn]{article}
+\newcommand{\doctitle}{Text S1: Numerical methods and validation of MT connectivity decisions}
+\input{review.tex}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theequation}{S\arabic{equation}}
+\begin{document}
+\linenumbers
+\reviewtitle{\doctitle}
+\noindent Supporting information for \emph{When can two-dimensional magnetotellurics resolve a conductive bridge?}\par
+\medskip
+\noindent The main paper asks whether cells below 10~\ohm\ form an edge-connected path. The reference synthetic conductors lie at 10--15~km depth. Error probabilities refer to known synthetic labels. Section~S13 instead tests absolute fit at a local 3.4--4.5~km target selected on the same Umatilla profile. Its connectivity is unknown, so this is not an independent test of accuracy. Electrical connectivity under a resistivity threshold does not establish hydraulic continuity or fluid transport. See Section~S15 for archive checks.
+
+\section{Model catalogue and field calculations}
+\subsection{Additional sections}
+The reference wings extend from 1 to 7~km on either side of $x=0$ and from 10 to 15~km depth. In an edited layer of thickness $h$ starting at $z_0$, the trimmed wings extend from $g/2$ to $6+g/2$ on the positive half-section and are reflected about zero. The 48-model core uses $h=1$, five possible tops and three gaps $g=0,0.5,1$~km in addition to the unmodified section at each resistivity $\rho_c=1,3,9$~\ohm.
+
+The first extension adds 63 models. For each $\rho_c$, nine use $h=0.5$, $z_0\in\{10,12.25,14.5\}$ and the same three gaps. Six retain the outer boundaries at $|x|=7$ and fill towards the centre, allowing a change of area. The other six remove an interval of width $1-g/2$ centred at $|x|=4$ on each side of the filled layer. These internal slots restore the area constraint. The last two sets use $h=1$, $z_0\in\{10,12,14\}$ and $g\in\{0,0.5\}$. Material above or below the slots still joins the inner and outer parts of each wing.
+
+We next add 36 disconnected sections. Each uses the trimmed geometry with $h=1$, $z_0\in\{10,12,14\}$ and $g\in\{0.5,1\}$, with the gap in the edited layer assigned 12 or 30~\ohm. The resulting 147-model catalogue contains 42 connected and 105 disconnected sections. The seams change the integrated conductivity despite preserving the amount of material below threshold. A separate interpolation experiment adds six intermediate resistivities to the 16 core geometries, giving 144 models including the original 48. These two extensions and the core use 243 distinct sections. Later transfer experiments use separate, newly generated sections.
+
+Total conductor width is fixed within each core resistivity group. Moving material to the centre inevitably moves an outer edge in these sections. An additional 384-mode TM control at $L=96$ separates the operations for the 1~\ohm\ basal bridge. Relative to the original open section, filling alone gives $d=11.131$, trimming alone gives 0.307 and both operations give 10.756. The norm of the non-additive remainder is 0.178. Filling dominates this example. The broader geometry experiment shows why that attribution should be checked again for other shapes.
+
+\subsection{Galerkin and finite-volume solvers}
+We adopt $\exp(i\omega t)$, $\mu=\mu_0$, the quasi-static approximation and $a=10^6 i\omega\mu_0$ for distances in km. For TE the along-strike electric field satisfies
+\begin{equation}\label{eq:te}
+      \nabla^2 E_y=a\sigma E_y,\qquad q_E=-\partial_z E_y .
+\end{equation}
+For TM the along-strike magnetic field satisfies
+\begin{equation}\label{eq:tm}
+      \nabla\cdot(\rho\nabla H_y)=aH_y,\qquad q_H=-\rho\partial_z H_y .
+\end{equation}
+TM currents can cross the gap in the section, whereas TE current flows along strike \citep{schaa2016}. The surface impedances in a positive-phase convention are $(a/1000)E_y/q_E$ and $q_H/(1000 H_y)$.
+
+For TE we project onto cosine modes on $[0,L]$. Conductivity integrals over each rectangular interval are analytic. In each depth layer we diagonalize the coupled second-order system, propagate decaying exponentials and match field and flux. For horizontal wavenumber $k$ the air condition is $q_E+kE_y=0$ except for unit-source normalization of the zero mode. The lower half-space uses $q_E=\sqrt{k^2+a/300}\,E_y$ with positive real part. The catalogue uses $L=96$ and 192 or 384 modes. We also recomputed the three reference geometries with $L=144$ and 576 modes.
+
+\subsection{Independent TM discretization and numerical checks}
+We solve TM on a cell-centred grid with material interfaces on cell faces. The top boundary is $H_y=1$, both sides have zero normal flux, and the boundary at 144~km depth uses $q_H=\sqrt{a\rho}\,H_y$. This last condition is exact for a vertically decaying plane wave in a uniform medium. The lateral half-width is also 144~km. Across a face of length $\ell$ with centre-to-face distances $h_i,h_j$, the integrated outward flux is
+\begin{equation}\label{eq:flux}
+                   F_{ij}=\ell(H_i-H_j)/(h_i/\rho_i+h_j/\rho_j).
+\end{equation}
+The cell equation is $\sum_j F_{ij}+a A_i H_i=0$ for cell area $A_i$, with the boundary fluxes included. We eliminate the common exterior once per period by a Schur complement and interpolate the complex surface impedance to the stations. We subtract a common numerical background bias measured against a layered analytic solution. This leaves all same-grid contrasts unchanged.
+
+The two catalogue grids contain $115\times169$ and $230\times339$ cells. Selected full-system solves agreed with the reduced solver within $6.7\times10^{-11}$ noise standard deviations per channel. Across the 4410 opposite-label pairs, the largest norm of the change in a whitened TM contrast was 0.055, and the largest relative change was 5.75~per cent or less. The reference distance changed from 10.875 to 10.883. An independent mesh of $351\times605$ cells gave 10.885. A cosine Galerkin TM calculation with $L=144$ and 576 modes gave 10.756. The choice of discretization matters for the last digits of a small tail probability.
+
+For TE the reference distance was 0.24231 at 192 modes and 0.24229 at 384. Across all 147 sections, the largest change of a contrast against the open section of the same resistivity was below 0.001. These are consistency and refinement checks. They do not bound the error relative to an exact continuum solution.
+
+\subsection{Observation and error model}
+Stations are at $x=\pm1,\pm3,\ldots,\pm11$. Periods are $10^{j/4}$~s with $j=-12,\ldots,4$. At each station and period we observe $\ln(|Z|^2/(\mu_0\omega))$ and $\arg Z$ in degrees. The reference errors are independent normal variables with standard deviations 0.05 and $1.5^\circ$, including independent errors at mirrored sites and between polarizations. Each mode supplies 408 scalars. The synthetic means stay on the same phase branch.
+
+\section{Numerical evaluation of the nonlinear risk}
+For the 48 reference sections and the any-depth path label, the joint TE and TM experiment has whitened data $Y\mid i\sim\N(\mu_i,I)$, labels $\ell_i$ and forced minimax error $\Rstar$. For the 9~\ohm\ group, translate M103 to the origin and use orthonormal axes along the common and differential contrasts of M099 and M111. The three means are $(0,0)$, $(G,a)$ and $(G,b)$; the last two represent bridges. For prior masses $(\pi_0,\pi_a,\pi_b)$ the threshold is
+\begin{equation}\label{eq:curve}
+ X\geq h(Y_2),\qquad h(y)=\frac G2-\frac{1}{G}
+ \log\!\left[\sum_{q\in\{a,b\}}\frac{\pi_q}{\pi_0}
+              \exp(qy-q^2/2)\right].
+\end{equation}
+On the refined grid, $G=3.22949$, $a=-1.20411$ and $b=1.92858$. The prior masses for M103, M099 and M111 are 0.496704, 0.375915 and 0.127381, respectively. We chose the support after inspecting the responses. The weights serve the bound and do not represent a geological prior.
+
+For a true model $i$ in the 9~\ohm\ group, let $x_i,y_i$ denote the projections of its centred mean on the orthonormal axes of \eqref{eq:curve}. For $\ell_i\in\{0,1\}$ the unconditional risk of the group rule is
+\begin{equation}\label{eq:integral}
+ r_i=\int_{\mathbb R}\phi(t)
+ \Phi\!\left[(1-2\ell_i)\{x_i-h(y_i+t)\}\right]\,dt .
+\end{equation}
+We solve the two equal-risk equations for the three support points with 256-node Gauss--Hermite integration. Any positive normalized weights produce a valid Bayes lower bound. We recompute the final risks independently, including those of the 13 other members of this group. The other two groups use the direct univariate normal probabilities of their midpoint rules.
+
+Let $j$ index candidates of a different resistivity from $i$. If the initial assignment chooses a different resistivity, some such $j$ is at least as close to the data as the true mean. Thus
+\begin{equation}\label{eq:sum}
+  \sum_{i\in\{103,099,111\}}\pi_i r_i \leq \Rstar \leq
+  \max_i\left\{r_i+\sum_{j:\rho_j\ne\rho_i}
+                        \Phi(-\|\mu_i-\mu_j\|/2)\right\}.
+\end{equation}
+The left expression uses the three-model Bayes rule and the indices denote catalogue identifiers. The right expression follows by a union bound. No conditioning of the second-stage noise on correct selection is required.
+
+For the composite midpoint integral on $[-10,10]$ at spacing $\Delta=10^{-4}$, put $c_0=\phi(0)$, $c_1=\phi(1)$, $p=\max(|a|,|b|)/G$ and $q=(a-b)^2/(4G)$. The first two derivatives of $h$ have absolute bounds $p,q$ from the weighted mean and variance of the two slopes. The integrand's second derivative is bounded by $M=c_0+2c_1c_0p+c_0(c_1p^2+c_0q)$. Table~\ref{tab:risks} compares the grids. The integration error is at most $20\Delta^2 M/24+2\Phi(-10)$, or $5.58\times10^{-9}$ on the refined grid. We add $10^{-11}$ as a floating-point allowance and check by adaptive quadrature. This is a numerical bracket without directed rounding.
+
+\begin{table}[!htbp]
+\caption{Risk brackets in probability units. Endpoints are rounded outwards. Extra digits show integration agreement only. Forward discretization changes the result more than the integration tolerance.}
+\label{tab:risks}\centering\small
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Grid & Core lower & Core upper & 144-model upper \\
+\midrule
+Coarse  & 0.0464922770 & 0.0464922883 & 0.0497919663\\
+Refined & 0.0456633291 & 0.0456633404 & 0.0489005267\\
+\bottomrule
+\end{tabular*}
+\end{table}
+For the 48 synthetic sections, 12 stations and 17 periods with independent Gaussian errors, the joint minimax error is about 4.57~per cent on the refined grid, compared with 4.65~per cent on the coarse grid. Applying the coarse rule to refined means without refitting gives a numerical upper bound of 4.92~per cent. These results do not estimate field accuracy.
+
+For the 144-model extension we explored rules after viewing the expanded responses. With the origin at M103, let $e_3$ be the normalized residual of the M005 contrast after removing both plane components. Replace $X$ in \eqref{eq:curve} by $X\cos\theta-e_3^\top(Y-\mu_{103})\sin\theta+c$ for all models, omitting group assignment. Equalizing risks for M005, M099 and M103 gives $\theta=0.206218$ and $c=0.034089$ on the refined grid. We integrate every model again. This post hoc bound is not evidence from a blind test.
+
+\section{Sampling, covariance and the option not to decide}
+\subsection{Periods, stations and error dependence}
+We test two sources of covariance within each polarization. For each channel and period, stations may have equicorrelation 0.25 at fixed measurement variance. For log apparent resistivity, an independent Gaussian offset of standard deviation 0.20 may be shared by all periods at one station, representing static shift \citep{jones1988}. Offsets are independent across modes. These are specified scenarios. No error parameter has been estimated from field data. We also vary the correlation $\eta$ between matching standardized TE and TM errors while keeping stations, periods and channels independent. The corresponding transform retains TE and replaces TM by $(\mathrm{TM}-\eta\,\mathrm{TE})/\sqrt{1-\eta^2}$ in standardized coordinates.
+
+Omitting 10~s alone raises the joint core lower bound to 13.05~per cent. Omitting 5.62~s as well raises it to 27.94~per cent. Station correlation and static shifts together give 10.33--12.14~per cent with all periods. Static shift alone produces 4.29--5.52~per cent. This difference depends on the assumed covariance, including the independence of phase errors and static shifts. In a separate cross-mode test at fixed marginal variance, $\eta=-0.3$ gives joint physical-pair and linear limits of 3.50--5.65~per cent, while $\eta=0.3$ gives 3.58--4.52~per cent. Correlation can reduce variance in a difference direction. These calculations assume that the covariance is known to the classifier.
+
+Observing both modes at six stations supplies 408 scalars, as does one mode at all stations. Keeping alternate stations retains each absolute offset once in this symmetric section. The physical-pair lower bound and linear-rule upper bound give 11.15--12.94~per cent jointly at six sites. For TM alone at all 12 sites the corresponding bounds are 28.31--30.56~per cent for the same 48 sections. The stronger three-model lower bound for TM is given in Table~\ref{tab:transfer}. Equal counts do not imply equal acquisition cost or data quality.
+
+The separate 144-model test uses integer $\rho_c$ from 1 to 9~\ohm. The joint physical-pair and linear limits are unchanged to two decimals. Without refitting, the single projection designed for the 48 models gives a maximum conditional error of 5.52~per cent over the 144. The TM-only lower limit increases to 29.78~per cent. An additional nonlinear rule constructed after inspecting the enlarged set brings the upper limit below 4.90~per cent (Section~S2). No continuous range is certified.
+
+\subsection{A lower limit on unresolved observations}
+Let $D$ denote the closest distance between opposite labels, $\gamma$ an achieved positive gap on a unit projection and $s$ a common standard-deviation multiplier. Let $a_w$ be the largest projected open mean and $b_w$ the smallest projected connected mean.
+
+Suppose reporting both labels is permitted, with wrong \emph{single} labels limited to probability $\alpha$ under each model. This form of set prediction \citep{sadinle2019} concerns all repeated observations, including unresolved cases. It does not control the error conditional on making a decision. Put $z_\alpha=\Phi^{-1}(1-\alpha)$ and
+\begin{equation}\label{eq:refusal}
+                A(d,s)=\max\{0,\Phi(z_\alpha-d/s)-\alpha\}.
+\end{equation}
+The smallest achievable worst-case probability of an unresolved report lies between $A(D,s)$ and $A(\gamma,s)$ for positive gap $\gamma$.
+
+To see the lower limit, consider the closest pair. Under the connected member the event of declaring disconnection has probability at most $\alpha$. The Neyman--Pearson bound then limits its probability under the disconnected member to $\Phi(D/s-z_\alpha)$. The other singleton has probability at most $\alpha$ there. The remaining probability must be unresolved. For the upper limit, let $m=(a_w+b_w)/2$. Declare disconnection below $\min(m,b_w-s z_\alpha)$ and connection above $\max(m,a_w+s z_\alpha)$. Return both labels in between. The extreme projected means attain the maximum unresolved probability.
+
+At $\alpha=0.05$, TE in the 48-model core must leave at least 89.54~per cent unresolved in the worst case, and TM at least 64.05~per cent. The nonlinear joint rule needs no abstention there. In the 147-model catalogue the joint lower limit rises to 88.18~per cent. Permitting uncertainty can protect the error criterion at a substantial cost in resolution.
+
+\section{Omission, withdrawal and probability estimation}
+\subsection{The open and roof templates when the floor is true}
+A model posterior is conditional on the alternatives receiving prior mass. Extreme posterior odds are possible with misspecified candidates \citep{yang2018}. Consider an observer given only the open section and the roof bridge, with equal prior odds. Use the open mean as the origin, and denote the whitened roof and omitted floor contrasts by $u$ and $v$. Put $U=\|u\|$, $V=\|v\|$ and $r=u^\top v/(UV)$. Under a true floor bridge, the probability of assigning at least 0.99 posterior probability to the open model is
+\begin{equation}\label{eq:omitted}
+  p_{99}(s)=\Phi\!\left(\frac{U/2-rV}{s}-\frac{s\log 99}{U}\right).
+\end{equation}
+Indeed, the log odds for the roof are $(u^\top Y-U^2/2)/s^2$. As illustrated in Fig.~\ref{fig:omission}, the sign of $U/2-rV$ determines the limit as noise vanishes. A positive value puts the floor on the open side, so that $p_{99}$ tends to one. A negative value makes it tend to zero.
+
+\fig{.94}{omission}{TE with a true floor bridge omitted from the candidate set. The veto minimizes the probability of retaining a confident error subject to at most 5~per cent withdrawals under the open model. The dashed comparator is the equal-prior error with the correct two candidates. Its denominator differs from that of the two solid curves.}{As noise decreases, the probability of a confident false open report approaches one. An optimal veto initially leaves many errors, then detects the missing bridge as noise falls further.}
+
+For consistent comparison with the original two-mode calculation, this section uses 576-mode Galerkin responses for both polarizations. For TE, $U=1.3701$, $V=0.2423$ and $r=0.2039$. Then $p_{99}$ increases from 0.33~per cent to 34.25~per cent to 95.58~per cent as $s$ decreases from 1 to 0.5 to 0.25. The equal-prior error on the correct open--floor pair instead falls from 45.18~per cent to 31.40~per cent at $s=0.25$.
+
+For TM the signed margin $U/2-rV$ is $+0.180$, $-0.764$ and $-4.231$ as the longest retained period increases from 1 to 3.16 to 10~s. The independent reference finite-volume mesh gives $+0.130$, $-0.948$ and $-4.505$. Even within TM, changing bandwidth can reverse the low-noise limit of the same misspecified rule.
+
+
+\subsection{How much can an alarm rescue?}
+Let $B$ denote the event of a confident open report in \eqref{eq:omitted}. Permit a veto $A$ based on the same observations, subject to $\pr_0(A)\leq0.05$ under the true open model. Even a detector given the omitted floor template has power at most $\Phi(V/s-z_{0.05})$. Consequently
+\begin{equation}\label{eq:veto}
+                  \pr_v(B\setminus A)\geq
+           [p_{99}(s)-\Phi(V/s-z_{0.05})]_+ .
+\end{equation}
+At $s=0.25$ this gives 70.62~per cent for TE. One can obtain the sharp bound by spending the entire false-alarm budget inside $B$, on observations with the largest floor-to-open likelihood ratios.
+
+Specifically, put $X=u^\top Y/(sU)$, $W=v^\top Y/(sV)$ and $k=U/(2s)-s\log(99)/U$, so $B=\{X\leq k\}$. Under the open model $(X,W)$ has standard normal marginals with correlation $r$. Under the floor model the mean shifts to $(rV/s,V/s)$. If $\Phi(k)\leq0.05$, veto all of $B$. Otherwise choose $t$ from $\Phi_2(k,-t;-r)=0.05$, where $\Phi_2$ is the standardized bivariate Gaussian distribution function. The optimal event is $B\cap\{W\geq t\}$ and the retained error probability is
+\begin{equation}\label{eq:bivariate}
+                   \Phi_2(k-rV/s,\ t-V/s;\ r).
+\end{equation}
+It equals 71.40~per cent at one-quarter noise. At much smaller noise the omitted model itself becomes detectable and this lower envelope falls. The calculation concerns withdrawal of an existing report. A new classifier that includes the floor solves a different problem.
+
+\subsection{Discrete event probabilities}
+Trans-dimensional sampling and Hamiltonian Monte Carlo can quantify uncertainty in two-dimensional MT sections \citep{blatter2021,peng2024}. Neural methods can accelerate the forward operator \citep{liao2026} or approximate a posterior, as demonstrated in one-dimensional MT \citep{rodriguez2023}. Here the finite catalogue makes the connection probability available directly. This isolates error due to the catalogue from the additional approximation made by a learned classifier.
+
+For a catalogue $\mathcal C$ use equal class probabilities and equal mass within each class. For whitened responses at $s=1$ the discrete posterior is
+\begin{equation}\label{eq:posterior}
+ p(\ell=1\mid y,\mathcal C)=
+ \frac{\sum_{i\in\mathcal C:\ell_i=1}\pi_i\exp(y^\top\mu_i-\|\mu_i\|^2/2)}
+      {\sum_{i\in\mathcal C}\pi_i\exp(y^\top\mu_i-\|\mu_i\|^2/2)} .
+\end{equation}
+This sums the mass of complete paths. Thresholding a map of marginal cell probabilities would discard dependence between cells along the path.
+
+\subsection{Cross-grid simulation and learned probabilities}
+The inverse models use coarse-grid predictions. For each mode combination we train three binary multilayer perceptrons on the core, using 65\,536 independent noisy samples per seed. Features are projections onto the first 12 right singular vectors of the centred core means. No extended geometry enters this basis. We standardize features using the generated sample and fit two rectified linear layers of sizes 32 and 16, followed by a logistic output. We use Adam with batches of 256, a 12.5~per cent validation split, a maximum of 100 epochs and early stopping after validation accuracy ceases to improve. Seeds are 214, 567 and 978. This network estimates one event probability. It does not sample resistivity images.
+
+Testing uses 4096 independent noise draws at each of 147 refined-grid means, or 602\,112 observations per mode combination. Within a mode, all methods see the same draws. We sample noise in an orthonormal basis spanning all coarse contrasts and the feature axes. Orthogonal noise cancels from \eqref{eq:posterior} and from the features. This reduction is exact for the evaluated outputs. Test summaries weight labels equally, then templates equally within each label. The seam-only panel contains just disconnected models and therefore estimates a conditional false-connection rate. We report the Brier score and negative log likelihood in nats (NLL) as proper scoring rules \citep{gneiting2007}. Classification uses a 0.5 threshold. Table~\ref{tab:prob} reports the joint results.
+
+\begin{table}[!htbp]
+\caption{Average performance with joint observations. Neural entries give the range across three fitted networks. The final column is the frequency of an error with assigned probability at least 0.99 among all draws in that row.}
+\label{tab:prob}\centering\small\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+Test set & Inversion & Error (\%) & Brier & NLL & Confident (\%)\\
+\midrule
+Core 48 & Bayes 48 & 0.535 & 0.0041 & 0.014 & 0.015\\
+ & Network & 0.62--0.68 & 0.0048--0.0053 & 0.017--0.020 & 0.005--0.031\\
+New 63 & Bayes 48 & 2.30 & 0.0177 & 0.066 & 0.295\\
+ & Network & 2.44--2.54 & 0.0189--0.0201 & 0.068--0.078 & 0.146--0.393\\
+Seams 36 & Bayes 48 & 90.61 & 0.8761 & 12.596 & 75.54\\
+ & Network & 90.09--90.87 & 0.8245--0.8629 & 4.27--6.70 & 49.01--67.42\\
+ & Bayes 147 & 61.94 & 0.3452 & 0.933 & 0.081\\
+All 147 & Bayes 48 & 17.00 & 0.1615 & 2.202 & 13.13\\
+ & Bayes 147 & 13.88 & 0.0965 & 0.297 & 0.027\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Monte Carlo standard errors are computed from independent within-model sample variances with squared test weights. For Bayes 48 the joint error standard errors on the first three panels are 0.018, 0.026 and 0.066 percentage points. These describe noise sampling conditional on the model list. They exclude uncertainty about which geology is plausible. Training and test noise are independent. Replicates in overlapping test panels are reused, so the panels do not supply independent estimates of performance.
+
+The core Bayesian mean error is 46.58~per cent with TE, 4.01~per cent with TM and 0.535~per cent jointly. The third number is much smaller than the minimax result because it averages over many easy geometries. A separate interpolation test omits all intermediate bridge depths from the core likelihood, leaving 21 candidates. Across the 27 held-out sections, the joint mean error is 0.97~per cent, compared with 0.40~per cent when those sections are included. This modest degradation does not predict performance on a new type of gap.
+
+The neural and Bayesian rules fitted to the core both misclassify about nine in ten weak seams. Their probabilities differ substantially even when their labels agree. Adding the seams and other edits to the likelihood reduces the frequency of extremely confident errors. The 61.94~per cent residual false-positive rate illustrates the remaining ambiguity. Expanding the catalogue also changes the weights of previously included models. The comparison quantifies the combined change of support and prior.
+
+On the full population, the weighted absolute gap between bin means and observed frequencies is 0.157 for the core likelihood and 0.0024 for the expanded likelihood. This ten-bin statistic is descriptive and depends on binning \citep{guo2017}. Even agreement on this population does not ensure agreement within a geological subclass. The seam result illustrates a failure of transfer shared by an exact catalogue posterior and an amortized classifier \citep{schmitt2024}.
+
+\section{Calibration and conditional error}
+\subsection{A simultaneous calibration for a finite catalogue}
+A posterior cutoff can have small average error and still give an unacceptable error on an individual model. We construct a rule for the latter criterion. Define $L_i=-\|Y-\mu_i\|^2/2$ for the coarse joint responses at $s=1$. For each candidate form
+\begin{equation}
+ S_i=\log\sum_{j:\ell_j\ne\ell_i}\exp(L_j-L_i).
+\end{equation}
+Keep $i$ when $S_i\le c_i$. Issue a label only if the remaining set is nonempty and unanimous. Also withhold it if the minimum squared residual exceeds 946.57, the 0.999 quantile of a noncentral chi-square distribution with 816 degrees of freedom and noncentrality 0.01. This additional check can only remove reports.
+
+Suppose a true response lies within Euclidean distance $\varepsilon=0.10$ of a candidate of the same label after whitening. This tolerance was selected after comparing the two grids, whose largest same-model displacement is 0.081 or less. It is an assumption about proximity to the library. Reporting the wrong label requires eliminating that candidate. For any event of probability $p$ at its nominal mean, a Gaussian mean displacement of at most $\varepsilon$ increases the probability to at most $\Phi[\Phi^{-1}(p)+\varepsilon]$. This follows by maximizing over events of fixed probability with the Gaussian likelihood ratio.
+
+Set $p_0=\Phi[\Phi^{-1}(0.049)-\varepsilon]$. For each candidate simulate 65\,536 independent null scores and take the larger of zero and the 63\,158th smallest score as $c_i$. The probability that its nominal exceedance rate exceeds $p_0$ is bounded by a binomial upper tail. For the 147-model and 111-model libraries together the probability of any calibration failure is bounded by
+\begin{equation}
+ 258\,\pr\{\mathrm{Binomial}(65\,536,1-p_0)\ge 63\,158\}<0.001 .
+\end{equation}
+Sharing residuals across candidates does not invalidate the union bound. With at least 0.999 probability over calibration, the resulting thresholds limit the probability of a wrong report to 0.049 on every allowed same-label ball. Averaging also over calibration gives an upper bound of 0.05. The residual test relies on the same known covariance as the classifier.
+
+We also tested an analytic alternative. Eliminate $i$ if $\max_{j:\ell_j\ne\ell_i}(L_j-L_i)>a_i$, choosing the smallest nonnegative $a_i$ for which
+\begin{equation}
+ \sum_{j:\ell_j\ne\ell_i}\Phi(\varepsilon-d_{ij}/2-a_i/d_{ij})\le0.05,
+ \qquad d_{ij}=\|\mu_i-\mu_j\|.
+\end{equation}
+Each summand bounds a pairwise upper tail under the allowed displacement. This rule requires no random calibration.
+
+\subsection{Why a low wrong-report rate is not conditional coverage}
+No per-model interpretation of a 95~per cent success rate \emph{among issued answers} is justified. Indeed the two radius-0.10 balls around M111 and M143 overlap. At a shared mean a rule controlling wrong reports to 5~per cent for either label must abstain at least 90~per cent of the time. A conditional 5~per cent requirement for both labels would force zero probability of issuing any answer at that mean, hence almost surely everywhere under the mutually absolutely continuous Gaussian laws.
+
+For M111 the screened rule issues only four labels in 16\,384 trials; all four are wrong. For M143 it issues seven, all correct. The corresponding unresolved frequencies are 99.976 and 99.957~per cent. These counts illustrate the instability of conditional rates when the denominator is very small. They are not estimates of the accuracy of the smooth inversions.
+
+\section{Smooth inversion: discretization and independent checks}
+\subsection{Parameterization and discrepancy}
+The three illustrative inversions use the same $22\times14$ array of parameters on the positive half-section. The across-strike cell edges are spaced by 0.25~km from 0 to 1~km, 0.5~km to 8~km and 1~km to 12~km. The depth edges are spaced by 0.5~km from 10 to 15~km, followed by 16, 17, 18.5 and 20~km. Thus the paired 0.5~km seam can be represented. A 300~\ohm\ host is fixed beyond the right and lower boundaries. The layer above 10~km has uniform resistivity estimated as the exponential of the mean of the first nine periods' log apparent resistivities across both modes and all sites. It is held fixed during the image fit. This is a favourable structural prior, but it does not prescribe connectivity or the true conductor extent.
+
+We use the TE solver's rectangular conductivity integrals for each cell, retaining 192 modes on a 96~km half-domain. The TM code inserts image edges into the coarse catalogue mesh, uses the original harmonic flux operator and removes the corresponding layered background bias. The input means of M143 and M111 come from the independent refinement level (384 TE modes and the fine TM grid). B03\_1 uses the archived geometry-specific solution, not a synthetic draw from the image mesh. The same unit normal vector was added after scaling to each section. Its RMS is 1.01425. The inverse routine is passed the observations, not the model identifier.
+
+Write $m=\ln\rho$ and $D_m$ for a matrix of first differences. Each squared difference is weighted by shared face length divided by distance between centres, using distance to the fixed face at the side and bottom. There is no penalty across the cover interface or the symmetry plane. Starting with a uniform host, the linearized step solves
+\begin{equation}
+ (J^\top J+\lambda Q+\tau I)\Delta m
+     =-J^\top r-\lambda Q(m-m_{\rm host}),\qquad Q=D_m^\top D_m .
+\end{equation}
+This is an Occam-style discrepancy search \citep{constable1987,degroot1990}, not a reimplementation of a particular inversion package. The residual $r$ is predicted minus observed, divided componentwise by the stated standard deviations. WRMS is $\|r\|/\sqrt{816}$, not a degrees-of-freedom correction. Diagonalizing the damped normal matrix relative to $Q$ makes a scalar search for $\lambda$ inexpensive. The requested squared norm is $816(1.02)^2$; if the linearized model cannot attain it we retain 4~per cent of the difference between the current and minimum damped-step residual sums of squares above that minimum.
+
+The initial damping is $\tau=0.10$. The largest absolute log step is limited to 1.5, with backtracking on the nonlinear penalized objective. Trial resistivities must be between 0.05 and 5000~\ohm. Two consecutive fits must be within 0.004 of the target and their roughness norms must differ by no more than 1~per cent of the later value. This guards against stopping on a transient crossing of the discrepancy, but does not prove global optimality. The image path test uses four-neighbour components in the 10--15~km band between the columns just outside $x=\pm3$~km. Neither the cut nor the path statistic enters the inversion.
+
+\subsection{Reciprocal-field derivatives}
+Let $A$ be the TE Galerkin matrix in $E''=AE$, $P(z)$ the field propagated from Dirichlet data at the cover base and $Y_b$ the admittance looking down. The bilinear Green identity gives
+\begin{equation}
+ \delta Y_b=\int P(z)^\top\,\delta A(z)\,P(z)\,{\rm d}z,
+ \qquad \partial_{m_k}A=-a\,\exp(-m_k)\,G_k ,
+\end{equation}
+where $G_k$ is the horizontal cosine Gram matrix on cell $k$. We propagate the incident field and six independent receiver adjoints through the same matched layers. Products of down- and upgoing exponentials are integrated analytically, using the equal-root limit for coincident exponents. The transpose is not a complex conjugate.
+
+For TM, let $A_Hh=b$ denote the finite-volume system and $W$ the interpolation of the top row to a station. With the fitted cover held fixed, $Z$ is proportional to $1-Wh$. Thus
+\begin{equation}
+ \delta\ln Z=\frac{W A_H^{-1}(\delta A_H)h}{1-Wh}.
+\end{equation}
+For a face conductance $c=\ell/(h_i/\rho_i+h_j/\rho_j)$, differentiate with respect to $m_i$ by multiplying $c$ by $(h_i/\rho_i)/(h_i/\rho_i+h_j/\rho_j)$. We accumulate contributions from both sides of each face. For either mode the data derivatives are $2\Re(\delta\ln Z)$ and $(180/\pi)\Im(\delta\ln Z)$.
+
+Centred perturbations of size 0.002 in log resistivity test a random direction and one confined to the two innermost basal half-kilometre cells. At 0.316, 1, 3.162 and 10~s, relative errors in the whitened directional derivatives are $3.11\times10^{-7}$ (TE) and $4.07\times10^{-7}$ (TM) for the random direction and $6.63\times10^{-7}$ (TE) and $6.05\times10^{-7}$ (TM) for the seam. The test uses a heterogeneous image and a 91~\ohm\ cover. It checks the derivative of each discrete forward operator, not convergence to the continuum.
+
+The seed-18 inversions for M143, M111 and B03\_1 required 23, 22 and 18 accepted steps, respectively. Their TE WRMS values are 1.055, 1.054 and 1.059, and their TM values are 0.984, 0.984 and 0.979. The corresponding longer-period WRMS values are 1.026, 1.026 and 1.026. Full histories and model arrays accompany Data~S1. Re-evaluating the final images at 384 TE modes with the refined TM mesh, without updating the image or cover, gives WRMS values of 1.01992, 1.01990 and 1.01957. The largest absolute change in any channel is 0.021 noise standard deviations. The largest joint norm change (0.102 for B03\_1) should not be mistaken for a bound on discretization error or on the displacement from a calibration template.
+
+\section{Off-grid geometries and cover adjustment}
+\subsection{Matched sections at previously unused parameter values}
+We froze the two discrete likelihoods, the trained networks and the nonlinear core rule before generating 32 matched triplets with a scrambled Sobol sequence. Each triplet comprises a full bridge, a residual host gap and the same gap filled by a weak conductor. Conductor resistivity is log-uniform from 1 to 9~\ohm. Layer thickness is uniform from 0.5 to 1.5~km. The top is uniform between 10.1~km and 14.9~km minus the thickness. Gap width varies uniformly from 0.3 to 1.2~km, and seam resistivity varies log-uniformly from 11 to 40~\ohm. All edits use edge compensation. Individual forward solutions use 192 TE modes and a geometry-aligned TM grid. For the first four triplets, doubling both resolutions changes any joint mean by at most 0.072 whitened units and within-triplet contrasts by at most 0.032.
+
+Each section was observed first under the reference conditions, then with cover resistivity uniform from 80 to 120~\ohm\ and the symmetry axis displaced uniformly by up to 1~km in either direction. We also varied each factor separately. Each geometry receives 2\,048 Gaussian noise realizations shared across those conditions for the forced comparisons. A full bridge has weight one half, each other member one quarter. At the reference background the frozen nonlinear rule gives an off-grid balanced error of 23.24~per cent. The 4.57~per cent benchmark is the joint minimax error within the 48-model catalogue. On the new sections the frozen rule errs on 2.02~per cent of host-gap draws and 90.47~per cent of weak-seam draws. Even an observer told the two exact alternatives has a mean equal-prior error of 17.85~per cent for the bridge versus weak seam across these triplets. Against the host gap the corresponding mean is 0.074~per cent.
+
+For the 147-model likelihood the balanced error is 17.94~per cent in the reference case, 17.85~per cent with displacement alone, 25.95~per cent with variable cover alone and 25.88~per cent with both changes. The three core networks give 29.01--31.59~per cent with both changes.
+
+\subsection{Risk outside the calibration neighbourhood}
+The weak gaps in these triplets are not the 36 seams already in the catalogue. For the 32 weak gaps alone, fix the reference cover (100~\ohm), line position (zero displacement) and unit noise. Let $\nu_b$ be the whitened forward mean of weak gap $b$ and $\mu_i$ the $i$th coarse template from Section~S5. We evaluate all $32\times147$ distances in 816 dimensions:
+\begin{equation}
+ d_b=\min_{1\le i\le147}\|\nu_b-\mu_i\|_2,\qquad
+ d_{\min}=\min_b d_b=0.291835\ldots>0.10 .
+\end{equation}
+The closest match is gap B31\_2 versus M042. This minimum allows \emph{either} label; restricting the comparison to the correct label cannot reduce it. All 32 means are therefore outside the same-label neighbourhood. This calculation uses known synthetic means, not noisy data residuals.
+
+Apply the frozen rule of Section~S5, including the absolute screen, without estimating the cover or adding any templates. Generate 2\,048 independent standard normal vectors per model in catalogue order (seed 91301), retaining the weak gap in each triplet. The resulting $N=65\,536$ trials include $I=14\,691$ issued labels, of which $W=5\,185$ are false bridges. All true labels are open. Pooling counts rather than averaging model-specific conditional rates gives, after rounding,
+\begin{equation}
+ \frac{W}{N}=7.91\%,\qquad
+ \frac{N-I}{N}=77.58\%,\qquad
+ \frac{W}{I}=35.29\% .
+\end{equation}
+There are 9\,506 correct reports and 50\,845 abstentions. The identity $W/N=(I/N)(W/I)$ explains how most draws can yield no report while more than a third of reports are wrong. The 5~per cent per-draw guarantee addresses neither these out-of-library means nor a conditional error among issued labels.
+
+\subsection{Estimating the cover from the short periods}
+The comparison above motivated an independent test of a cover adjustment. Estimate $\lambda=\log(\rho_{\rm cover}/100)$ by averaging $\ln\rho_a-\ln100$ at the nine shortest periods, through 0.1~s, using both modes and all stations. Under the shallow half-space approximation the variance is $v=0.05^2/216$. At these periods the fields have little sensitivity to a conductor 10~km below the surface. Only the remaining eight periods enter the adjusted likelihood, keeping the two noise samples independent.
+
+For each candidate, fit the longer-period whitened response $m_i(\lambda)$ by quadratics in $\lambda$ through forward solutions at 80, 100 and 120~\ohm. With $b_i=m_i'(\hat\lambda)$, approximate the predictive distribution by
+\begin{equation}
+             Y_{\rm long}\mid i,\hat\lambda
+       \ \sim\ \mathcal N\big(m_i(\hat\lambda),\, I+v b_i b_i^\top\big).
+\end{equation}
+This is local Gaussian integration over cover uncertainty under a locally flat log-resistivity prior. We include the model-dependent log determinant $\log(1+v\|b_i\|^2)$ and use a rank-one inverse. We do not estimate the lateral displacement. The design and primary comparison were recorded locally before producing a fresh set of 64 independent triplets from the same ranges. Neither local design was externally registered.
+
+On these 192 sections with 1024 realizations per section, the balanced error fell from 27.12~per cent to 18.23~per cent (main paper, Fig.~8). The improvement was 8.90 percentage points with a paired 95~per cent Student interval of 6.72--11.07 points, using the 64 independent triplet means as replicates. The Brier score decreased from 0.224 to 0.132 and the confident-error frequency from 6.64~per cent to 0.95~per cent. Missed true bridges increased from 2.48~per cent to 3.84~per cent, whereas false connections fell from 16.84~per cent to 1.94~per cent for host gaps and from 86.68~per cent to 63.28~per cent for weak seams. With the original cover and centred stations, balanced errors were 18.44~per cent and 18.35~per cent and the paired interval for the change included zero. These intervals concern the specified simulation law. They do not quantify field uncertainty.
+
+\section{Finite strike and dimensionality mismatch}
+\subsection{Three-period reference calculation}
+A finite body permits current paths absent from an infinite section \citep{ledo2002,siripunvaraporn2005}. We extrude M000 and M013 over full strike lengths of 2, 8 or 80~km with abrupt ends in the host. The 12 stations cross the symmetry plane $y=0$. For the original comparison we use only 3.162, 5.623 and 10~s. At this plane symmetry permits us to report the off-diagonal responses as TM-like and TE-like. The subsurface fields are fully three-dimensional.
+
+For a primary field $E_p$ in the layered background $\sigma_0$, the secondary field $e$ satisfies
+\begin{equation}
+ \left[\nabla\times\nabla\times+a(\sigma_0+\Delta\sigma)\right]e
+               =-a\Delta\sigma E_p.
+\end{equation}
+We solve for both horizontal excitations using electric components on staggered edges \citep{yee1966}. The computational quarter-domain extends to 120~km horizontally, into the air and below ground. We impose parity at the symmetry planes and zero tangential secondary electric field on the outer boundaries. Air conductivity is $10^{-8}$~S\,m$^{-1}$. A weighted singular-value decomposition of each horizontal difference operator reduces the layered inverse to vertical tridiagonal systems. An iterative generalized minimal residual solve couples the anomalous currents in physical space. We recover the surface magnetic field from the curl. All contrasts and transfer tests use the same noise scales as in two dimensions.
+
+The main mesh has 0.25~km cells in the target across strike and in depth. Refinement from 0.5~km changes the three-period TM-like contrast by at most 1.36~per cent. For lengths of 2 and 8~km a further refinement to approximately 0.167~km changes it by under 0.46~per cent. The very small TE-like contrast at 2~km changes by 19~per cent in the first refinement. Moving the outer boundaries to 210~km changes contrast vectors by at most 0.051~per cent on the base mesh. In a separate small-domain comparison with a directly assembled sparse solve, field curls agree within $4.0\times10^{-10}$ in relative norm. In the infinite-strike limit the TM-like three-period contrast differs from that of the independent two-dimensional finite-volume solver by 0.78~per cent or less.
+
+\subsection{A detectable bridge can be assigned the wrong label}
+With the strike length supplied, TM-like distances are 4.38, 7.39 and 10.78 for 2, 8 and 80~km, respectively. At 8~km the equal-prior error is 0.011~per cent. With the \emph{infinite} templates from the same edge solver, the expected standardized midpoint score of the actual 8~km floor is $-8.90$, far on the open side (Fig.~\ref{fig:strike}). Its probability of a wrong open report with posterior at least 0.99 exceeds 99.999~per cent. This conditional probability refers only to a true floor. The true open model also falls on the open side.
+
+\fig{.97}{strike}{(a) Central profile phase contrasts for four strike lengths. (b) Score on the unit open-to-floor direction of the infinite-strike pair with zero at its midpoint, using only the three longest periods and the TM-like channel. Squares denote actual open sections and circles actual floor bridges. Bars span the central 95~per cent of noisy scores for each fixed section. Both short bodies shift to the open side.}{For full strike lengths of 2 and 8~km both means lie on the open side of the infinite-strike midpoint. At 80~km the bridge is on the connected side, near the uniform-strike reference.}
+
+For the 8~km floor, require at least one template to have a squared residual below the 95th percentile of $\chi^2_n$, with $n=72$ for TM-like data. Integrating the independent orthogonal noncentral chi-square residual over the normal score leaves 16.17~per cent of all trials both accepted and confidently wrong. This fraction is 16.81~per cent on the 0.167~km mesh and 21.30~per cent using the independent two-dimensional templates with 0.25~km three-dimensional truth. We remove the common layered primary bias before comparing means across discretizations. For joint data ($n=144$), the squared orthogonal mean displacement is 3628 on the main mesh. Projection onto that direction alone bounds the acceptance probability below $10^{-10}$. Here TE-like data help diagnose a poor model family even though their matched bridge contrast is weak. No three-dimensional result above is a full-band or arbitrary-strike guarantee.
+
+\subsection{Five-period sweep}
+For the extended experiment $H$ is \emph{half} the full strike length used above. We use $H=1,2,4,5,8,10,12,16,20,24,30,40,60,80$~km and the uniform limit. Periods are $10^{j/4}$~s for $j=0,\ldots,4$. For each grid, 15 lengths (including the uniform control), two sections, two source polarizations and five periods give 300 field solutions. Enlarging the domain to 210~km at the three longest finite strikes and in the uniform limit adds 80 base-resolution solutions, for 680 in this experiment. These counts include recomputation of shared checks; they are not numbers of distinct geological cases.
+
+The largest relative residual of the physical-space Maxwell equations was $1.21\times10^{-8}$ or less, with at most 238 iterations and 1\,278\,272 edge unknowns. The maximum primary error was 0.3104 and 0.0794 noise units or less on the base and fine meshes before subtracting the common background error. Refinement changed joint five-period contrast vectors by at most 1.383~per cent. The tiny TE-like contrast at short strike was less stable (up to 17.46~per cent). Enlarging the outer domain changed the five-period joint contrast by at most 0.032~per cent in the tested long cases.
+
+The primary comparison uses the original 576-mode two-dimensional TE pair and the refined two-dimensional TM pair. An additional calculation uses the uniform-strike limit of the same edge grid. For either choice let $m_0,m_1$ be the whitened templates, $c=(m_0+m_1)/2$, $d=\|m_1-m_0\|$ and $u=(m_1-m_0)/d$. For truth $j=0,1$ with actual mean $\nu_j$ define
+\begin{equation}
+ S=u^\top(Y-c),\quad b_j=u^\top(\nu_j-c),\quad
+ \lambda_j=\|\nu_j-c-b_j u\|^2 .
+\end{equation}
+The forced rule declares a bridge for $S>0$. Since $S\sim\N(b_j,1)$, its error under truth $j$ is $\Phi[(1-2j)b_j]$. In contrast, matching the two finite-strike means gives error $\Phi[-\|\nu_1-\nu_0\|/2]$. Equal-weight errors average the two conditional errors and do not estimate geological prevalence.
+
+With $n=120$ for a single mode or $240$ jointly, let $q$ be the 95th percentile of $\chi^2_n$. A report survives when
+\begin{equation}
+ \min_{k=0,1}\|Y-m_k\|^2=(|S|-d/2)^2+U\le q,
+ \quad U\sim\chi^2_{n-1}(\lambda_j),
+\end{equation}
+where $U$ is independent of $S$. Integrate the normal density of $S$ times the non-central chi-square distribution function at $q-(|S|-d/2)^2$. Integrating over the entire line gives the probability of a report; restricting to the wrong half-line gives the probability of a wrong report per observation. For the three-period high-confidence check the wrong side starts $\ln(99)/d$ beyond the midpoint. In this sweep, integrals are truncated 12 standard deviations from their normal mean and checked against single-template ball probabilities. Extremely small tails may round to zero. In this reference sweep we omit conditional error when the probability of issuing a label does not exceed $10^{-10}$.
+
+\begin{table}[!htbp]
+\caption{Five-period transfer to independent two-dimensional templates, fine mesh. Entries are percentages. The joint error averages the two truths; the miss column conditions on a bridge. Both withholding columns average the two truths. Values close to 100 or zero are rounded.}\label{tab:five}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}
+\toprule
+$H$ (km)& $H/z_t$ & Joint error & Joint miss & TM held & Joint held\\
+\midrule
+1 & 0.1 & 50.00 & $>99.995$ & $>99.995$ & $>99.995$\\
+2 & 0.2 & 50.00 & $>99.995$ & $>99.995$ & $>99.995$\\
+4 & 0.4 & 50.00 & $>99.995$ & 84.91 & $>99.995$\\
+5 & 0.5 & 50.00 & $>99.995$ & 68.24 & $>99.995$\\
+8 & 0.8 & 48.79 & 97.59 & 57.62 & $>99.995$\\
+10 & 1.0 & 27.42 & 54.85 & 53.52 & $>99.995$\\
+12 & 1.2 & 5.21 & 10.42 & 40.02 & $>99.995$\\
+16 & 1.6 & 0.05 & 0.11 & 16.09 & $>99.995$\\
+20 & 2.0 & $<0.005$ & $<0.005$ & 9.10 & 96.00\\
+24 & 2.4 & $<0.005$ & $<0.005$ & 6.88 & 41.94\\
+30 & 3.0 & $<0.005$ & $<0.005$ & 5.77 & 10.85\\
+40 & 4.0 & $<0.005$ & $<0.005$ & 5.29 & 5.74\\
+60 & 6.0 & $<0.005$ & $<0.005$ & 5.12 & 5.11\\
+80 & 8.0 & $<0.005$ & $<0.005$ & 5.08 & 5.07\\
+$\infty$ & --- & $<0.005$ & $<0.005$ & 5.06 & 5.07\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Table~\ref{tab:five} also shows why the operating point depends on the criterion. With a joint forced-error limit of 5~per cent per truth alone, the first passing sampled ratio is 1.6. Requiring a rejection probability no greater than 10~per cent for each truth moves that point to 4. For the TM-only decision the worst rejection probability at ratio 2 is 9.69~per cent on the fine grid with independent templates but 10.06~per cent with same-grid templates. No continuum crossing between samples is inferred.
+
+\section{Field uncertainty and a period-assignment bound}
+\subsection{Transferring reported uncertainty profiles}
+We used the US Geological Survey Umatilla data release \citep{peacock2024} to test the sensitivity of the synthetic conclusions to reported relative errors. The release describes 19 magnetotelluric soundings and warns of interference. The archived electromagnetic data interchange files contain 23 distinct identifiers at 22 distinct coordinate pairs, a discrepancy we could not resolve. For this experiment we treat them as error profiles. The real impedances supply neither the synthetic means nor a connectivity label.
+
+For each off-diagonal component we interpreted the reported variance as the mean of the real and imaginary variances \citep[sections 5.4 and 13]{wight1987}. Under an isotropic complex error approximation, $e_Z=\sqrt{\mathrm{VAR}}/|Z|$ gives first-order scales $2e_Z$ and $180e_Z/\pi$ degrees. We take the larger of each scale and the corresponding reference standard deviation. We match the nearest log period within 0.08 decades, drop empty values and exclude $e_Z>0.20$. Of 782 possible profile--component--period entries, 637 survive. At 10~s, 9 of the 23 profiles retain $Z_{xy}$ and 10 retain $Z_{yx}$.
+
+We assign 12 coordinate groups without replacement to the survey, retaining both components and choosing one file at the duplicate location. Both global assignments of the off-diagonal components to polarizations are evaluated for each of 256 draws. These 512 arrangements describe sensitivity to assignments and are not independent field trials. The main calculation assumes independent errors and a common covariance across templates.
+
+With only the mask transferred, the median optimal TM error for the original pair is 0.0064~per cent. With the reported scales it is 15.10~per cent (assignment percentiles 9.20--23.09~per cent). For the core library, the median lower and upper bounds are 44.39 and 44.76~per cent for TM and 36.98 and 38.18~per cent jointly (main paper, Fig.~10). The joint limits are 27.11 and 29.22~per cent if the relative scales are halved before applying the floors. These values are conditional on a transfer model. The Umatilla data do not establish a general noise distribution for magnetotelluric surveys.
+
+\subsection{A comparison valid for every admissible assignment}
+Consider restoring the two periods 1.778 and 3.162~s (A) or 5.623 and 10~s (B) at all stations in both modes. Restoration means replacement at the reference precision, including missing values. All other entries retain the transferred precision. For the 512 assignments the median joint risk brackets are 26.32--28.40~per cent for A and 5.75--6.61~per cent for B. We can compare these interventions without relying on the sampled assignments.
+
+For A fix M106 and M111, and let $W_{rk}$ be the squared distance contributed by placing coordinate group $r$ at station $k$. At a duplicate coordinate maximize over its two files, keeping both components together. For any injective assignment $\pi$, any $u_r\ge0$ and unrestricted $v_k$ with $u_r+v_k\ge W_{rk}$ give
+\begin{equation}
+ d_\pi^2=\sum_k W_{\pi(k),k}\le\sum_r u_r+\sum_k v_k .
+\end{equation}
+We solve the rectangular matching problem, then reconstruct feasible $v_k$ by maximizing $W_{rk}-u_r$ over groups and adding $10^{-11}$. The primal and dual sums agree within $1.3\times10^{-10}$ for both global component mappings. Thus $d_\pi\le1.477$ for all assignments, giving a minimax lower limit of 23.01~per cent for A. For B a unit projection using only the two restored periods separates the 48 means with gap 2.967565. It achieves a maximum error of 6.894~per cent or less independently of the other entries. Using unrounded limits, B reduces the worst-case risk by at least \textbf{16.11 percentage points} for every permitted assignment. This is an information comparison at a specified quality. Acquisition times, attainability and cost are unknown.
+
+\section{Vertical magnetic transfer and static shifts}
+\subsection{Field convention and numerical checks}
+Let $u=x$ measure distance across strike as in Section~S1. The archived channel names differ from the section axes. The stored magnetic channels are $H_y$ (across strike) and $H_z$ (downwards); the stored $E_x$ is the along-strike TE electric field $E$ in the transfer convention. We define the signed ratio for positive $u$.
+Expand the along-strike surface TE field
+as $E(u)=\sum_j e_j\phi_j(u)$ and set $q=-\partial_z E=\sum_j q_j\phi_j(u)$.
+For $\exp(i\omega t)$, Faraday's law gives
+\begin{equation}\label{eq:tip}
+ T_{zy}(u)=\frac{H_z}{H_y}
+          =\frac{\sum_j e_j\phi'_j(u)}{\sum_j q_j\phi_j(u)} .
+\end{equation}
+The air condition sets $q_j=-k_j e_j$ for $j>0$; the incident field
+supplies $q_0$.  Differentiating the basis avoids station differencing.
+Reflecting the geology maps $T_{zy}(u)$ to $-T_{zy}(-u)$.
+
+The reference archive contains 147 sections, 17 periods and 12 stations. The 384-mode calculation supplies the fine-grid means. At the 100~\ohm\ cover, the largest absolute change in $T_{zy}$ from 192 to 384 modes was $2.81\times10^{-6}$, or $1.41\times10^{-4}$ of the smallest component noise. The largest change in a full whitened tipper vector was $4.74\times10^{-4}$. The one-dimensional tipper, the sum at opposite stations and the tipper at the extra centre receiver were zero at stored precision. The centre is not a decision datum. Independent finite differences of the electric field agreed with equation~\eqref{eq:tip} to $8.33\times10^{-12}$. All 56 checks in \textsf{tipper\_validation.csv} passed.
+
+\subsection{Information in the magnetic ratio}
+Independent real and imaginary errors add
+$\sum_{u,t}|\Delta T_{zy}(u,t)|^2/\sigma_T^2$ to squared joint distance
+over sites $u$ and periods $t$.  We set $\sigma_T=0.02$ and also test
+0.03 and 0.05 on the original libraries.  The impedance standard
+deviations are 0.05 in $\ln\rho_a$ and $1.5^\circ$ in phase.
+The complex tipper adds 408 scalars to the 816 impedance data. It samples a spatial derivative of the TE solution, not an independent TM excitation. For each candidate pair we add the squared distances before taking the minimum; the nearest pair can change with the data combination.
+
+For a physical cover of 80, 100 or 120~\ohm, we also add an independent Gaussian offset of standard deviation $\sigma_s$ to each mode and station in $\ln\rho_a$. It is constant across periods. After marginalization the covariance of that 17-vector is
+\begin{equation}
+ (C_s)_{jk}=0.05^2\delta_{jk}+\sigma_s^2,\qquad j,k=1,\ldots,17.
+\end{equation}
+Neither phase nor the magnetic ratio receives this electric shift. We whiten the data with this covariance and pool the three covers for the unknown-cover experiment, without assigning a geological prior. The cover comparison uses 192 TE modes and the base TM mesh throughout.
+
+For the lower bound we take the larger of the closest-pair error and a three-template Bayes risk evaluated as in Section~S2. A triple consists of one template of one label and two of the other. The supporting templates and numerical priors are recorded for each comparison. For instance, the tipper alone on the core gives a pair error of 49.78~per cent, whereas M057, M053 and M059 raise the lower bound to 49.87~per cent. For the 147-model catalogue the joint lower bound from M143, M111 and M127 is 47.39~per cent both without and with the tipper, after rounding (Table~\ref{tab:transfer}). For the M143--M111 pair alone, the optimal forced error is 46.90~per cent without the tipper and 46.88~per cent with it.
+
+The linear rule and, where available, the grouped rule give upper bounds. With an unknown cover we also bound the chance of selecting a wrong cover.
+
+\begin{table}[!htbp]
+\caption{Fine grid, 100~\ohm\ cover, no shift and $\sigma_T=0.02$. The nearest negative and positive templates define $D$ and the pair error. The last column gives the stronger minimax bounds, in per cent as for the pair. A single number means both endpoints round alike, not that the bounds coincide exactly.}\label{tab:transfer}
+\centering\small
+\renewcommand{\arraystretch}{1.19}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllrrr@{}}
+\toprule
+Models, target & Data & Closest pair & $D$ & Pair & Minimax\\
+\midrule
+48, any & TE & M011--M013 & 0.0433 & 49.137 & 49.503--49.919\\
+ & TM & M054--M099 & 1.1475 & 28.307 & 29.131--30.555\\
+ & $T_{zy}$ & M060--M062 & 0.0112 & 49.776 & 49.866--49.989\\
+ & Joint & M103--M099 & 3.4467 & 4.241 & 4.5663\\
+ & Joint + $T_{zy}$ & M103--M099 & 3.4501 & 4.226 & 4.5549\\
+\midrule
+48, basal & TE & M108--M111 & 0.0376 & 49.251 & 49.629--49.932\\
+ & TM & M056--M013 & 0.8240 & 34.018 & 37.341--46.967\\
+ & $T_{zy}$ & M060--M062 & 0.0112 & 49.776 & 49.905--49.987\\
+ & Joint & M108--M111 & 1.3237 & 25.404 & 25.480--39.845\\
+ & Joint + $T_{zy}$ & M108--M111 & 1.3239 & 25.400 & 25.476--39.720\\
+\midrule
+147, any & TE & M036--M035 & 0.0076 & 49.849 & 49.946--50.000\\
+ & TM & M139--M131 & 0.0774 & 48.456 & 49.229--49.998\\
+ & $T_{zy}$ & M030--M029 & 0.0022 & 49.956 & 49.986--50.000\\
+ & Joint & M143--M111 & 0.1557 & 46.898 & 47.394--49.977\\
+ & Joint + $T_{zy}$ & M143--M111 & 0.1566 & 46.879 & 47.387--49.972\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Add a cover bonus $b_i$ to each template's Gaussian log score. A competitor $j$ at distance $d_{ij}$ outranks truth $i$ with probability
+\begin{equation}
+ \Phi\!\left[-d_{ij}/2+(b_j-b_i)/d_{ij}\right].
+\end{equation}
+Sum over templates of other covers and add the true cover's unconditional upper bound. A bonus for the hardest cover can reduce the maximum. This union bound does not assume independence of selection and classification.
+
+Tables~\ref{tab:risk0}--\ref{tab:onlytip} cover all 675 rows of \textsf{tipper\_bounds.csv} without repeating impedance-only results across $\sigma_T$ or tipper-only results across $\sigma_s$. The basal target counts only M013, M062 and M111 as positive. The bounds are not confidence intervals. Gains in pair discrimination do not determine gains for the whole catalogue.
+
+\clearpage
+\noindent\textbf{Core comparisons.} F and B denote fine and base grids, followed by cover resistivity in \ohm. Pool denotes all three covers on the base grid. The difference between Tables~\ref{tab:risk0} and~\ref{tab:risk1} is the definition of a path, not a change of models.
+
+\begin{table}[!htbp]
+\caption{Any-depth path, 48 sections. Minimax bounds (per cent). Columns marked $+$ add $T_{zy}$ to both impedances at the indicated $\sigma_T$.}\label{tab:risk0}
+\centering\small
+\renewcommand{\arraystretch}{1.06}
+\setlength{\tabcolsep}{1.6pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Cover & $\sigma_s$ & TE & TM & Joint & $+0.02$ & $+0.03$ & $+0.05$\\
+\midrule
+F100 & 0.0 & 49.50--49.92 & 29.13--30.56 & 4.5663 & 4.5549 & 4.5612 & 4.5645\\
+ & 0.1 & 49.51--49.92 & 29.36--30.73 & 4.6165 & 4.6052 & 4.6115 & 4.6147\\
+ & 0.2 & 49.51--49.92 & 29.36--30.74 & 4.6171 & 4.6057 & 4.6120 & 4.6153\\
+\addlinespace[3pt]
+B80 & 0.0 & 49.58--49.93 & 33.53--34.30 & 7.5936 & 7.5769 & 7.5862 & 7.5909\\
+ & 0.1 & 49.59--49.93 & 33.61--34.38 & 7.6204 & 7.6041 & 7.6132 & 7.6178\\
+ & 0.2 & 49.59--49.93 & 33.61--34.38 & 7.6207 & 7.6044 & 7.6135 & 7.6181\\
+\addlinespace[3pt]
+B100 & 0.0 & 49.50--49.92 & 29.33--30.77 & 4.6492 & 4.6375 & 4.6440 & 4.6473\\
+ & 0.1 & 49.51--49.92 & 29.55--30.95 & 4.7002 & 4.6885 & 4.6950 & 4.6983\\
+ & 0.2 & 49.51--49.92 & 29.55--30.95 & 4.7007 & 4.6891 & 4.6956 & 4.6989\\
+\addlinespace[3pt]
+B120 & 0.0 & 49.44--49.91 & 25.81--27.50 & 3.0949 & 3.0867 & 3.0913 & 3.0936\\
+ & 0.1 & 49.45--49.91 & 26.13--27.74 & 3.1553 & 3.1470 & 3.1516 & 3.1539\\
+ & 0.2 & 49.45--49.91 & 26.13--27.75 & 3.1559 & 3.1476 & 3.1522 & 3.1546\\
+\addlinespace[3pt]
+Pool & 0.0 & 49.58--49.93 & 33.53--34.30 & 7.5936 & 7.5769 & 7.5862 & 7.5909\\
+ & 0.1 & 49.59--49.93 & 33.61--34.38 & 7.6204 & 7.6041 & 7.6132 & 7.6178\\
+ & 0.2 & 49.59--49.97 & 33.61--35.54 & 7.6207 & 7.6044 & 7.6135 & 7.6181\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[!htbp]
+\caption{Basal crossing, 48 sections. Minimax bounds (per cent). Columns marked $+$ add $T_{zy}$ to both impedances at the indicated $\sigma_T$.}\label{tab:risk1}
+\centering\small
+\renewcommand{\arraystretch}{1.06}
+\setlength{\tabcolsep}{1.6pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Cover & $\sigma_s$ & TE & TM & Joint & $+0.02$ & $+0.03$ & $+0.05$\\
+\midrule
+F100 & 0.0 & 49.63--49.93 & 37.34--46.97 & 25.48--39.85 & 25.48--39.72 & 25.48--39.79 & 25.48--39.82\\
+ & 0.1 & 49.64--49.93 & 37.50--47.02 & 25.53--40.02 & 25.53--39.90 & 25.53--39.96 & 25.53--40.00\\
+ & 0.2 & 49.64--49.93 & 37.50--47.02 & 25.53--40.02 & 25.53--39.90 & 25.53--39.96 & 25.53--40.00\\
+\addlinespace[3pt]
+B80 & 0.0 & 49.66--49.94 & 38.01--47.42 & 28.44--41.18 & 28.44--41.07 & 28.44--41.13 & 28.44--41.16\\
+ & 0.1 & 49.67--49.94 & 38.20--47.47 & 28.46--41.32 & 28.46--41.21 & 28.46--41.27 & 28.46--41.30\\
+ & 0.2 & 49.67--49.94 & 38.21--47.48 & 28.46--41.32 & 28.46--41.21 & 28.46--41.27 & 28.46--41.30\\
+\addlinespace[3pt]
+B100 & 0.0 & 49.63--49.93 & 37.37--46.97 & 25.44--39.85 & 25.43--39.73 & 25.44--39.80 & 25.44--39.83\\
+ & 0.1 & 49.64--49.93 & 37.53--47.03 & 25.49--40.03 & 25.49--39.91 & 25.49--39.97 & 25.49--40.01\\
+ & 0.2 & 49.64--49.93 & 37.53--47.03 & 25.49--40.03 & 25.49--39.91 & 25.49--39.97 & 25.49--40.01\\
+\addlinespace[3pt]
+B120 & 0.0 & 49.60--49.92 & 36.63--46.59 & 23.15--38.80 & 23.15--38.68 & 23.15--38.74 & 23.15--38.78\\
+ & 0.1 & 49.62--49.92 & 36.80--46.64 & 23.27--39.01 & 23.26--38.89 & 23.26--38.95 & 23.26--38.99\\
+ & 0.2 & 49.62--49.92 & 36.80--46.64 & 23.27--39.01 & 23.26--38.89 & 23.26--38.95 & 23.27--38.99\\
+\addlinespace[3pt]
+Pool & 0.0 & 49.66--49.94 & 38.01--47.42 & 28.44--41.18 & 28.44--41.07 & 28.44--41.13 & 28.44--41.16\\
+ & 0.1 & 49.67--49.94 & 38.20--47.96 & 28.46--41.32 & 28.46--41.21 & 28.46--41.27 & 28.46--41.30\\
+ & 0.2 & 49.67--49.96 & 38.21--47.99 & 28.46--41.32 & 28.46--41.21 & 28.46--41.27 & 28.46--41.30\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\clearpage
+\noindent\textbf{Weak seams and the tipper alone.} Adding seams raises the lower bound even with both impedances and the tipper. The tipper alone is insensitive to electric shifts, but its worst-case error remains close to random guessing.
+
+\begin{table}[!htbp]
+\caption{Any-depth path, 147 sections including seams. Minimax bounds (per cent). Columns marked $+$ add $T_{zy}$ to both impedances at the indicated $\sigma_T$.}\label{tab:risk2}
+\centering\small
+\renewcommand{\arraystretch}{1.06}
+\setlength{\tabcolsep}{1.6pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Cover & $\sigma_s$ & TE & TM & Joint & $+0.02$ & $+0.03$ & $+0.05$\\
+\midrule
+F100 & 0.0 & 49.95--50.00 & 49.23--50.00 & 47.39--49.98 & 47.39--49.97 & 47.39--49.97 & 47.39--49.98\\
+ & 0.1 & 49.95--50.00 & 49.24--50.00 & 47.41--49.98 & 47.40--49.97 & 47.40--49.97 & 47.41--49.98\\
+ & 0.2 & 49.95--50.00 & 49.24--50.00 & 47.41--49.98 & 47.40--49.97 & 47.40--49.97 & 47.41--49.98\\
+\addlinespace[3pt]
+B80 & 0.0 & 49.95--50.00 & 49.27--50.00 & 47.73--49.98 & 47.64--49.98 & 47.69--49.98 & 47.72--49.98\\
+ & 0.1 & 49.95--50.00 & 49.27--50.00 & 47.78--49.98 & 47.69--49.98 & 47.74--49.98 & 47.77--49.98\\
+ & 0.2 & 49.95--50.00 & 49.27--50.00 & 47.78--49.98 & 47.69--49.98 & 47.74--49.98 & 47.77--49.98\\
+\addlinespace[3pt]
+B100 & 0.0 & 49.95--50.00 & 49.24--50.00 & 47.39--49.98 & 47.39--49.97 & 47.39--49.97 & 47.39--49.98\\
+ & 0.1 & 49.95--50.00 & 49.25--50.00 & 47.40--49.98 & 47.40--49.97 & 47.40--49.97 & 47.40--49.98\\
+ & 0.2 & 49.95--50.00 & 49.25--50.00 & 47.40--49.98 & 47.40--49.97 & 47.40--49.97 & 47.40--49.98\\
+\addlinespace[3pt]
+B120 & 0.0 & 49.94--50.00 & 48.86--50.00 & 47.20--49.97 & 47.19--49.97 & 47.19--49.97 & 47.20--49.97\\
+ & 0.1 & 49.94--50.00 & 48.88--50.00 & 47.21--49.97 & 47.20--49.97 & 47.20--49.97 & 47.20--49.97\\
+ & 0.2 & 49.94--50.00 & 48.88--50.00 & 47.21--49.97 & 47.20--49.97 & 47.20--49.97 & 47.20--49.97\\
+\addlinespace[3pt]
+Pool & 0.0 & 49.95--50.00 & 49.27--50.00 & 47.73--49.98 & 47.64--49.98 & 47.69--49.98 & 47.72--49.98\\
+ & 0.1 & 49.95--50.00 & 49.27--50.00 & 47.78--49.98 & 47.69--49.98 & 47.74--49.98 & 47.77--49.98\\
+ & 0.2 & 49.95--50.00 & 49.27--50.00 & 47.78--50.00 & 47.69--49.99 & 47.74--49.99 & 47.77--49.99\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[!htbp]
+\caption{Tipper alone: minimax bounds (per cent) for all three shift amplitudes. Grid and cover codes are as in Table~\ref{tab:risk0}. A value of 50.000 may reflect rounding.}\label{tab:onlytip}
+\centering\small
+\renewcommand{\arraystretch}{1.06}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrr@{}}
+\toprule
+Models, target & Cover & $\sigma_T=0.02$ & $\sigma_T=0.03$ & $\sigma_T=0.05$\\
+\midrule
+48, any & F100 & 49.866--49.989 & 49.913--49.993 & 49.948--49.996\\
+ & B80 & 49.885--49.990 & 49.924--49.994 & 49.955--49.996\\
+ & B100 & 49.866--49.989 & 49.913--49.993 & 49.948--49.996\\
+ & B120 & 49.851--49.988 & 49.903--49.992 & 49.942--49.995\\
+ & Pool & 49.885--49.999 & 49.924--49.999 & 49.955--50.000\\
+\midrule
+48, basal & F100 & 49.905--49.987 & 49.937--49.991 & 49.962--49.995\\
+ & B80 & 49.919--49.989 & 49.946--49.993 & 49.967--49.996\\
+ & B100 & 49.905--49.987 & 49.937--49.991 & 49.962--49.995\\
+ & B120 & 49.893--49.985 & 49.928--49.990 & 49.957--49.994\\
+ & Pool & 49.919--49.993 & 49.946--49.995 & 49.967--49.997\\
+\midrule
+147, any & F100 & 49.986--50.000 & 49.990--50.000 & 49.994--50.000\\
+ & B80 & 49.988--50.000 & 49.992--50.000 & 49.995--50.000\\
+ & B100 & 49.986--50.000 & 49.991--50.000 & 49.994--50.000\\
+ & B120 & 49.984--50.000 & 49.989--50.000 & 49.994--50.000\\
+ & Pool & 49.988--50.000 & 49.992--50.000 & 49.995--50.000\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\clearpage
+\section{Paired roughness and gap tests}
+\subsection{Twenty draws on the closest seam pair}
+For each seed from 18 through 37 we add the same 816 standardized normal deviates to the refined means of M143 and M111. This gives 40 joint impedance data sets, without tipper observations. We estimate the cover separately on each data set as in Section~S6. Each data set supplies a free $L_2$ fit, a free smoothed $L_1$ fit and a gap-constrained $L_2$ fit, giving 120 images. The two seed-18 smooth fits are the archived solutions of Section~S6, not additional draws.
+
+The remaining smooth fits start at the mean of the two seed-18 log images. Each sharp fit starts at its own free $L_2$ solution. The seed-18 gap fits start from the corresponding smooth solutions projected onto the bounds; later gap fits share the mean of those two constrained log images as their starting point. These common starts reduce computation but do not test sensitivity to initialization.
+
+\subsection{Reweighting the gradients}
+Let $g=D_m(m-m_{\rm host})$ use the weighted differences of Section~S6. We penalize the gradients, not the data residuals, with
+\begin{equation}
+ R_\epsilon(m)=2\sum_i\left[\sqrt{g_i^2+\epsilon^2}-\epsilon\right],
+ \qquad \epsilon=0.05.
+\end{equation}
+Tangency in $g_i^2$ gives weights $w_i=[g_i^2+\epsilon^2]^{-1/2}$ evaluated at the latest trial image. With the data linearization fixed at $m_k$, the iteratively reweighted least-squares (IRLS) step minimizes
+\begin{equation}
+ \|r_k+J_k\Delta m\|_2^2+
+ \lambda\sum_i w_i \bigl[g^{(k)}+D_m\Delta m\bigr]_i^2+
+ \tau\|\Delta m\|_2^2 .
+\end{equation}
+Unit weights recover quadratic roughness. We update the weights up to four times per linearization, stopping early if the largest change in a trial log resistivity is below 0.005. The free fits target $\mathrm{WRMS}=\|r\|_2/\sqrt{816}=1.02$ with tolerance 0.004. For each truth and each free penalty, 18 of 20 fits met the tolerance. We retain the two above-target plateaux, seeds 26 and 31, in all comparisons.
+
+\subsection{A lower bound on gap resistivity}
+The constrained refit requires $m_i\geq\ln(100)$ in 40 half-mesh cells covering $|x|<1$~km at 10--15~km depth after reflection. The gap is not fixed at a uniform value. On an active set write $\Delta m=d_A+P_F v$, with $d_A$ the increment to active bounds and $P_F$ the insertion of free increments. The residual becomes $r_k+J_k d_A+J_k P_Fv$; the roughness term retains the active cells as well. We clamp at the first bound crossed and release active cells with a multiplier of the wrong sign. At the last accepted free $L_2$ weight $\lambda$ we stop when the WRMS change is below $5\times10^{-5}$ and the penalized objective decreases by at most $10^{-5}$ of its current value.
+
+Write $W_g$ for the gap-constrained WRMS and $W_f$ for its free $L_2$ counterpart. Define
+\begin{equation}
+ \Delta\mathrm{WRMS}=W_g-W_f,\qquad
+ \Delta\chi^2=816(W_g^2-W_f^2).
+\end{equation}
+The two residuals come from regularized fits, not maximized likelihoods. A negative difference is possible: the free fit seeks a target discrepancy and the constrained fit reoptimizes the penalized objective at fixed weight. The locked image is open by construction; we test the change in misfit, not its path label.
+
+\begin{table}[!htbp]
+\caption{Paired inversions of an open seam (M143) and a bridge (M111). Path columns give the bottleneck resistivity in \ohm; values below 10 imply a bridge. Differences subtract the corresponding free $L_2$ fit from the gap-constrained fit. Both free penalties missed the discrepancy tolerance for both truths at seeds 26 and 31. All runs are included.}\label{tab:seeds}
+\centering\small
+\renewcommand{\arraystretch}{1.19}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{$L_2$ path} & \multicolumn{2}{c}{$L_1$ path} & \multicolumn{2}{c}{$10^3\Delta\mathrm{WRMS}$} & \multicolumn{2}{c}{$\Delta\chi^2$}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){8-9}
+Seed & M143 & M111 & M143 & M111 & M143 & M111 & M143 & M111\\
+\midrule
+18 & $6.12$ & $6.00$ & $4.85$ & $5.07$ & $-4.855$ & $-4.567$ & $-8.06$ & $-7.58$\\
+19 & $11.89$ & $11.94$ & $57.12$ & $55.12$ & $81.082$ & $81.749$ & $140.25$ & $141.45$\\
+20 & $12.65$ & $12.69$ & $41.71$ & $40.06$ & $-1.812$ & $-1.734$ & $-3.01$ & $-2.88$\\
+21 & $11.94$ & $12.00$ & $12.00$ & $11.94$ & $81.090$ & $81.730$ & $140.29$ & $141.45$\\
+22 & $6.05$ & $6.18$ & $4.48$ & $4.63$ & $-8.868$ & $-8.768$ & $-14.70$ & $-14.53$\\
+\addlinespace[3pt]
+23 & $6.99$ & $7.03$ & $3.01$ & $3.04$ & $-0.210$ & $-0.040$ & $-0.35$ & $-0.07$\\
+24 & $11.59$ & $11.63$ & $53.64$ & $52.45$ & $58.359$ & $58.887$ & $99.92$ & $100.84$\\
+25 & $13.24$ & $13.28$ & $77.17$ & $76.45$ & $10.493$ & $10.612$ & $17.55$ & $17.75$\\
+26 & $22.01$ & $20.92$ & $23.47$ & $22.29$ & $-0.213$ & $-0.233$ & $-0.36$ & $-0.39$\\
+27 & $5.63$ & $5.70$ & $6.10$ & $6.19$ & $-12.884$ & $-12.703$ & $-21.31$ & $-21.01$\\
+\addlinespace[3pt]
+28 & $8.37$ & $8.47$ & $39.72$ & $39.54$ & $0.018$ & $0.648$ & $0.03$ & $1.08$\\
+29 & $6.87$ & $6.90$ & $8.95$ & $8.32$ & $-6.562$ & $-6.446$ & $-10.89$ & $-10.70$\\
+30 & $4.06$ & $4.11$ & $3.40$ & $3.43$ & $-6.709$ & $-6.649$ & $-11.13$ & $-11.03$\\
+31 & $6.29$ & $6.21$ & $6.32$ & $6.32$ & $0.069$ & $0.084$ & $0.12$ & $0.14$\\
+32 & $8.88$ & $8.95$ & $39.51$ & $38.44$ & $13.369$ & $14.291$ & $22.39$ & $23.95$\\
+\addlinespace[3pt]
+33 & $12.60$ & $12.65$ & $16.82$ & $16.50$ & $59.726$ & $60.355$ & $102.28$ & $103.39$\\
+34 & $13.43$ & $13.49$ & $13.84$ & $13.78$ & $123.262$ & $123.908$ & $217.50$ & $218.70$\\
+35 & $13.14$ & $13.19$ & $14.48$ & $14.33$ & $93.900$ & $94.059$ & $163.43$ & $163.72$\\
+36 & $13.34$ & $13.40$ & $16.19$ & $15.93$ & $92.087$ & $92.729$ & $160.12$ & $161.29$\\
+37 & $11.34$ & $11.39$ & $58.08$ & $56.99$ & $26.864$ & $27.113$ & $45.28$ & $45.71$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Paired sensitivity and single-observation discrimination}
+Using four-neighbour paths, the $L_2$ images yield nine bridges and eleven open sections for each truth. The $L_1$ images yield seven and thirteen, respectively. Both give 50~per cent error with equal weights. The 147-template screen retains both labels on every draw, withholding 20 out of 20 answers for each truth. There are no false bridge reports and no issued labels on which to estimate conditional error. The median absolute within-seed difference in $\Delta\mathrm{WRMS}$ is 0.000215, compared with interquartile ranges of 0.0676 and 0.0681 across seeds (Table~\ref{tab:seeds}).
+
+For each signed change in misfit (gap-constrained minus free $L_2$), the M111 bridge scores higher than the M143 seam in 19 of 20 same-seed comparisons and 211 of all 400 comparisons, with no ties. The empirical area under the receiver operating characteristic curve (AUC) is therefore 0.5275 for each change. These comparisons reuse observations. For both scores 19 values per truth lie in the intersection of the two sample ranges (95~per cent of observations; Table~\ref{tab:quartiles}). This measures the fraction of observations, not the relative length of the overlap.
+
+Call a bridge above the cut and scan all observed levels plus a cut below the minimum. Break ties by balancing error counts, then by the lower cut. The selected thresholds are approximately $6.8645\times10^{-5}$ for $\Delta\mathrm{WRMS}$ and 0.11503 for $\Delta\chi^2$. Using unrounded values, both give ten false bridges and eight misses (18/40) on the data used for selection. This in-sample minimum is not a test of generalization.
+
+\begin{table}[!htbp]
+\caption{Distributions across 20 draws per truth. Path resistivity is in \ohm; Q1 and Q3 denote the first and third quartiles. Differences are in original units, not the scaled units of Table~\ref{tab:seeds}. The locked fits use the same regularization weight as the free $L_2$ fits, not a fresh discrepancy search.}\label{tab:quartiles}
+\centering\small
+\renewcommand{\arraystretch}{1.19}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Quantity & Truth & Minimum & Q1 & Median & Q3 & Maximum\\
+\midrule
+$L_2$ WRMS & M143 & $1.01933$ & $1.01955$ & $1.01987$ & $1.01997$ & $1.02780$\\
+ & M111 & $1.01934$ & $1.01956$ & $1.01986$ & $1.01997$ & $1.02782$\\
+\addlinespace[3pt]
+$L_1$ WRMS & M143 & $1.01948$ & $1.01971$ & $1.01991$ & $1.01995$ & $1.02772$\\
+ & M111 & $1.01946$ & $1.01971$ & $1.01991$ & $1.01994$ & $1.02773$\\
+\addlinespace[3pt]
+Locked WRMS & M143 & $1.00702$ & $1.01739$ & $1.02895$ & $1.08447$ & $1.14283$\\
+ & M111 & $1.00719$ & $1.01751$ & $1.02901$ & $1.08512$ & $1.14348$\\
+\addlinespace[3pt]
+$L_2$ path & M143 & $4.06$ & $6.73$ & $11.46$ & $12.77$ & $22.01$\\
+ & M111 & $4.11$ & $6.73$ & $11.51$ & $12.82$ & $20.92$\\
+\addlinespace[3pt]
+$L_1$ path & M143 & $3.01$ & $6.27$ & $15.34$ & $40.22$ & $77.17$\\
+ & M111 & $3.04$ & $6.29$ & $15.13$ & $39.67$ & $76.45$\\
+\addlinespace[3pt]
+$\Delta\mathrm{WRMS}$ & M143 & $-0.01288$ & $-0.00257$ & $0.00528$ & $0.06507$ & $0.12326$\\
+ & M111 & $-0.01270$ & $-0.00244$ & $0.00563$ & $0.06570$ & $0.12391$\\
+\addlinespace[3pt]
+$\Delta\chi^2$ & M143 & $-21.309$ & $-4.275$ & $8.834$ & $111.771$ & $217.498$\\
+ & M111 & $-21.012$ & $-4.059$ & $9.416$ & $112.902$ & $218.703$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Removing comparisons that share a noise draw}
+The two scores here are the changes in misfit under the resistive gap constraint, not path labels or measures of inversion accuracy. For either score let $B_i$ and $O_i$ denote the bridge and open values at seed $i$, with $n=20$. Set $h_{ij}=1$ if $B_i>O_j$ and zero otherwise. There are no ties. The diagonal compares observations generated with the same noise. The unpaired, cross-seed statistic removes just that diagonal:
+\begin{equation}
+ A_{\rm pair}=\frac{\sum_i h_{ii}}{n},\qquad
+ A_{\rm cross}=\frac{\sum_{i\ne j}h_{ij}}{n(n-1)},\qquad
+ A_{\rm full}=\frac{A_{\rm pair}}{n}+\frac{n-1}{n}A_{\rm cross}.
+\end{equation}
+The within-seed correlations are 0.999986 for both scores to six decimals. The diagonal contributes 19 wins but only 20 comparisons. Excluding it leaves 192 wins in 380 comparisons for each gap-induced misfit change (cross-seed AUC 0.5053), not 380 independent experiments (Table~\ref{tab:auc}). The paired sign test gives $2(1+20)/2^{20}=4.01\times10^{-5}$. This asks whether the small within-seed change has a consistent direction, not whether a single score can discriminate the two structures.
+
+\begin{table}[!htbp]
+\caption{Constrained gap-locking misfit test, M111 versus M143. The two scores give the same rankings for the statistics shown. Intervals are 95~per cent percentile intervals from paired seed blocks. The last column counts two-sided extremes among $2^{20}$ within-seed swaps.}
+\label{tab:auc}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Comparison & Wins & AUC & Seed-block interval & Extremes\\
+\midrule
+All seeds & 211/400 & 0.5275 & 0.5175--0.5434 & 38\\
+Different seeds & 192/380 & 0.5053 & 0.5000--0.5219 & 524\,288\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+For an exact randomization test, let $r_i$ be the pooled rank of $B_i$ minus that of $O_i$, and $s_i=\mathrm{sign}(B_i-O_i)$. Twice the centred win count is $\sum_i r_i$ for the full statistic and $\sum_i(r_i-s_i)$ off the diagonal. Under exchangeability within each seed, swapping its labels reverses both contributions. Enumerating the $2^{20}$ sign vectors and counting absolute sums at least as large as observed gives $p=0.00003624$ for the full statistic and $p=0.500$ for the cross-seed statistic. Non-rejection does not establish equivalence. Treating the classes as independent would instead give a two-sided Mann--Whitney $p=0.7788$ for the full comparison; that reference ignores the paired design.
+
+For uncertainty we resample the 20 seed blocks with replacement 100\,000 times (seed 20261214). With multiplicities $w_i$, the numerator of the cross-seed AUC is $\sum_{i\ne j}w_iw_jh_{ij}$ and its denominator is $n^2-\sum_i w_i^2$. Repeated copies of one original seed never count as cross-seed pairs. For the full AUC we retain diagonal weight $1/n$ and use $\sum_i w_i h_{ii}/n$ for the paired fraction. Resampling the two classes separately as a sensitivity check gives much wider intervals: 0.3450--0.7075 overall and 0.3166--0.6950 across seeds. The narrow paired intervals describe this common-noise experiment, not uncertainty for independently collected field profiles.
+
+\section{Asymmetric sections on the full domain}
+\subsection{Geometry and solver checks}
+Each 5-km-thick wing terminates at a 2-km corridor.  A1 has wing tops
+at 9 and 11 km, with link mid-depths increasing from 11.5 to 13.5 km;
+the shallow wing locally replaces the cover.  A2 uses widths of 8 and
+4 km about a corridor centred at $+1.5$ km and a level link at 12.5 km.
+A3 descends from 10.5 to 13.5 km.  Otherwise the tops are at 10 km and
+widths are 6 km.  One-kilometre-thick links follow the nearest 0.5-km
+depth step.  A 1-km central cut replaces the link locally by host
+($300\,\Omega\,{\rm m}$) or seam ($12\,\Omega\,{\rm m}$).
+Trimming each outer flank preserves the width below $10\,\Omega\,{\rm m}$
+at each depth and a total area of $60\,{\rm km}^2$.  Face adjacency,
+not corner contact, defines a path.
+
+The 18 host-gap and bridge sections span $\rho_c=1,3,9$~\ohm\ in each of the three families. We add two seams per family at the bracketing conductor resistivities of 1 and 9~\ohm. The cover is 100~\ohm\ and extends to 10~km wherever not displaced by the shallow wing. The receiver positions remain fixed for the offset corridor. All sections use the 17 periods, 12 stations and independent errors of Section~S1, with $\sigma_T=0.02$ when the tipper is included.
+
+On $[-L,L]$ the TE basis is
+$\phi_j(u)=\sqrt{2-\delta_{j0}}\cos[k_j(u+L)]$,
+$k_j=j\pi/(2L)$, $L=96$ km.  Both parities are retained.  The TM
+finite-volume operator retains the harmonic face fluxes on $[-144,144]$
+km.
+The full-domain base grid has 384 TE modes, equivalent in spacing to 192 on the half-domain. We first reflect the original TM grid about the profile centre ($230\times169$ cells). For M000 and M013 the largest absolute discrepancies from the symmetric calculations are $6.98\times10^{-12}$ for TE and $7.83\times10^{-11}$ for TM, taking the maximum over log apparent resistivity and phase in degrees. The largest absolute tipper odd-parity residual is $1.56\times10^{-14}$.
+
+All 32 entries in Table~\ref{tab:families} use the verified base grid (labelled \textsf{coarse} in Data~S1). The asymmetric interfaces require a common fitted TM mesh of $242\times164$ cells. At 10~s reflection reverses station order and changes the sign of the tipper; the largest discrepancies are $6.23\times10^{-12}$ for TE, $8.72\times10^{-11}$ for TM and $9.75\times10^{-14}$ for the tipper. These are symmetry and implementation checks. No fine-grid asymmetric result or convergence estimate is used.
+
+\subsection{Bounds with and without a seam}
+Pooling allows alternatives from different families. Let $d_{ij}$ be the whitened distance between differently labelled templates and $D_*$ the least such distance. The pair rule gives a lower bound $\Phi(-D_*/2)$; a linear projection with verified gap $b$ gives the upper bound $\Phi[-\max(0,b)/2]$. A nearest-template decision can fail only if some opposite-label template is at least as close as the truth. A second upper bound is therefore
+\begin{equation}
+ U_{\rm NN}=\min\left\{1,\ \max_i\sum_{j:\ell_j\ne\ell_i}\Phi(-d_{ij}/2)\right\}.
+\end{equation}
+We report the smaller upper bound. The 18-model pool has 81 opposite-label pairs and the 24-model pool has 135. Without seams the closest TM pair is the A3 host gap at 3~\ohm\ and the A3 bridge at 9~\ohm. Adding TE changes the closest competitor to the A3 host gap at 9~\ohm. With seams the closest joint pair instead comprises the A2 seam and bridge, both with 9~\ohm\ wings.
+
+\begin{table}[!htbp]
+\caption{All 32 asymmetric controls on the verified base grid. Entries are minimax bounds (per cent) for the any-depth path, rounded to three decimals. A single entry means equal rounded endpoints. The seams column indicates whether 12~\ohm\ cuts are admitted. $N$ counts candidate sections. The last column uses $\sigma_T=0.02$.}\label{tab:families}
+\centering\small
+\renewcommand{\arraystretch}{1.19}
+\setlength{\tabcolsep}{1.7pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Family & Seams & $N$ & TE & TM & Joint & Joint + $T_{zy}$\\
+\midrule
+A1 & No & 6 & 46.226 & 3.020--3.395 & 0.609 & 0.608\\
+ & Yes & 8 & 46.226--47.781 & 43.895--46.267 & 41.115--41.723 & 41.069--41.677\\
+\addlinespace[4pt]
+A2 & No & 6 & 46.943--46.944 & 1.162--1.191 & 0.061 & 0.061\\
+ & Yes & 8 & 46.943--48.954 & 43.707--45.714 & 41.153--41.214 & 41.105--41.166\\
+\addlinespace[4pt]
+A3 & No & 6 & 45.642 & 10.213--10.983 & 2.129 & 2.127\\
+ & Yes & 8 & 45.642--46.603 & 44.566--46.844 & 41.047--41.780 & 40.985--41.738\\
+\addlinespace[4pt]
+Pooled & No & 18 & 46.943--49.034 & 10.213--11.923 & 2.129--2.626 & 2.127--2.564\\
+ & Yes & 24 & 46.943--49.150 & 44.566--47.798 & 41.153--44.822 & 41.105--44.538\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\section{Decidability on an observed Umatilla profile}
+\label{sec:umatilla}
+\subsection{Selection without using a path label}
+Section~S9 transfers uncertainty estimates to synthetic means. Here we fit the measured complex impedances from the US Geological Survey release \citep{peacock2024}. The same archive serves both purposes; it provides no independent connectivity label. The 23 EDI files, file hashes and component tables are supplied in Data~S1. We use the modal native period grid in 0.01--10~s and require complete tensors with relative errors at most 0.20 in both native off-diagonals for at least 80~per cent of that grid. Retaining one record per coordinate, with preference for higher coverage, leaves 11 candidates. Neither skew nor a preliminary inversion enters station selection.
+
+We project the 22 distinct locations onto a local east--north tangent plane on WGS84. For each candidate subset of 8--12 sites we fit a line by principal components, orient the positive axis eastwards and require projected spacings of 0.20--3~km. We maximize the number of sites, breaking ties by the smallest root-mean-square cross-line offset. The eight sites in Table~\ref{tab:sites} span 8.132~km at azimuth $60.94^\circ$ clockwise from north. The line accounts for 97.41~per cent of their positional variance. The root-mean-square offset is 0.419~km, the largest absolute offset 0.807~km and the relief 42.3~m. The forward model uses the projected positions on a flat surface.
+
+\begin{table}[!htbp]
+\caption{Observed profile in order of projection. $x$ starts at the first station; offset is positive to the left. Counts are retained pairs out of 20 native periods. The final column is the median absolute phase-tensor skew on those pairs.}
+\label{tab:sites}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Station & $x$ (km) & Offset (km) & Pairs & Median $|\beta|$ (deg)\\
+\midrule
+um205 & 0.000 & $+0.074$ & 19 & 1.92\\
+um207 & 0.360 & $-0.164$ & 20 & 5.69\\
+um208 & 3.119 & $-0.186$ & 20 & 2.03\\
+um219 & 3.625 & $-0.053$ & 17 & 5.28\\
+um213 & 3.836 & $+0.725$ & 17 & 6.50\\
+um211 & 4.092 & $+0.014$ & 20 & 7.24\\
+um216 & 6.482 & $-0.807$ & 18 & 1.41\\
+um232 & 8.132 & $+0.397$ & 19 & 3.89\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Rotation, common mask and dimensionality}
+We interpret the transfer functions in their declared geographic axes (north, east). The acquisition axes are geomagnetic; we record the EDI rotation of $345.8^\circ$ but do not apply declination a second time. This choice depends on the transfer-function metadata. Put $\theta=60.94^\circ-90^\circ$ using the unrounded profile azimuth. The assumed strike is $150.94^\circ$ modulo $180^\circ$. In the local frame the first axis is along strike, the second along the profile:
+\begin{equation}
+ R=\begin{pmatrix}\cos\theta&\sin\theta\\-\sin\theta&\cos\theta\end{pmatrix},
+ \qquad Z'=RZR^\top,\qquad
+ V'=R^{\circ2}V(R^{\circ2})^\top .
+\end{equation}
+Here $R^{\circ2}$ denotes elementwise squaring. We take each EDI variance in $V$ to apply to both the real and imaginary parts and treat entries as independent before rotation. This gives marginal variances $V'$; the working diagonal covariance omits induced correlations and dependence across periods and sites. We use $Z'_{12}$ and $-Z'_{21}$ for the TE and TM channels. For either signed entry $z$ in EDI units of (mV/km)/nT, the data are $\ln(0.2T|z|^2)$ and $\arg z$ in degrees, with $T$ in seconds.
+
+For each off-diagonal entry set $e=\sqrt{V'_{ij}}/|z|$. A period and site enter only if both modes have $0<e\le0.20$ before imposing floors. The 20 native periods span 0.01228--8.396~s. All eight stations survive at the first 17 periods; six, five and three survive at the last three. We retain 150 of 160 pairs, hence $N_d=150\times2\times2=600$ scalar observations, with no interpolation, phase folding, static correction or skew rejection. First-order propagation gives the working standard deviations
+\begin{equation}
+ \sigma_{\ln\rho_a}=\max(2e,f_\rho),\qquad
+ \sigma_\phi=\max(180e/\pi,f_\phi).
+\end{equation}
+For reported errors $(f_\rho,f_\phi)=(0,0)$; the two floor pairs are $(0.05,1.43^\circ)$ and $(0.10,2.86^\circ)$. The latter affect 220 and 244 of the 300 mode--site--period entries, respectively, for each observable. The reported variances are not independent estimates of all sources of field error.
+
+For the phase tensor $P=(\mathop{\rm Re}Z)^{-1}\mathop{\rm Im}Z$ \citep{caldwell2004}, define
+\begin{equation}
+ 2\beta=\mathrm{atan2}(P_{12}-P_{21},P_{11}+P_{22}),\quad
+ 2\alpha=\mathrm{atan2}(P_{12}+P_{21},P_{11}-P_{22}).
+\end{equation}
+Skew is unchanged by the rotation. On the retained pairs, the median $|\beta|$ is $4.08^\circ$ (quartiles $1.78^\circ$ and $6.17^\circ$); 89 exceed $3^\circ$ and 61 exceed $5^\circ$. The axis estimates $\psi=\alpha-\beta$ modulo $90^\circ$ have resultant $|\langle\exp(4\mathrm{i}\psi)\rangle|=0.177$, using radians in the exponential. Excluding nearly circular tensors by requiring $(s_1-s_2)/(s_1+s_2)\ge0.1$ for singular values $s_1\ge s_2$ leaves 89 estimates with resultant 0.196. These dispersed axes do not define a unique geological strike. The skew thresholds are descriptive, not exclusion criteria.
+
+\subsection{Free and constrained inversions}
+The 26 columns and 15 layers carry 390 independent log resistivities on the full profile. The lateral domain extends 6~km beyond each end. Depth runs from zero to 14~km above a fixed 100~\ohm\ half-space. Cell resistivities range from 0.05 to 5000~\ohm. There is no mirror plane, specified cover or correction based on a known cover. TE uses 144 cosine modes, interval integrals, air admittance and layer matching. TM uses harmonic face coefficients on a $100\times164$ finite-volume grid with interpolated surface flux. Its derivatives include the variable surface cells and source term. The archived edge vectors specify the nonuniform mesh.
+
+For a fixed error prescription, let $r_i=(g_i(m)-y_i)/\sigma_i$ for prediction $g_i$ and observation $y_i$. Write $m=\ln\rho$, $u=D(m-\ln100)$ and $s_p=N_d^{-1}\sum_i(\sigma_{0i}/\sigma_i)^2$, where $\sigma_{0i}$ is the constant 0.05 or $1.43^\circ$ appropriate to channel $i$. We minimize
+\begin{equation}
+ J(m)=\chi^2/s_p+4P(u),\quad \chi^2=\sum_i r_i^2,\quad
+ W=\mathrm{WRMS}=\sqrt{\chi^2/N_d}.
+\end{equation}
+Only the penalty balance uses $s_p$; $W$ always uses the actual working errors. Thus the penalty multipliers in raw $\chi^2$ units are 686.100, 3.167 and 0.881 for the reported, 5 and 10~per cent settings. We do not retune the weight to force a target discrepancy. The difference matrix weights each neighbouring-cell difference by the square root of shared face length divided by centre spacing, with a bottom contact to the fixed half-space and natural top and sides. The two penalties are
+\begin{equation}
+ P_2(u)=\sum_k u_k^2,\qquad
+ P_1(u)=2\sum_k\bigl(\sqrt{u_k^2+\eta^2}-\eta\bigr),\quad\eta=0.05 .
+\end{equation}
+For the smoothed $L_1$ penalty we use iteratively reweighted least squares (IRLS; \nolinkurl{L1_IRLS} in the archive), with at most four inner iterations. The bounded, damped Gauss--Newton updates use analytic derivatives and positive secant corrections. The maximum log step is 1.5; only steps decreasing the nonlinear objective are accepted.
+
+The local target was selected once, from the Wave~4 free $L_2$ fit with the 5~per cent floor on this same profile. For each row centred at 1--6~km depth we found the minimum resistivity in each outer third of the surveyed interval, using only cell centres inside the interval. We chose the row that minimized the larger of these two values, breaking ties by first index. In that original image the two anchors at $x=0.385$ and 5.526~km had resistivities of 6.97 and 7.64~\ohm\ in the 3.4--4.5~km layer. The largest intervening value was 15.47~\ohm\ at $x=1.970$--2.429~km. No receiver overlies that cell, whose centre is 0.920~km from the nearest site.
+
+For all Wave~5 fits and checks we read the original masks \textsf{roi}, \textsf{anchors}, \textsf{link} and \textsf{barrier} unchanged from \nolinkurl{umatilla_profile_models.npz}. We did not search the new images for another target. The four-neighbour test window spans $x=0.180$--5.765~km and depths 2.55--5.90~km. Both constrained fits require the anchors to be at most 10~\ohm. The connected fit (C) bounds all 13 cells on their shared row segment by the same maximum. The disconnected fit (D) imposes a minimum of 100~\ohm\ in the three vertically stacked barrier cells. All other cells are reoptimized. These are inclusive numerical bounds on two local hypotheses; they are not the strict synthetic path label. A detour outside this window or along strike is not excluded.
+
+\subsection{Multiple starts and the objective check}
+For each error prescription and penalty, the four free starts were a 100~\ohm\ half-space (H), the Wave~4 free model ($F_0$) and the Wave~4 connected and disconnected models ($C_0$, $D_0$) released to the physical bounds. We projected each free endpoint (F) onto the C and D bounds and refitted both alternatives. The three error settings and two penalties thus give six groups of four matched triples, or 72 trajectories. In each group we selected F by minimum $J$, not WRMS, and retained its own two refits (stars in Table~\ref{tab:multistart}).
+
+We raised the step limit from 60 to 240. The longest trace has 89 entries (initial state plus 88 updates); none was truncated. No run hit the cap (\nolinkurl{iteration_limit}, 0/72) or reached projected-gradient stationarity (\nolinkurl{stationary}, $\mathrm{PG}<10^{-5}$, 0/72). Here $\mathrm{PG}=\|m-\Pi_{\mathcal B}(m-\tfrac12\nabla J)\|_\infty$, with projection onto the applicable box $\mathcal B$. All runs (72/72) stopped on \nolinkurl{stable_objective_and_wrms}: on two successive updates, relative changes in both $J$ and $W$ were below \nolinkurl{STEP_TOL} $=10^{-5}$. Small changes do not establish stationarity or global optimality.
+
+Since F allows both constrained models, a necessary consistency check at fixed errors, penalty and weight is
+\[
+ J_{\rm free}\le\min(J_{\rm C},J_{\rm D}),\qquad
+ g_J=J_{\rm free}-\min(J_{\rm C},J_{\rm D}) .
+\]
+Only if the selected triple has $g_J>10^{-6}$ do we release the better constrained fit ($\mathrm{C}\to\mathrm{F}$ or $\mathrm{D}\to\mathrm{F}$) and refit F, C and D. All six selected triples satisfy the inequality strictly; none required a closure round. At the 10~per cent floor the Wave~4 violations of $+14.242$ ($L_2$) and $+0.497$ (IRLS) became $-14.746$ and $-0.078$, respectively.
+
+The check still fails for three \emph{unselected} triples at this floor. The $L_2$ half-space start gives $g_J=+7.436$. For IRLS the half-space and released $D_0$ starts give $+12.623$ and $+0.534$. In these two IRLS runs the last two damped free updates met the change criterion despite final PG values of 2.05 and 3.72, respectively (\nolinkurl{uma_10pct_IRLS.json}). The IRLS half-space endpoint already satisfied the connected bounds. Restarting C there reduced $J$ by 12.623 in 14 updates. Damping can shorten steps enough to trigger early stopping, but the restart also resets the secant history, so the traces do not isolate the effect of damping.
+
+\subsection{Absolute fit before a relative contrast}
+With $\varepsilon=0.10$ let $q_F$ be the 0.999 quantile of the noncentral $\chi^2$ distribution with $N_d$ degrees of freedom and noncentrality $\varepsilon^2$. Gate~1 requires
+\begin{equation}
+ \max\{\chi^2_{\rm free},\min(\chi^2_{\rm C},\chi^2_{\rm D})\}
+ \le q_F=712.783042,\qquad W_{\rm lim}=\sqrt{q_F/N_d}=1.089941 .
+\end{equation}
+The count $N_d$ is the number of scalar data, not fitted residual degrees of freedom. We apply the test before rounding. Failure of Gate~1 requires abstention. If both paths are adequate we also abstain. If exactly one is adequate and the free fit passes, Gate~2 applies the single-opponent contrast in Section~S5. For $d=\|r_{\rm D}-r_{\rm C}\|$ and $\alpha_0=0.05$, its requirement is
+\begin{equation}
+ \tfrac12|\chi^2_{\rm D}-\chi^2_{\rm C}|>
+ \max\{0,d[\Phi^{-1}(1-\alpha_0)+\varepsilon-d/2]\}.
+\end{equation}
+For two fixed means this follows by bounding the opposing tail $\Phi(\varepsilon-d/2-a/d)$ by $\alpha_0$ at threshold $a$ for $d>0$. Here the means and target are fitted to the data. The screening logic transfers, not the synthetic calibration: correlated errors, regularization and dimensional mismatch preclude nominal coverage or a chi-square law for the contrast.
+
+All 18 selected fits (main Table~4) exceed the WRMS limit of 1.089941. The minimum is 3.3378 for the free IRLS fit at the 10~per cent floor. None of the 1\,585 accepted updates across the 72 trajectories meets the limit either. Gate~1 fails in all six groups and Gate~2 is never reached. The decision in each group is \textbf{ABSTAIN} (\nolinkurl{abstain_absolute_misfit}). Under the current model and error assumptions we withhold a connectivity interpretation for this profile. This does not establish the absence of a bridge.
+
+For the two local hypotheses define $\Delta W=W_{\rm D}-W_{\rm C}$ using unrounded WRMS values, not the gap-minus-free score of Section~S11. The sign agrees across all four starts in every group (Table~\ref{tab:multistart}). At the 10~per cent floor, $L_2$ gives a lower WRMS for D at all four starts ($\Delta W$ from $-0.004164$ to $-0.003854$; selected $-0.00392$). IRLS gives a lower WRMS for C at all four starts ($+0.003093$ to $+0.003285$; selected $+0.00324$). This reversal concerns relative fit only. Doubling the TE modes and each TM subdivision at the 18 fixed models preserves all six signs; even the smallest refined WRMS is 3.3453 (Table~\ref{tab:meshfield}). All 18 replays therefore fail the same absolute test.
+
+\begin{table}[!htbp]
+\caption{Fixed-model checks on the observed profile. Prime denotes doubled forward resolution, not a new inversion. Both contrasts are disconnected minus connected WRMS, computed before rounding at the selected model parameters.}
+\label{tab:meshfield}
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Errors & Penalty & $\Delta W$ & $\Delta W'$ & $W'_{\rm free}$ & $W'_{\rm C}$ & $W'_{\rm D}$\\
+\midrule
+Reported & $L_2$ & $-0.385614$ & $-0.395738$ & 53.5872 & 53.9987 & 53.6030\\
+Reported & IRLS & $-0.411976$ & $-0.445587$ & 53.2079 & 53.6415 & 53.1960\\
+5\% floor & $L_2$ & $-0.008818$ & $-0.009200$ & 6.2691 & 6.2847 & 6.2755\\
+5\% floor & IRLS & $-0.004363$ & $-0.004675$ & 6.2339 & 6.2370 & 6.2323\\
+10\% floor & $L_2$ & $-0.003923$ & $-0.004090$ & 3.3644 & 3.3722 & 3.3681\\
+10\% floor & IRLS & $+0.003241$ & $+0.003069$ & 3.3453 & 3.3453 & 3.3484\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Fixed-model diagnostics and archived results}
+A fresh forward calculation at all 72 terminal models on the inversion grid reproduces the stored channel predictions exactly and WRMS to within $8\times10^{-15}$. The doubled-grid replay of the 18 selected models tests forward discretization, not convergence of the inversions.
+
+For each selected Wave~5 prediction we also allow one additive shift in $\ln\rho_a$ per station and mode. The least-squares shift is the weighted mean observed minus predicted log amplitude with weights $1/\sigma_i^2$. The smallest resulting WRMS over the 18 fits is 2.858. Even if all amplitudes were matched exactly, the smallest phase contribution $\sqrt{\chi^2_{\rm phase}/N_d}$ is 1.833. Static offsets alone cannot rescue these fixed predictions. No such offsets enter the inversions or the decision gates.
+
+The Wave~4 solver checks at 0.01228, 0.38126 and 8.39582~s use a 100~\ohm\ half-space and a 1~km layer of 60~\ohm\ over that half-space. Maximum absolute errors in log apparent resistivity and phase are below $4.0\times10^{-12}$ and $5.2\times10^{-10}$ degrees for TE, and 0.00104 and $0.031^\circ$ for TM. Centred differences at step 0.002 in random, near-surface and deep-column directions give relative Jacobian errors below $1.85\times10^{-6}$.
+
+The original Wave~4 comparisons remain in \nolinkurl{umatilla_profile_demo.csv}, the models in \nolinkurl{umatilla_profile_models.npz} and the diagnostics in \nolinkurl{umatilla_profile_summary.json}. The Wave~5 archive separates individual runs (\nolinkurl{wave5_umatilla_multistart.csv}) from selected comparisons (\nolinkurl{wave5_umatilla_profile_demo.csv}). The indices in \nolinkurl{wave5_umatilla_profile_models.npz} link each selected triple to the full trajectories. For mask checks, stopping rules, signed objective gaps and replay errors, see \nolinkurl{wave5_umatilla_summary.json}.
+
+\section{Blind transfer to four finite-strike scenarios}
+\label{sec:blind}
+\subsection{Fixed templates and changed truths}
+The five-period sweep in Section~S8 follows one centred pair at two resolutions. Here we ask whether its behaviour transfers to a change in bridge depth, resistivity, line position or gap material. For each comparison the two templates are independent, infinite-strike predictions: 576 TE modes over 144~km and the refined TM solution. Blind means that the templates and decision rule do not use the three-dimensional predictions to estimate a length, position, threshold or correction to the shape. The pair identities are specified, not discovered. This is not a blind test of geological prevalence or a three-dimensional inversion.
+
+S1 compares M000 with a roof bridge M001 at 1~\ohm. S2 compares M049 with a basal bridge M062 at 3~\ohm. S3 uses the reference M000--M013 pair at 1~\ohm\ but shifts the line from $y=0$ to $H/2$. S4 replaces the open host gap by M047, a 1~km wide, 12~\ohm\ seam in the basal layer, and retains M013 as the 1~\ohm\ bridge. S1, S2 and S4 use centred lines. The open gaps in S1--S3 are 2~km wide. S4 is not the 9~\ohm\ M143--M111 pair used for the gap-locking inversions.
+
+The top depth is $z_t=10$~km and $H=6,10,20,40$~km is half the full strike length. The 12 sites, five periods $10^{j/4}$~s for $j=0,\ldots,4$, and independent standard deviations 0.05 in log apparent resistivity and $1.5^\circ$ in phase are unchanged. The Wave~4 sweep used the base grid of Section~S8 (two cells per kilometre in the central region, 120~km extent). Six sections, two excitations, five periods and four lengths required 240 finite-strike solves, plus 60 invariant-strike controls. The centred and offset lines for M000 and M013 sample the same fields. We subtract the discrete minus analytic one-dimensional primary response in log apparent resistivity and phase, not a fitted residual.
+
+\subsection{Off-axis transfer and numerical checks}
+On an offset line, a single source ratio need not equal an off-diagonal impedance. We interpolate the complex electric fields and the two curl components separately on their staggered lattices, including the air-side half-step correction. Stack the two excitations as columns of electric and magnetic matrices $E_h$ and $H_h$. Solve $Z H_h=E_h$ for the horizontal impedance tensor before taking $Z_{xy}$ and $-Z_{yx}$. Equivalently, the code uses columns proportional to $(H_y,-H_x)^\top$ and takes diagonal entries after the corresponding coordinate and unit conversion. It never interpolates phase or apparent resistivity. The TE and TM names denote channels, not decoupled propagation off axis.
+
+The maximum relative field residual over these 300 Wave~4 solves was $1.15\times10^{-8}$ (rounded), with at most 232 iterations and 147\,330 unknowns. The primary bias before subtraction was at most 0.311 standard deviations. The centred receiver check agreed with the modal readout to $3.1\times10^{-15}$ in relative impedance. Across the finite cases, the maximum condition number of the two-source magnetic matrix was below 1.045. Using single-source ratios instead would change an observable by up to 0.0112 noise units. The three existing TE template checks and 1920 shared scalar receiver values agreed with the archived references to stored precision.
+
+For the Wave~5 mesh test we repeated the three-dimensional calculation only at $h=H/z_t=1$, where $H=z_t=10$~km and the full length is $L=2H=20$~km. Bisecting every base interval along each axis gave a fine grid of $72\times46\times94$ cells ($m=4$ cells per kilometre centrally). We kept the 120~km extent, air conductivity of $10^{-8}$~S\,m$^{-1}$, material interfaces and receiver positions fixed, including the S3 line at $y=5$~km. The periods, noise, two-dimensional templates and decision thresholds were unchanged. The three open sections (M000, M047, M049) and three bridges (M001, M013, M062), each at five periods and two source polarizations, required 60 fine-grid solves.
+
+GMRES took at most 216 iterations. The maximum relative residual of the discrete Maxwell equations was $9.75\times10^{-9}$ (rounded). The primary correction was at most $0.0794\,\sigma$. After the same correction, all 480 centred M000--M013 scalar responses shared with \nolinkurl{strike_fine_stations.csv} matched exactly at stored precision (maximum difference $0\,\sigma$). On the offset line the magnetic matrix had condition number below 1.022; using a single source instead of the full tensor would change an observable by up to $0.00741\,\sigma$.
+
+\subsection{From projected responses to counts of reports}
+Use $d$, $b_j$, $\lambda_j$ and the 95~per cent residual cut $q$ of Section~S8 for each pair and channel choice. Write $a=+1$ for a bridge decision and $a=-1$ for an open decision. On the corresponding half-line, set $x=|S|$. With standard normal density $\varphi$ and noncentral chi-square distribution function $F$, the accepted probability under truth $j$ is
+\begin{equation}
+ I_{ja}=\int_{\max(0,d/2-\sqrt q)}^{d/2+\sqrt q}
+ \varphi(x-a b_j)\,
+ F_{n-1,\lambda_j}\!\left(q-(x-d/2)^2\right)\,{\rm d}x .
+\end{equation}
+Here $n=240$ jointly or 120 per channel. With equal truth weights the issued and wrong-and-issued probabilities are
+\begin{equation}
+ I=\tfrac12\sum_{j=0}^1(I_{j,-1}+I_{j,+1}),\qquad
+ W=\tfrac12(I_{0,+1}+I_{1,-1}).
+\end{equation}
+Thus the withheld fraction is $1-I$, the error among reports is $W/I$, and the balanced forced error before screening is $[\Phi(b_0)+\Phi(-b_1)]/2$. Here $\Phi(-b_1)$ is a miss given a true bridge and $\Phi(b_0)$ a false bridge given an open section. The matched finite-strike means at the correct length would instead give $\Phi(-d_3/2)$ for $d_3=\|\nu_1-\nu_0\|$.
+
+For half-line probabilities at most $10^{-10}$, truncating the normal density at 12 standard deviations can omit the entire admissible interval. For these cases the calculation integrates the full interval in log space. With $v$ equal to half the chi-square argument, $\ell=\lambda_j/2$ and $a_k=(n-1)/2+k$, the positive Poisson mixture is
+\begin{equation}
+ F_{n-1,\lambda_j}(2v)=
+ \sum_{k\ge0}\frac{e^{-\ell}\ell^k}{k!}
+ \frac{e^{-v}v^{a_k}}{\Gamma(a_k+1)}
+ {}_1F_1(1;a_k+1;v).
+\end{equation}
+Successive terms have ratio bounded by $\ell v/[(k+1)a_k]$. The geometric remainder relative to the accumulated sum is below $\exp(-34)$ at the quadrature nodes. Gauss--Legendre orders 96 and 160 agree to $2\times10^{-7}$ in log probability. We pool the two truths before taking ratios. Data~S1 retains base-10 log probabilities even if the ordinary probability underflows. Table~\ref{tab:blindjoint} suppresses $W/I$ for $I\le10^{-10}$. Table~\ref{tab:mesh3d} retains those ratios solely to show the mesh sensitivity of the tails, using the log probabilities before rounding.
+
+\begin{table}[!htbp]
+\caption{Blind joint transfer on the base grid. $h=H/z_t$; $d_3$ is matched separation. All remaining quantities are percentages. Miss and false bridge (FB) are class-specific forced errors. Forced, held and wrong (W) use all trials with equal truth weights; $W/I$ uses issued labels only. A dash means negligible issuance; 100.00 may reflect rounding.}
+\label{tab:blindjoint}
+\centering\small
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+Case & $h$ & $d_3$ & Miss & FB & Forced & Held & W & $W/I$\\
+\midrule
+S1 & 0.6 & 9.540 & 98.76 & $<0.01$ & 49.38 & 100.00 & $<0.01$ & ---\\
+ & 1 & 10.894 & 13.51 & $<0.01$ & 6.76 & 100.00 & $<0.01$ & ---\\
+ & 2 & 11.485 & $<0.01$ & $<0.01$ & $<0.01$ & 98.15 & $<0.01$ & $<0.01$\\
+ & 4 & 11.329 & $<0.01$ & $<0.01$ & $<0.01$ & 6.67 & $<0.01$ & $<0.01$\\
+\addlinespace[3pt]
+S2 & 0.6 & 6.875 & 99.99 & $<0.01$ & 50.00 & 100.00 & $<0.01$ & ---\\
+ & 1 & 8.171 & 58.78 & $<0.01$ & 29.39 & 100.00 & $<0.01$ & ---\\
+ & 2 & 9.059 & 0.02 & $<0.01$ & 0.01 & 67.06 & $<0.01$ & $<0.01$\\
+ & 4 & 8.932 & $<0.01$ & $<0.01$ & $<0.01$ & 5.91 & $<0.01$ & $<0.01$\\
+\addlinespace[3pt]
+S3 & 0.6 & 8.264 & 100.00 & $<0.01$ & 50.00 & 100.00 & $<0.01$ & ---\\
+ & 1 & 9.374 & 89.94 & $<0.01$ & 44.97 & 100.00 & $<0.01$ & ---\\
+ & 2 & 10.411 & 0.26 & $<0.01$ & 0.13 & 100.00 & $<0.01$ & ---\\
+ & 4 & 10.802 & $<0.01$ & $<0.01$ & $<0.01$ & 30.32 & $<0.01$ & $<0.01$\\
+\addlinespace[3pt]
+S4 & 0.6 & 1.898 & 100.00 & $<0.01$ & 50.00 & 100.00 & $<0.01$ & ---\\
+ & 1 & 1.986 & 99.98 & $<0.01$ & 49.99 & 100.00 & $<0.01$ & ---\\
+ & 2 & 1.883 & 55.93 & 2.12 & 29.03 & 97.13 & 0.90 & 31.37\\
+ & 4 & 1.848 & 12.49 & 24.29 & 18.39 & 6.30 & 17.27 & 18.43\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+On the base grid at $h=1$, S1--S3 have matched separations of at least 8.17, yet their joint forced misses span 13.51--89.94~per cent (Table~\ref{tab:blindjoint}). The effect of moving the line must be measured on the same grid: the S3 miss rate exceeds the centred M000--M013 rate by 43.13 percentage points on the base grid and 38.18 points on the fine grid. At $h=4$ the base-grid withheld fraction rises from 6.57~per cent centrally to 30.32~per cent off axis. For S4 at this length, $I=0.937009$ and $W=0.172681$: the 17.27~per cent wrong reports per trial and 18.43~per cent errors among issued labels differ from the 18.39~per cent balanced forced error.
+
+\begin{table}[!htbp]
+\caption{Single-channel blind transfer on the base grid, per cent. Miss is conditional on a bridge; forced error and withholding average the two truths. TE and TM denote off-diagonal channels. The same four lengths and fixed templates are used as in Table~\ref{tab:blindjoint}.}
+\label{tab:blindmodes}
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{TE} & \multicolumn{3}{c}{TM}\\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+Case & $H/z_t$ & Miss & Forced & Held & Miss & Forced & Held\\
+\midrule
+S1 & 0.6 & $<0.01$ & 50.00 & 100.00 & 100.00 & 50.00 & 61.16\\
+ & 1 & $<0.01$ & 50.00 & 100.00 & 45.51 & 22.76 & 61.58\\
+ & 2 & 98.12 & 49.09 & 99.75 & $<0.01$ & $<0.01$ & 9.04\\
+ & 4 & 62.01 & 34.01 & 6.02 & $<0.01$ & $<0.01$ & 5.69\\
+\addlinespace[3pt]
+S2 & 0.6 & $<0.01$ & 50.00 & 100.00 & 100.00 & 50.00 & 59.00\\
+ & 1 & $<0.01$ & 50.00 & 100.00 & 90.87 & 45.44 & 36.88\\
+ & 2 & $<0.01$ & 50.00 & 78.65 & 0.06 & 0.03 & 8.61\\
+ & 4 & 17.34 & 44.26 & 5.48 & $<0.01$ & $<0.01$ & 5.56\\
+\addlinespace[3pt]
+S3 & 0.6 & $<0.01$ & 50.00 & 100.00 & 100.00 & 50.00 & 61.89\\
+ & 1 & $<0.01$ & 50.00 & 100.00 & 98.05 & 49.03 & 51.76\\
+ & 2 & $<0.01$ & 50.00 & 100.00 & 0.78 & 0.39 & 15.85\\
+ & 4 & $<0.01$ & 50.00 & 40.56 & $<0.01$ & $<0.01$ & 6.04\\
+\addlinespace[3pt]
+S4 & 0.6 & $<0.01$ & 50.00 & 100.00 & 100.00 & 50.00 & 99.92\\
+ & 1 & $<0.01$ & 50.00 & 100.00 & 100.00 & 50.00 & 62.78\\
+ & 2 & $<0.01$ & 50.00 & 99.58 & 73.23 & 36.93 & 8.48\\
+ & 4 & 21.20 & 48.52 & 6.36 & 13.39 & 18.22 & 5.43\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The operational criterion requires a forced error no greater than 5~per cent and rejection no greater than 10~per cent \emph{for each truth}, not just on average. In the base-grid sweep only S1 and S2 at $H/z_t=4$ pass jointly. For TM alone S1 and S2 pass at 2 and 4, and S3 at 4. None passes for TE alone (Table~\ref{tab:blindmodes}). Rejecting nearly every fit at short lengths does not imply reliable identification. For example, in S3 at 0.6 the pooled $\log_{10} I$ is $-359.84$.
+
+The two Wave~4 infinite-strike controls test template matching, not mesh sensitivity. The 12 self-comparisons marked \textsf{inf} in the table of archived responses set the true means equal to the independent two-dimensional templates. The 12 edge-solver controls in the companion summary retain the base-grid invariant limit instead. The independent joint template separations for S1--S4 are 11.507, 9.015, 10.885 and 1.840; the corresponding edge-solver separations are 11.304, 8.871, 10.688 and 1.848. Even in a perfectly matched two-dimensional self-comparison, S4 gives 17.88~per cent pair error. Strike length cannot restore information lost to that seam contrast.
+
+\subsection{Mesh sensitivity at one strike length}
+Table~\ref{tab:mesh3d} compares forced misses conditional on a true bridge at $h=1$. The fine-minus-base changes in the joint miss rates are $+6.71$, $+7.25$, $+3.10$ and $+0.01$ percentage points for S1--S4, respectively. The unranked centred control rises from 46.81 to 54.85~per cent ($+8.04$ points). Changes use the unrounded probabilities. Joint and TM miss rates retain the order $\mathrm{S1}<\mathrm{S2}<\mathrm{S3}<\mathrm{S4}$ on both grids. The largest TM shift is $+12.02$ points for S1. TE alone almost never misses a bridge at this length, but calls almost every open section a bridge.
+
+Solving both truths also tests the other error direction. Joint false-bridge rates decrease on refinement and remain below $0.000003$~per cent in all five comparisons. The balanced forced error nevertheless rises, for example from 6.76 to 10.11~per cent for S1 and from 29.39 to 33.02~per cent for S2. Joint withholding rounds to 100.00~per cent in every case on both grids. The pooled issue probability is positive but below $5\times10^{-59}$. Among issued labels, the error rises from 58.74 to 79.43~per cent for S2 and from 6.12 to 22.84~per cent for the centre. These ratios describe extremely rare tails, not useful reporting performance.
+
+The operational test gives the same result at $h=1$ on both grids. All four scenarios fail for joint data, TM alone and TE alone, as does the joint centred control. The spreads between meshes quantify numerical discretization uncertainty. Two meshes do not establish continuum convergence or a universal critical strike length. The blind scenarios at $h=0.6,2,4$ remain base-grid results only.
+
+The Wave~4 baselines are in \nolinkurl{wave4_3d_blind.csv} and \nolinkurl{wave4_3d_summary.json}. The paired mesh results, solver diagnostics and response arrays are archived in \nolinkurl{wave5_3d_fine_h1.csv}, \nolinkurl{wave5_3d_fine_h1.json} and \nolinkurl{wave5_3d_fine_h1.npz}, respectively.
+
+\clearpage
+\begin{table}[!htbp]
+\caption{Multi-start convergence and inversion stability}
+\label{tab:multistart}
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.08}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llllrlrrrrl@{}}
+\toprule
+Errors & Penalty & Start & Fit & Steps & Stop & PG & $J$ & WRMS & $\Delta W$ & Verdict\\
+\midrule
+Reported & $L_2$ & H & F & 61 & S & $0.262$ & 10956.23328 & 53.11278 & -- & --\\
+Reported & $L_2$ & $F_0$ & F$^{*}$ & 5 & S & $0.122$ & 10956.22102 & 53.10987 & -- & --\\
+Reported & $L_2$ & $C_0$ & F & 18 & S & $0.994$ & 10956.22278 & 53.11040 & -- & --\\
+Reported & $L_2$ & $D_0$ & F & 9 & S & $4.745$ & 10956.23101 & 53.10870 & -- & --\\
+Reported & $L_2$ & Best & C$^{*}$ & 18 & S & $1.262$ & 11124.22922 & 53.51069 & -- & --\\
+Reported & $L_2$ & Best & D$^{*}$ & 5 & S & $2.519$ & 11012.14972 & 53.12507 & $-0.385614$ & ABSTAIN\\
+Reported & $L_2$ & H & C & 13 & S & $8.207$ & 11124.27818 & 53.50429 & -- & --\\
+Reported & $L_2$ & H & D & 6 & S & $2.429$ & 11012.10192 & 53.12536 & $-0.378930$ & ABSTAIN\\
+Reported & $L_2$ & $C_0$ & C & 13 & S & $8.207$ & 11124.28857 & 53.50349 & -- & --\\
+Reported & $L_2$ & $C_0$ & D & 11 & S & $1.225$ & 11012.07012 & 53.12605 & $-0.377434$ & ABSTAIN\\
+Reported & $L_2$ & $D_0$ & C & 21 & S & $1.166$ & 11124.22719 & 53.51227 & -- & --\\
+Reported & $L_2$ & $D_0$ & D & 9 & S & $0.053$ & 11012.06898 & 53.12609 & $-0.386177$ & ABSTAIN\\
+\bottomrule
+\end{tabular}}
+\par\smallskip\raggedright\footnotesize
+Rows follow run order. Percentages denote error floors. H: 100~\ohm\ half-space; $F_0,C_0,D_0$: archived free, connected and disconnected models, released for free fitting. On a constrained row these codes refer to the corresponding free endpoint. Best: current minimum-$J$ free fit. Arrows denote releases. F, C and D: free, connected and disconnected; stars mark the selected triple. P: projected gradient (PG) below $10^{-5}$; S: two successive relative changes below $10^{-5}$ in both $J$ and WRMS; L: 240-step limit, not convergence. $J$ is the regularized objective. Each matched triple's verdict and $\Delta W=W_{\rm D}-W_{\rm C}$ appear on its D row; only the starred triple supplies the final decision.\par\smallskip
+Selected $J_{\rm F}-\min(J_{\rm C},J_{\rm D})=$ $-55.928701$ (passes the $10^{-6}$ tolerance; not a global optimality test). Closure rounds: 0. Paired $\Delta W$ from H, $F_0$, $C_0$, $D_0$, respectively: $-0.378930$, $-0.385614$, $-0.377434$, $-0.386177$; sign stable.
+\end{table}
+
+\begin{table}[!htbp]
+\noindent\textbf{Table~\ref{tab:multistart} (continued).}\par\smallskip
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.08}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llllrlrrrrl@{}}
+\toprule
+Errors & Penalty & Start & Fit & Steps & Stop & PG & $J$ & WRMS & $\Delta W$ & Verdict\\
+\midrule
+Reported & IRLS & H & F & 88 & S & $0.858$ & 11607.53940 & 53.63857 & -- & --\\
+Reported & IRLS & $F_0$ & F$^{*}$ & 2 & S & $0.104$ & 11274.25380 & 52.56909 & -- & --\\
+Reported & IRLS & $C_0$ & F & 29 & S & $1.437$ & 11274.28379 & 52.57089 & -- & --\\
+Reported & IRLS & $D_0$ & F & 19 & S & $2.099$ & 11274.28864 & 52.56728 & -- & --\\
+Reported & IRLS & Best & C$^{*}$ & 30 & S & $0.770$ & 11573.35269 & 52.96801 & -- & --\\
+Reported & IRLS & Best & D$^{*}$ & 10 & S & $0.557$ & 11383.19605 & 52.55604 & $-0.411976$ & ABSTAIN\\
+Reported & IRLS & H & C & 16 & S & $3.500$ & 11819.13130 & 53.65164 & -- & --\\
+Reported & IRLS & H & D & 15 & S & $1.046$ & 11716.37897 & 53.63788 & $-0.013755$ & ABSTAIN\\
+Reported & IRLS & $C_0$ & C & 27 & S & $0.446$ & 11573.39004 & 52.96762 & -- & --\\
+Reported & IRLS & $C_0$ & D & 9 & S & $1.929$ & 11383.41903 & 52.55395 & $-0.413671$ & ABSTAIN\\
+Reported & IRLS & $D_0$ & C & 19 & S & $1.190$ & 11573.44649 & 52.96830 & -- & --\\
+Reported & IRLS & $D_0$ & D & 18 & S & $0.945$ & 11383.16991 & 52.55526 & $-0.413045$ & ABSTAIN\\
+\bottomrule
+\end{tabular}}
+\par\smallskip\raggedright\footnotesize
+Selected $J_{\rm F}-\min(J_{\rm C},J_{\rm D})=$ $-108.942245$ (passes the $10^{-6}$ tolerance; not a global optimality test). Closure rounds: 0. Paired $\Delta W$ from H, $F_0$, $C_0$, $D_0$, respectively: $-0.013755$, $-0.411976$, $-0.413671$, $-0.413045$; sign stable.
+\end{table}
+
+\begin{table}[!htbp]
+\noindent\textbf{Table~\ref{tab:multistart} (continued).}\par\smallskip
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.08}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llllrlrrrrl@{}}
+\toprule
+Errors & Penalty & Start & Fit & Steps & Stop & PG & $J$ & WRMS & $\Delta W$ & Verdict\\
+\midrule
+5\% & $L_2$ & H & F & 88 & S & $4.132$ & 32032.87751 & 6.26957 & -- & --\\
+5\% & $L_2$ & $F_0$ & F & 22 & S & $2.630$ & 32033.82307 & 6.27051 & -- & --\\
+5\% & $L_2$ & $C_0$ & F & 28 & S & $6.636$ & 32032.96582 & 6.26951 & -- & --\\
+5\% & $L_2$ & $D_0$ & F$^{*}$ & 22 & S & $0.266$ & 32032.15190 & 6.25482 & -- & --\\
+5\% & $L_2$ & Best & C$^{*}$ & 20 & S & $0.230$ & 32048.31509 & 6.27025 & -- & --\\
+5\% & $L_2$ & Best & D$^{*}$ & 7 & S & $0.837$ & 32161.18646 & 6.26143 & $-0.008818$ & ABSTAIN\\
+5\% & $L_2$ & H & C & 10 & S & $0.472$ & 32048.01584 & 6.27177 & -- & --\\
+5\% & $L_2$ & H & D & 30 & S & $0.683$ & 32161.73312 & 6.26385 & $-0.007922$ & ABSTAIN\\
+5\% & $L_2$ & $F_0$ & C & 10 & S & $0.195$ & 32048.03731 & 6.27208 & -- & --\\
+5\% & $L_2$ & $F_0$ & D & 37 & S & $1.647$ & 32160.89415 & 6.26244 & $-0.009642$ & ABSTAIN\\
+5\% & $L_2$ & $C_0$ & C & 12 & S & $0.315$ & 32047.98449 & 6.27168 & -- & --\\
+5\% & $L_2$ & $C_0$ & D & 41 & S & $0.125$ & 32160.87874 & 6.26241 & $-0.009263$ & ABSTAIN\\
+\bottomrule
+\end{tabular}}
+\par\smallskip\raggedright\footnotesize
+Selected $J_{\rm F}-\min(J_{\rm C},J_{\rm D})=$ $-16.163186$ (passes the $10^{-6}$ tolerance; not a global optimality test). Closure rounds: 0. Paired $\Delta W$ from H, $F_0$, $C_0$, $D_0$, respectively: $-0.007922$, $-0.009642$, $-0.009263$, $-0.008818$; sign stable.
+\end{table}
+
+\begin{table}[!htbp]
+\noindent\textbf{Table~\ref{tab:multistart} (continued).}\par\smallskip
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.08}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llllrlrrrrl@{}}
+\toprule
+Errors & Penalty & Start & Fit & Steps & Stop & PG & $J$ & WRMS & $\Delta W$ & Verdict\\
+\midrule
+5\% & IRLS & H & F & 76 & S & $0.597$ & 32871.37889 & 6.25666 & -- & --\\
+5\% & IRLS & $F_0$ & F & 27 & S & $0.445$ & 32286.59844 & 6.21802 & -- & --\\
+5\% & IRLS & $C_0$ & F & 14 & S & $1.247$ & 32286.85844 & 6.21829 & -- & --\\
+5\% & IRLS & $D_0$ & F$^{*}$ & 12 & S & $3.483$ & 32285.51349 & 6.21804 & -- & --\\
+5\% & IRLS & Best & C$^{*}$ & 14 & S & $1.445$ & 32294.98136 & 6.22096 & -- & --\\
+5\% & IRLS & Best & D$^{*}$ & 28 & S & $1.171$ & 32430.81612 & 6.21660 & $-0.004363$ & ABSTAIN\\
+5\% & IRLS & H & C & 8 & S & $1.292$ & 32878.63113 & 6.25771 & -- & --\\
+5\% & IRLS & H & D & 37 & S & $0.809$ & 32995.92887 & 6.25120 & $-0.006508$ & ABSTAIN\\
+5\% & IRLS & $F_0$ & C & 6 & S & $0.643$ & 32297.56842 & 6.22065 & -- & --\\
+5\% & IRLS & $F_0$ & D & 42 & S & $1.117$ & 32430.60341 & 6.21602 & $-0.004631$ & ABSTAIN\\
+5\% & IRLS & $C_0$ & C & 16 & S & $1.035$ & 32294.27497 & 6.22014 & -- & --\\
+5\% & IRLS & $C_0$ & D & 17 & S & $6.105$ & 32434.26589 & 6.21910 & $-0.001039$ & ABSTAIN\\
+\bottomrule
+\end{tabular}}
+\par\smallskip\raggedright\footnotesize
+Selected $J_{\rm F}-\min(J_{\rm C},J_{\rm D})=$ $-9.467862$ (passes the $10^{-6}$ tolerance; not a global optimality test). Closure rounds: 0. Paired $\Delta W$ from H, $F_0$, $C_0$, $D_0$, respectively: $-0.006508$, $-0.004631$, $-0.001039$, $-0.004363$; sign stable.
+\end{table}
+
+\begin{table}[!htbp]
+\noindent\textbf{Table~\ref{tab:multistart} (continued).}\par\smallskip
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.08}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llllrlrrrrl@{}}
+\toprule
+Errors & Penalty & Start & Fit & Steps & Stop & PG & $J$ & WRMS & $\Delta W$ & Verdict\\
+\midrule
+10\% & $L_2$ & H & F & 81 & S & $1.802$ & 33366.29715 & 3.36702 & -- & --\\
+10\% & $L_2$ & H & C & 24 & S & $0.196$ & 33358.86109 & 3.36598 & -- & --\\
+10\% & $L_2$ & H & D & 31 & S & $1.519$ & 33528.81684 & 3.36213 & $-0.003854$ & ABSTAIN\\
+10\% & $L_2$ & $F_0$ & F & 37 & S & $0.600$ & 33356.10785 & 3.36551 & -- & --\\
+10\% & $L_2$ & $F_0$ & C & 5 & S & $0.218$ & 33358.81698 & 3.36582 & -- & --\\
+10\% & $L_2$ & $F_0$ & D & 31 & S & $1.990$ & 33528.55436 & 3.36186 & $-0.003955$ & ABSTAIN\\
+10\% & $L_2$ & $C_0$ & F & 20 & S & $1.816$ & 33356.56409 & 3.36575 & -- & --\\
+10\% & $L_2$ & $C_0$ & C & 3 & S & $0.819$ & 33358.93241 & 3.36592 & -- & --\\
+10\% & $L_2$ & $C_0$ & D & 32 & S & $0.971$ & 33528.43772 & 3.36176 & $-0.004164$ & ABSTAIN\\
+10\% & $L_2$ & $D_0$ & F$^{*}$ & 7 & S & $0.465$ & 33344.59024 & 3.35797 & -- & --\\
+10\% & $L_2$ & Best & C$^{*}$ & 15 & S & $4.045$ & 33359.33619 & 3.36567 & -- & --\\
+10\% & $L_2$ & Best & D$^{*}$ & 17 & S & $1.924$ & 33528.36069 & 3.36175 & $-0.003923$ & ABSTAIN\\
+\bottomrule
+\end{tabular}}
+\par\smallskip\raggedright\footnotesize
+Selected $J_{\rm F}-\min(J_{\rm C},J_{\rm D})=$ $-14.745954$ (passes the $10^{-6}$ tolerance; not a global optimality test). Closure rounds: 0. Paired $\Delta W$ from H, $F_0$, $C_0$, $D_0$, respectively: $-0.003854$, $-0.003955$, $-0.004164$, $-0.003923$; sign stable.
+\end{table}
+
+\begin{table}[!htbp]
+\noindent\textbf{Table~\ref{tab:multistart} (continued).}\par\smallskip
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.08}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llllrlrrrrl@{}}
+\toprule
+Errors & Penalty & Start & Fit & Steps & Stop & PG & $J$ & WRMS & $\Delta W$ & Verdict\\
+\midrule
+10\% & IRLS & H & F & 56 & S & $2.046$ & 33594.30930 & 3.34057 & -- & --\\
+10\% & IRLS & $F_0$ & F & 3 & S & $0.862$ & 33507.17636 & 3.33795 & -- & --\\
+10\% & IRLS & $C_0$ & F$^{*}$ & 3 & S & $1.155$ & 33507.05747 & 3.33780 & -- & --\\
+10\% & IRLS & $D_0$ & F & 10 & S & $3.725$ & 33508.03201 & 3.33712 & -- & --\\
+10\% & IRLS & H & C & 14 & S & $3.922$ & 33581.68661 & 3.33866 & -- & --\\
+10\% & IRLS & H & D & 53 & S & $3.672$ & 33795.10873 & 3.34188 & $+0.003210$ & ABSTAIN\\
+10\% & IRLS & $F_0$ & C & 2 & S & $3.334$ & 33507.23440 & 3.33792 & -- & --\\
+10\% & IRLS & $F_0$ & D & 15 & S & $7.267$ & 33729.52576 & 3.34101 & $+0.003093$ & ABSTAIN\\
+10\% & IRLS & Best & C$^{*}$ & 3 & S & $1.162$ & 33507.13547 & 3.33785 & -- & --\\
+10\% & IRLS & Best & D$^{*}$ & 11 & S & $6.307$ & 33729.87753 & 3.34110 & $+0.003241$ & ABSTAIN\\
+10\% & IRLS & $D_0$ & C & 5 & S & $0.371$ & 33507.49779 & 3.33764 & -- & --\\
+10\% & IRLS & $D_0$ & D & 12 & S & $2.259$ & 33729.26658 & 3.34092 & $+0.003285$ & ABSTAIN\\
+\bottomrule
+\end{tabular}}
+\par\smallskip\raggedright\footnotesize
+Selected $J_{\rm F}-\min(J_{\rm C},J_{\rm D})=$ $-0.077997$ (passes the $10^{-6}$ tolerance; not a global optimality test). Closure rounds: 0. Paired $\Delta W$ from H, $F_0$, $C_0$, $D_0$, respectively: $+0.003210$, $+0.003093$, $+0.003241$, $+0.003285$; sign stable.
+\end{table}
+
+\begin{table}[!htbp]
+\caption{Mesh sensitivity of three-dimensional blind tests}
+\label{tab:mesh3d}
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.04}
+\textbf{Forced missed-bridge rates at $H/z_t=1$}\par\smallskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrccc@{}}
+\toprule
+Case & Data & Base (\%) & Fine (\%) & $\Delta$ (pp) & Rank B/F & Test B/F & Changed?\\
+\midrule
+S1 & Joint & $13.51$ & $20.23$ & $+6.71$ & 1/1 & F/F & No\\
+S2 & Joint & $58.78$ & $66.04$ & $+7.25$ & 2/2 & F/F & No\\
+S3 & Joint & $89.94$ & $93.03$ & $+3.10$ & 3/3 & F/F & No\\
+S4 & Joint & $99.98$ & $99.99$ & $+0.01$ & 4/4 & F/F & No\\
+Centre & Joint & $46.81$ & $54.85$ & $+8.04$ & -- & F/F & No\\
+S1 & TM & $45.51$ & $57.53$ & $+12.02$ & 1/1 & F/F & No\\
+S2 & TM & $90.87$ & $93.74$ & $+2.87$ & 2/2 & F/F & No\\
+S3 & TM & $98.05$ & $98.83$ & $+0.78$ & 3/3 & F/F & No\\
+S4 & TM & $100.00$ & $100.00$ & $+1.00\times10^{-5}$ & 4/4 & F/F & No\\
+S1 & TE & $4.24\times10^{-15}$ & $4.35\times10^{-16}$ & $-3.80\times10^{-15}$ & 4/4 & F/F & No\\
+S2 & TE & $2.19\times10^{-141}$ & $1.34\times10^{-143}$ & $-2.18\times10^{-141}$ & 3/3 & F/F & No\\
+S3 & TE & $1.96\times10^{-271}$ & $6.52\times10^{-274}$ & $-1.95\times10^{-271}$ & 1/1 & F/F & No\\
+S4 & TE & $1.08\times10^{-181}$ & $9.68\times10^{-183}$ & $-9.83\times10^{-182}$ & 2/2 & F/F & No\\
+\bottomrule
+\end{tabular*}
+\par\medskip\textbf{Joint data at the same aspect ratio}
+\par\smallskip\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{False bridge} & \multicolumn{3}{c}{Forced error}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Case & Base (\%) & Fine (\%) & $\Delta$ (pp) & Base (\%) & Fine (\%) & $\Delta$ (pp)\\
+\midrule
+S1 & $1.56\times10^{-20}$ & $6.09\times10^{-22}$ & $-1.50\times10^{-20}$ & $6.76$ & $10.11$ & $+3.36$\\
+S2 & $5.61\times10^{-15}$ & $7.68\times10^{-16}$ & $-4.85\times10^{-15}$ & $29.39$ & $33.02$ & $+3.63$\\
+S3 & $2.30\times10^{-24}$ & $1.49\times10^{-25}$ & $-2.15\times10^{-24}$ & $44.97$ & $46.52$ & $+1.55$\\
+S4 & $2.49\times10^{-6}$ & $1.16\times10^{-6}$ & $-1.33\times10^{-6}$ & $49.99$ & $49.99$ & $+5.42\times10^{-3}$\\
+Centre & $3.04\times10^{-21}$ & $2.05\times10^{-22}$ & $-2.84\times10^{-21}$ & $23.40$ & $27.42$ & $+4.02$\\
+\bottomrule
+\end{tabular*}
+\par\smallskip\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{Withheld} & \multicolumn{3}{c}{Error if issued}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Case & Base (\%) & Fine (\%) & $\Delta$ (pp) & Base (\%) & Fine (\%) & $\Delta$ (pp)\\
+\midrule
+S1 & $100.00$ & $100.00$ & $+0.00$ & $2.26\times10^{-8}$ & $2.64\times10^{-7}$ & $+2.42\times10^{-7}$\\
+S2 & $100.00$ & $100.00$ & $+0.00$ & $58.74$ & $79.43$ & $+20.69$\\
+S3 & $100.00$ & $100.00$ & $+0.00$ & $98.80$ & $99.75$ & $+0.95$\\
+S4 & $100.00$ & $100.00$ & $+0.00$ & $98.97$ & $99.13$ & $+0.16$\\
+Centre & $100.00$ & $100.00$ & $+0.00$ & $6.12$ & $22.84$ & $+16.72$\\
+\bottomrule
+\end{tabular*}
+\par\smallskip\raggedright\footnotesize The two-dimensional templates are fixed. Differences are fine minus base in percentage points (pp), before rounding. The joint scenario order is unchanged; the operational conclusion is unchanged in all rows. B/F denotes base/fine. Ranks run from smallest to largest unrounded miss rate within each mode. The centred M000--M013 control is not ranked. S1: 1~\ohm\ roof bridge; S2: 3~\ohm\ basal bridge; S3: line at $y=H/2$; S4: competing weak seam. The test passes (P) only if each truth has forced error at most 5\% and withholding at most 10\%; F denotes failure. Changed? refers to this test, not to equality of the rates. Withholding rounded to 100\% need not mean zero probability of issue. The mesh differences quantify numerical sensitivity, not universal critical values.
+\end{table}
+\clearpage
+
+\section{Reproduction}
+In a working copy of Data~S1, run \textsf{python -B reproduce.py verify} to check the saved arrays, decision rules, summaries and references offline. Add \textsf{-{}-replay} to predict the three archived images again without inversion, or \textsf{-{}-modal} to repeat the independent 576-mode TM calculation. Neither option runs the three-dimensional solver.
+
+The \textsf{extensions} stage recomputes the smooth inversions, sensitivity checks and five-period three-dimensional experiment. The \textsf{full -{}-pilot} stage also rebuilds the earlier forward and statistical calculations. These stages replace results. The README describes the file layout, seeds, units, figure scripts and computational requirements.
+
+For Sections~S10--S12, \textsf{python -B verify\_controls.py} checks the archived arrays, score summaries and bounds without a field solve or inversion. Run \textsf{python -B plot\_fig11.py} to draw Fig.~11 from the saved records. The three numerical scripts for magnetic transfer, paired inversion and asymmetric sections are separate from these read-only checks.
+
+For the original observed-profile and blind tests, \textsf{python -B verify\_wave4.py} checks the Wave~4 residuals, gates, score comparisons and error denominators without a field solve. It does not verify the new fits or the fine-grid blind tests. From the Wave~5 project root, run \textsf{python -B wave5\_work/shards/verify\_wave5.py -{}-data-only -{}-stored-only} to check the preserved baselines, saved trajectories, selected comparisons and mesh statistics. This check reads the stored arrays. Omit \textsf{-{}-stored-only} to recompute the forward responses of all 72 terminal models on the inversion grid. Neither command repeats the inversions or the three-dimensional solves.
+
+The Wave~5 run records, including \nolinkurl{uma_10pct_IRLS.json}, are in \nolinkurl{wave5_work/shards/}. The script \nolinkurl{merge_wave5.py} in that directory combines the run records and generates the tables. It uses \nolinkurl{plot_fig12_wave5.py} to draw Fig.~12 from the updated results.
+
+The generation manifest and the English-commented distribution have different SHA-256 digests for two pilot modules. The original hashes remain in the response archive. The reversible diff, two sets of digests and verification report are in the \textsf{pilot} directory. Run \textsf{python -B pilot/verify\_provenance.py} to reconstruct both byte streams in memory. The raw syntax trees differ in docstrings. Removing only leading docstrings gives identical executable trees, and non-documentation tokens also agree.
+
+\def\MTsupplement{1}
+\input{declarations.tex}
+
+\input{validation_refs.tex}
+\end{document}

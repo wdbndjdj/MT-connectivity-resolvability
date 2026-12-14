@@ -1,0 +1,169 @@
+\begin{table}[!htbp]
+\caption{Multi-start convergence and inversion stability}
+\label{tab:multistart}
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.08}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llllrlrrrrl@{}}
+\toprule
+Errors & Penalty & Start & Fit & Steps & Stop & PG & $J$ & WRMS & $\Delta W$ & Verdict\\
+\midrule
+Reported & $L_2$ & H & F & 61 & S & $0.262$ & 10956.23328 & 53.11278 & -- & --\\
+Reported & $L_2$ & $F_0$ & F$^{*}$ & 5 & S & $0.122$ & 10956.22102 & 53.10987 & -- & --\\
+Reported & $L_2$ & $C_0$ & F & 18 & S & $0.994$ & 10956.22278 & 53.11040 & -- & --\\
+Reported & $L_2$ & $D_0$ & F & 9 & S & $4.745$ & 10956.23101 & 53.10870 & -- & --\\
+Reported & $L_2$ & Best & C$^{*}$ & 18 & S & $1.262$ & 11124.22922 & 53.51069 & -- & --\\
+Reported & $L_2$ & Best & D$^{*}$ & 5 & S & $2.519$ & 11012.14972 & 53.12507 & $-0.385614$ & ABSTAIN\\
+Reported & $L_2$ & H & C & 13 & S & $8.207$ & 11124.27818 & 53.50429 & -- & --\\
+Reported & $L_2$ & H & D & 6 & S & $2.429$ & 11012.10192 & 53.12536 & $-0.378930$ & ABSTAIN\\
+Reported & $L_2$ & $C_0$ & C & 13 & S & $8.207$ & 11124.28857 & 53.50349 & -- & --\\
+Reported & $L_2$ & $C_0$ & D & 11 & S & $1.225$ & 11012.07012 & 53.12605 & $-0.377434$ & ABSTAIN\\
+Reported & $L_2$ & $D_0$ & C & 21 & S & $1.166$ & 11124.22719 & 53.51227 & -- & --\\
+Reported & $L_2$ & $D_0$ & D & 9 & S & $0.053$ & 11012.06898 & 53.12609 & $-0.386177$ & ABSTAIN\\
+\bottomrule
+\end{tabular}}
+\par\smallskip\raggedright\footnotesize
+Rows follow run order. Percentages denote error floors. H: 100~\ohm\ half-space; $F_0,C_0,D_0$: archived free, connected and disconnected models, released for free fitting. On a constrained row these codes refer to the corresponding free endpoint. Best: current minimum-$J$ free fit. Arrows denote releases. F, C and D: free, connected and disconnected; stars mark the selected triple. P: projected gradient (PG) below $10^{-5}$; S: two successive relative changes below $10^{-5}$ in both $J$ and WRMS; L: 240-step limit, not convergence. $J$ is the regularized objective. Each matched triple's verdict and $\Delta W=W_{\rm D}-W_{\rm C}$ appear on its D row; only the starred triple supplies the final decision.\par\smallskip
+Selected $J_{\rm F}-\min(J_{\rm C},J_{\rm D})=$ $-55.928701$ (passes the $10^{-6}$ tolerance; not a global optimality test). Closure rounds: 0. Paired $\Delta W$ from H, $F_0$, $C_0$, $D_0$, respectively: $-0.378930$, $-0.385614$, $-0.377434$, $-0.386177$; sign stable.
+\end{table}
+
+\begin{table}[!htbp]
+\noindent\textbf{Table~\ref{tab:multistart} (continued).}\par\smallskip
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.08}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llllrlrrrrl@{}}
+\toprule
+Errors & Penalty & Start & Fit & Steps & Stop & PG & $J$ & WRMS & $\Delta W$ & Verdict\\
+\midrule
+Reported & IRLS & H & F & 88 & S & $0.858$ & 11607.53940 & 53.63857 & -- & --\\
+Reported & IRLS & $F_0$ & F$^{*}$ & 2 & S & $0.104$ & 11274.25380 & 52.56909 & -- & --\\
+Reported & IRLS & $C_0$ & F & 29 & S & $1.437$ & 11274.28379 & 52.57089 & -- & --\\
+Reported & IRLS & $D_0$ & F & 19 & S & $2.099$ & 11274.28864 & 52.56728 & -- & --\\
+Reported & IRLS & Best & C$^{*}$ & 30 & S & $0.770$ & 11573.35269 & 52.96801 & -- & --\\
+Reported & IRLS & Best & D$^{*}$ & 10 & S & $0.557$ & 11383.19605 & 52.55604 & $-0.411976$ & ABSTAIN\\
+Reported & IRLS & H & C & 16 & S & $3.500$ & 11819.13130 & 53.65164 & -- & --\\
+Reported & IRLS & H & D & 15 & S & $1.046$ & 11716.37897 & 53.63788 & $-0.013755$ & ABSTAIN\\
+Reported & IRLS & $C_0$ & C & 27 & S & $0.446$ & 11573.39004 & 52.96762 & -- & --\\
+Reported & IRLS & $C_0$ & D & 9 & S & $1.929$ & 11383.41903 & 52.55395 & $-0.413671$ & ABSTAIN\\
+Reported & IRLS & $D_0$ & C & 19 & S & $1.190$ & 11573.44649 & 52.96830 & -- & --\\
+Reported & IRLS & $D_0$ & D & 18 & S & $0.945$ & 11383.16991 & 52.55526 & $-0.413045$ & ABSTAIN\\
+\bottomrule
+\end{tabular}}
+\par\smallskip\raggedright\footnotesize
+Selected $J_{\rm F}-\min(J_{\rm C},J_{\rm D})=$ $-108.942245$ (passes the $10^{-6}$ tolerance; not a global optimality test). Closure rounds: 0. Paired $\Delta W$ from H, $F_0$, $C_0$, $D_0$, respectively: $-0.013755$, $-0.411976$, $-0.413671$, $-0.413045$; sign stable.
+\end{table}
+
+\begin{table}[!htbp]
+\noindent\textbf{Table~\ref{tab:multistart} (continued).}\par\smallskip
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.08}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llllrlrrrrl@{}}
+\toprule
+Errors & Penalty & Start & Fit & Steps & Stop & PG & $J$ & WRMS & $\Delta W$ & Verdict\\
+\midrule
+5\% & $L_2$ & H & F & 88 & S & $4.132$ & 32032.87751 & 6.26957 & -- & --\\
+5\% & $L_2$ & $F_0$ & F & 22 & S & $2.630$ & 32033.82307 & 6.27051 & -- & --\\
+5\% & $L_2$ & $C_0$ & F & 28 & S & $6.636$ & 32032.96582 & 6.26951 & -- & --\\
+5\% & $L_2$ & $D_0$ & F$^{*}$ & 22 & S & $0.266$ & 32032.15190 & 6.25482 & -- & --\\
+5\% & $L_2$ & Best & C$^{*}$ & 20 & S & $0.230$ & 32048.31509 & 6.27025 & -- & --\\
+5\% & $L_2$ & Best & D$^{*}$ & 7 & S & $0.837$ & 32161.18646 & 6.26143 & $-0.008818$ & ABSTAIN\\
+5\% & $L_2$ & H & C & 10 & S & $0.472$ & 32048.01584 & 6.27177 & -- & --\\
+5\% & $L_2$ & H & D & 30 & S & $0.683$ & 32161.73312 & 6.26385 & $-0.007922$ & ABSTAIN\\
+5\% & $L_2$ & $F_0$ & C & 10 & S & $0.195$ & 32048.03731 & 6.27208 & -- & --\\
+5\% & $L_2$ & $F_0$ & D & 37 & S & $1.647$ & 32160.89415 & 6.26244 & $-0.009642$ & ABSTAIN\\
+5\% & $L_2$ & $C_0$ & C & 12 & S & $0.315$ & 32047.98449 & 6.27168 & -- & --\\
+5\% & $L_2$ & $C_0$ & D & 41 & S & $0.125$ & 32160.87874 & 6.26241 & $-0.009263$ & ABSTAIN\\
+\bottomrule
+\end{tabular}}
+\par\smallskip\raggedright\footnotesize
+Selected $J_{\rm F}-\min(J_{\rm C},J_{\rm D})=$ $-16.163186$ (passes the $10^{-6}$ tolerance; not a global optimality test). Closure rounds: 0. Paired $\Delta W$ from H, $F_0$, $C_0$, $D_0$, respectively: $-0.007922$, $-0.009642$, $-0.009263$, $-0.008818$; sign stable.
+\end{table}
+
+\begin{table}[!htbp]
+\noindent\textbf{Table~\ref{tab:multistart} (continued).}\par\smallskip
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.08}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llllrlrrrrl@{}}
+\toprule
+Errors & Penalty & Start & Fit & Steps & Stop & PG & $J$ & WRMS & $\Delta W$ & Verdict\\
+\midrule
+5\% & IRLS & H & F & 76 & S & $0.597$ & 32871.37889 & 6.25666 & -- & --\\
+5\% & IRLS & $F_0$ & F & 27 & S & $0.445$ & 32286.59844 & 6.21802 & -- & --\\
+5\% & IRLS & $C_0$ & F & 14 & S & $1.247$ & 32286.85844 & 6.21829 & -- & --\\
+5\% & IRLS & $D_0$ & F$^{*}$ & 12 & S & $3.483$ & 32285.51349 & 6.21804 & -- & --\\
+5\% & IRLS & Best & C$^{*}$ & 14 & S & $1.445$ & 32294.98136 & 6.22096 & -- & --\\
+5\% & IRLS & Best & D$^{*}$ & 28 & S & $1.171$ & 32430.81612 & 6.21660 & $-0.004363$ & ABSTAIN\\
+5\% & IRLS & H & C & 8 & S & $1.292$ & 32878.63113 & 6.25771 & -- & --\\
+5\% & IRLS & H & D & 37 & S & $0.809$ & 32995.92887 & 6.25120 & $-0.006508$ & ABSTAIN\\
+5\% & IRLS & $F_0$ & C & 6 & S & $0.643$ & 32297.56842 & 6.22065 & -- & --\\
+5\% & IRLS & $F_0$ & D & 42 & S & $1.117$ & 32430.60341 & 6.21602 & $-0.004631$ & ABSTAIN\\
+5\% & IRLS & $C_0$ & C & 16 & S & $1.035$ & 32294.27497 & 6.22014 & -- & --\\
+5\% & IRLS & $C_0$ & D & 17 & S & $6.105$ & 32434.26589 & 6.21910 & $-0.001039$ & ABSTAIN\\
+\bottomrule
+\end{tabular}}
+\par\smallskip\raggedright\footnotesize
+Selected $J_{\rm F}-\min(J_{\rm C},J_{\rm D})=$ $-9.467862$ (passes the $10^{-6}$ tolerance; not a global optimality test). Closure rounds: 0. Paired $\Delta W$ from H, $F_0$, $C_0$, $D_0$, respectively: $-0.006508$, $-0.004631$, $-0.001039$, $-0.004363$; sign stable.
+\end{table}
+
+\begin{table}[!htbp]
+\noindent\textbf{Table~\ref{tab:multistart} (continued).}\par\smallskip
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.08}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llllrlrrrrl@{}}
+\toprule
+Errors & Penalty & Start & Fit & Steps & Stop & PG & $J$ & WRMS & $\Delta W$ & Verdict\\
+\midrule
+10\% & $L_2$ & H & F & 81 & S & $1.802$ & 33366.29715 & 3.36702 & -- & --\\
+10\% & $L_2$ & H & C & 24 & S & $0.196$ & 33358.86109 & 3.36598 & -- & --\\
+10\% & $L_2$ & H & D & 31 & S & $1.519$ & 33528.81684 & 3.36213 & $-0.003854$ & ABSTAIN\\
+10\% & $L_2$ & $F_0$ & F & 37 & S & $0.600$ & 33356.10785 & 3.36551 & -- & --\\
+10\% & $L_2$ & $F_0$ & C & 5 & S & $0.218$ & 33358.81698 & 3.36582 & -- & --\\
+10\% & $L_2$ & $F_0$ & D & 31 & S & $1.990$ & 33528.55436 & 3.36186 & $-0.003955$ & ABSTAIN\\
+10\% & $L_2$ & $C_0$ & F & 20 & S & $1.816$ & 33356.56409 & 3.36575 & -- & --\\
+10\% & $L_2$ & $C_0$ & C & 3 & S & $0.819$ & 33358.93241 & 3.36592 & -- & --\\
+10\% & $L_2$ & $C_0$ & D & 32 & S & $0.971$ & 33528.43772 & 3.36176 & $-0.004164$ & ABSTAIN\\
+10\% & $L_2$ & $D_0$ & F$^{*}$ & 7 & S & $0.465$ & 33344.59024 & 3.35797 & -- & --\\
+10\% & $L_2$ & Best & C$^{*}$ & 15 & S & $4.045$ & 33359.33619 & 3.36567 & -- & --\\
+10\% & $L_2$ & Best & D$^{*}$ & 17 & S & $1.924$ & 33528.36069 & 3.36175 & $-0.003923$ & ABSTAIN\\
+\bottomrule
+\end{tabular}}
+\par\smallskip\raggedright\footnotesize
+Selected $J_{\rm F}-\min(J_{\rm C},J_{\rm D})=$ $-14.745954$ (passes the $10^{-6}$ tolerance; not a global optimality test). Closure rounds: 0. Paired $\Delta W$ from H, $F_0$, $C_0$, $D_0$, respectively: $-0.003854$, $-0.003955$, $-0.004164$, $-0.003923$; sign stable.
+\end{table}
+
+\begin{table}[!htbp]
+\noindent\textbf{Table~\ref{tab:multistart} (continued).}\par\smallskip
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.08}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llllrlrrrrl@{}}
+\toprule
+Errors & Penalty & Start & Fit & Steps & Stop & PG & $J$ & WRMS & $\Delta W$ & Verdict\\
+\midrule
+10\% & IRLS & H & F & 56 & S & $2.046$ & 33594.30930 & 3.34057 & -- & --\\
+10\% & IRLS & $F_0$ & F & 3 & S & $0.862$ & 33507.17636 & 3.33795 & -- & --\\
+10\% & IRLS & $C_0$ & F$^{*}$ & 3 & S & $1.155$ & 33507.05747 & 3.33780 & -- & --\\
+10\% & IRLS & $D_0$ & F & 10 & S & $3.725$ & 33508.03201 & 3.33712 & -- & --\\
+10\% & IRLS & H & C & 14 & S & $3.922$ & 33581.68661 & 3.33866 & -- & --\\
+10\% & IRLS & H & D & 53 & S & $3.672$ & 33795.10873 & 3.34188 & $+0.003210$ & ABSTAIN\\
+10\% & IRLS & $F_0$ & C & 2 & S & $3.334$ & 33507.23440 & 3.33792 & -- & --\\
+10\% & IRLS & $F_0$ & D & 15 & S & $7.267$ & 33729.52576 & 3.34101 & $+0.003093$ & ABSTAIN\\
+10\% & IRLS & Best & C$^{*}$ & 3 & S & $1.162$ & 33507.13547 & 3.33785 & -- & --\\
+10\% & IRLS & Best & D$^{*}$ & 11 & S & $6.307$ & 33729.87753 & 3.34110 & $+0.003241$ & ABSTAIN\\
+10\% & IRLS & $D_0$ & C & 5 & S & $0.371$ & 33507.49779 & 3.33764 & -- & --\\
+10\% & IRLS & $D_0$ & D & 12 & S & $2.259$ & 33729.26658 & 3.34092 & $+0.003285$ & ABSTAIN\\
+\bottomrule
+\end{tabular}}
+\par\smallskip\raggedright\footnotesize
+Selected $J_{\rm F}-\min(J_{\rm C},J_{\rm D})=$ $-0.077997$ (passes the $10^{-6}$ tolerance; not a global optimality test). Closure rounds: 0. Paired $\Delta W$ from H, $F_0$, $C_0$, $D_0$, respectively: $+0.003210$, $+0.003093$, $+0.003241$, $+0.003285$; sign stable.
+\end{table}

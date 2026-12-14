@@ -1,0 +1,5 @@
+- In 48 models, minimax error is at least 28.31% for TM and about 4.57% for TE+TM.
+- For 147 models including weak seams, joint minimax error is at least 47.39%.
+- Finer mesh: joint miss rates rose 0.01–7.25 percentage points in four 3-D tests.
+- At a 10% floor, L2 and IRLS gave opposite residual rankings for all four starts.
+- All 72 Umatilla runs stabilized, but none of the 18 selected fits was adequate.

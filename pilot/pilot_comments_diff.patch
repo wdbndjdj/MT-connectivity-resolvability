@@ -1,0 +1,234 @@
+--- a/pilot/mt2d_pair.py
++++ b/pilot/mt2d_pair.py
+@@ -1,7 +1,7 @@
+-"""有限宽导体的二维 MT (TE) 二点试算。Python 3.9+ 和 NumPy。
+-
+-在脚本目录运行 python -B mt2d_pair.py，写入同目录 mt2d_pair.csv。
+-详见 ../notes/mt2d.md。长度用 km，阻抗用 Ω，电导率用 S/m。
++"""Two-model 2-D MT (TE) test for a finite-width conductor. Python 3.9+ and NumPy.
++
++Run python -B mt2d_pair.py here to write mt2d_pair.csv alongside the script.
++Lengths in km, impedance in ohms and conductivity in S/m.
+ """
+ import csv
+ from functools import lru_cache
+@@ -11,17 +11,17 @@
+ from statistics import NormalDist
+ import time
+ 
+-# 许多中等规模的复矩阵分解，避免多线程启动成本。
++# Avoid thread startup costs for repeated medium-sized complex factorizations.
+ for key in ("OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "OMP_NUM_THREADS"):
+     os.environ[key] = "1"
+ import numpy as np
+ 
+ MU = math.pi * 4e-7
+ RHO = (1.0, 4.0)
+-SCALES = np.array([0.05, 1.5])   # ln rho_a 和相位角（度）的标准差
++SCALES = np.array([0.05, 1.5])   # Standard deviations of log apparent resistivity and phase (degrees).
+ STATIONS = np.arange(-11, 12, 2, dtype=float)
+ PERIODS = 10.0 ** (np.arange(-12, 5) / 4)
+-CUTS = [12, 13, 14, 15, 16, 17]  # 周期数，前 16 个周期删去末 4 个即 12
++CUTS = [12, 13, 14, 15, 16, 17]  # Retained periods: dropping four of the first 16 leaves 12.
+ MASKS = {
+     "all": np.ones(len(STATIONS), dtype=bool),
+     "omit_center": abs(STATIONS) > 1,
+@@ -38,13 +38,13 @@
+ 
+ @lru_cache(maxsize=12)
+ def geometry(L, n, w):
+-    """半域 [0,L]，保留 n 个正交余弦基。w 为导体半宽度。"""
++    """Half-domain [0,L], n orthogonal cosine modes, conductor half-width w."""
+     assert 0 <= w <= L and L >= max(abs(STATIONS))
+     m = np.arange(n)
+     k = math.pi * m / L
+     c = np.full(n, math.sqrt(2.0))
+     c[0] = 1.0
+-    # 在 [0,w] 上精确积分 phi_i phi_j / L，避免边界像素化。
++    # Integrate phi_i phi_j / L exactly on [0,w] to avoid pixelating the boundary.
+     frac = w / L
+     gram = 0.5 * frac * c[:, None] * c * (
+         np.sinc(frac * (m[:, None] - m)) + np.sinc(frac * (m[:, None] + m)))
+@@ -53,23 +53,23 @@
+ 
+ 
+ def response(T, rho, L, n, w):
+-    """按层匹配 E_y 和 q=-dE_y/dz。空气与底部半空间解析消去。"""
++    """Match E_y and q=-dE_y/dz by layer; eliminate air and the lower half-space analytically."""
+     k, gram, phi = geometry(L, n, w)
+     a = 1j * (2 * math.pi * MU * 1e6 / T)
+     p = np.sqrt(k ** 2 + a / 100)
+     b = np.sqrt(k ** 2 + a / 300)
+-    # 中层的 Galerkin 方程 E''=A E，衰减支 Re sqrt(lambda)>0。
++    # Middle-layer Galerkin equation E''=A E; use the decaying branch with Re sqrt(lambda)>0.
+     A = np.diag(b ** 2) + a * (1 / rho - 1 / 300) * gram
+     lam, V = np.linalg.eig(A)
+     s = np.sqrt(lam)
+     t = np.exp(-5 * s)
+     vs = V * s
+     bv = b[:, None] * V
+-    # 中层底面上行振幅 v=R u，u 为中层顶面的下行振幅。
++    # At the lower face, v=R u is upgoing; u is downgoing at the upper face.
+     R = np.linalg.solve(vs + bv, (vs - bv) * t)
+     M = V + (V * t) @ R
+     N = vs - (vs * t) @ R
+-    # 地表 q + k E = p0 e0。上层的上行波从 z=10 传回地表。
++    # Surface condition q + k E = p0 e0. Propagate the upgoing wave from z=10 to the surface.
+     d = np.exp(-10 * p)
+     r = (p - k) / (p + k)
+     g = 1 + r * d ** 2
+@@ -87,7 +87,7 @@
+ 
+ 
+ def layered_test():
+-    """同一几何取满宽，和独立一维递推比较全部周期，两种电阻率。"""
++    """Fill the width and compare both resistivities with a 1-D recursion at all periods."""
+     from mt_pair import forward
+     err = max(float(np.max(abs((response(T, rho, 48, 16, 48) -
+                                 np.array(forward(T, rho))) / SCALES)))
+@@ -98,10 +98,10 @@
+ 
+ 
+ def born_test():
+-    """有限宽弱扰动，独立 Green 恒等式检查非零波数的振幅和地表阻抗。"""
++    """Check nonzero wave numbers and surface impedance by a weak-contrast Green identity."""
+     L, n, w = 48, 96, 6
+     k, _, phi = geometry(L, n, w)
+-    # 精确的矩形指示函数余弦系数。
++    # Exact cosine coefficients of a rectangular indicator.
+     m = np.arange(n)
+     coeff = np.sqrt(2.) * w/L * np.sinc(m * w/L)
+     coeff[0] = w/L
+@@ -109,7 +109,7 @@
+     for T in (1., math.sqrt(10.), 10.):
+         a = 1j * 2 * math.pi * MU * 1e6 / T
+         p, b = (np.sqrt(k*k + a/rho) for rho in (100, 300))
+-        # 背景从 z=10 km 起全为 300 Ωm。h_k(10)=1, h'_k(10)=-b_k。
++        # Background 300 ohm m below 10 km; h_k(10)=1, h'_k(10)=-b_k.
+         D = (p + k*b/p)*np.sinh(10*p) + (b+k)*np.cosh(10*p)
+         E10 = p[0]/D[0]
+         E0 = E10 * (np.cosh(10*p[0]) + b[0]/p[0]*np.sinh(10*p[0]))
+@@ -135,7 +135,7 @@
+ 
+ 
+ def bound(d):
+-    """等先验、共同已知协方差，90% 平均覆盖。"""
++    """Equal priors, known common covariance and 90% mean coverage."""
+     return GAP * max(0, NORMAL.cdf(Q - d) - ALPHA)
+ 
+ 
+@@ -151,7 +151,7 @@
+     for cut in CUTS:
+         for name, keep in MASKS.items():
+             yield name, (np.arange(len(PERIODS))[:, None] < cut) & keep
+-    # 同样补十个站×周期。基线是外侧十站，最长 1.778 s。
++    # Add ten site-period observations to an outer ten-site baseline ending at 1.778 s.
+     keep = (np.arange(len(PERIODS))[:, None] < 14) & MASKS["omit_center"]
+     keep[9:14, abs(STATIONS) == 1] = True
+     assert keep.sum() == 150
+@@ -159,7 +159,7 @@
+ 
+ 
+ def whiten(z, keep, noise):
+-    """先选出实际观测，再对白化协方差做 Cholesky。"""
++    """Subset the observations first; use Cholesky factorization for whitening."""
+     gamma, tau = NOISE[noise]
+     T, X = np.nonzero(keep)
+     y = z[:, keep, :].copy()
+@@ -174,7 +174,7 @@
+ 
+ 
+ def common_components(z, keep):
+-    """矩形测网且静态位移为零，分解各周期各通道的跨站均值和站间偏差。"""
++    """Split the station mean and deviations at each channel and period, with no static shift."""
+     if not np.array_equal(keep, keep.any(axis=1)[:, None] & keep.any(axis=0)):
+         return "", ""
+     data = (z[0] - z[1])[keep].reshape(-1, int(keep.any(axis=0).sum()), 2)
+@@ -190,7 +190,7 @@
+     d = float(np.linalg.norm(diff))
+     e = float(np.linalg.norm(diff - refdiff))
+     e0, e1 = (float(np.linalg.norm(v)) for v in y - yref)
+-    # 两次正演差的变化量不是连续解的误差上界。
++    # The change in response differences is not an error bound for the continuous solution.
+     assert abs(d - np.linalg.norm(refdiff)) <= e + 1e-10
+     return [d, 0.5 * math.erfc(d / math.sqrt(8)), bound(d), e0, e1, e]
+ 
+@@ -239,6 +239,6 @@
+ 
+ 
+ if __name__ == "__main__":
+-    main()
+-
+-
++    main()
++
++
+--- a/pilot/tm_fv.py
++++ b/pilot/tm_fv.py
+@@ -1,4 +1,4 @@
+-"""独立的二维 TM 有限体积计算。仅需 NumPy 和 SciPy，输出 tm_fv.csv。"""
++"""Independent 2-D finite-volume TM calculation with NumPy and SciPy. Writes tm_fv.csv."""
+ import csv
+ import os
+ from pathlib import Path
+@@ -18,13 +18,13 @@
+ 
+ 
+ def mesh(m, L, B):
+-    """非均匀网格，物性突变处为单元面，尖角附近加密。长度均为 km。"""
++    """Nonuniform grid in km with interfaces at cell faces and refinement near corners."""
+     def segment(a, b, n):
+         u = np.arange(n*m)/(n*m)
+         return a + (b-a) * u*u*(3-2*u)
+ 
+     def tail(a, b):
+-        # 随边界外推保留内部网格，末尾单元过短时合并。
++        # Keep the interior grid as boundaries move out; merge short terminal cells.
+         x = a + .35*np.expm1(np.arange(0, 10*m*8)/(8*m))
+         x = x[x < b]
+         if b-x[-1] < .4*(x[-1]-x[-2]):
+@@ -32,7 +32,7 @@
+         return np.r_[x, b]
+ 
+     x = np.r_[segment(0, 1, 8), segment(1, 6, 24), segment(6, 7, 8), tail(7, L)]
+-    # 近地表几何加密，兼顾最短周期 0.001 s。
++    # Geometric refinement near the surface resolves the 0.001 s period.
+     top = .05*np.expm1(np.arange(32*m)*np.log(61)/(32*m))
+     u = np.arange(36*m)/(36*m)
+     z = np.r_[top, 3+7*u*(2-u), segment(10, 11, 8), segment(11, 14, 20),
+@@ -54,7 +54,7 @@
+ 
+ 
+ def solve(x, z, name, T):
+-    """单元中心两点通量，各内边仅组装一次，底部使用垂直衰减阻抗。"""
++    """Cell-centred two-point flux: assemble each interior face once and use a decaying impedance at depth."""
+     rho = material(x, z, name)
+     dx, dz = np.diff(x), np.diff(z)[:, None]
+     nx = dx.size
+@@ -81,7 +81,7 @@
+ 
+ 
+ def reference(name, T):
+-    """一维解析层状解，SI 单位。"""
++    """Analytic 1-D layered solution in SI units."""
+     a = 2j*np.pi*MU/T
+     Z = np.sqrt(a*300.)
+     for rho, t in [(1. if name == "layer" else 300., 5000.), (100., 10000.)]:
+@@ -92,7 +92,7 @@
+ 
+ 
+ def distance(v, both=False):
+-    """半域白化差数组 (T,x,通道)，镜像后按 12 站的协方差计算。"""
++    """Half-domain whitened differences (period, x, channel); reflect for the 12-site covariance."""
+     if not both:
+         return np.sqrt(2*np.sum(v**2))
+     nt, nx, _ = v.shape
+@@ -107,7 +107,7 @@
+ def run(m, L, B, periods):
+     x, z = mesh(m, L, B)
+     rows, contrasts = [], []
+-    # 狭长二维网格做一维基准，使用同一组深度层。
++    # Use a narrow 2-D mesh with the same depth layers for the 1-D benchmark.
+     for T in periods:
+         err1 = max(np.max(abs((solve(np.arange(0., 15., 2.), z, k, T)[0]-reference(k, T))/SIG))
+                    for k in ("layer", "background"))

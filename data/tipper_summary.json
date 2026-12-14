@@ -1,0 +1,2280 @@
+{
+  "schema": "tipper-1",
+  "bounds_rows": 675,
+  "validation_rows": 56,
+  "data_dictionary": {
+    "reference": "17 periods; fine TE (te_check) and TM (tm_fine); cover 100 ohm m.",
+    "dimensions": "Tzy, Ex, Hy, Hz: [model, period, station]; y adds [Re, Im].",
+    "transfer": "exp(+i omega t), z down. Hy=-d_z Ex/(i omega mu0); Hz=d_x Ex/(i omega mu0); Tzy=Hz/Hy. Derivatives km^-1 converted to m^-1.",
+    "fields": "Unit electric incident amplitude as in forward_te; Tzy dimensionless. x denotes profile position in the stated transfer convention.",
+    "solver": "Cosine Galerkin TE on [0,96] km with analytic cover and air condition; 192/384 modes. TM uses the project's finite-volume grid.",
+    "cover_archive": "Tzy_cover, te_cover, tm_cover prepend [80,120] ohm m on the coarse grid. TM periods 0:9 were solved; 9:17 use cover_library.npz.",
+    "diagnostic_grids": "Rows [modes,cover]; center [grid,period,model]; one_d [grid,period,station]. Center is not a decision datum.",
+    "cases": {
+      "core/any": "48 open/main models, strict g=0 bridge at any depth.",
+      "core/basal": "48 models; only M013, M062, M111 are positive (controls.py).",
+      "complete/any": "147 models including core and 36 weak seams; positive iff g=0."
+    },
+    "noise": "Independent Gaussian sigma_ln_rho=0.05, sigma_phase_deg=1.5. One N(0,sigma_s^2) additive ln-rho offset per station and mode, shared over all periods; integrated out analytically. Independent sigma_T per real and imaginary magnetic component. No static shift in phase or Tzy.",
+    "cover": "80,100,120 ohm m are physical uniform covers, not electric shifts. Fixed-cover bounds condition on that value. Unknown pools all three as finite nuisance templates; names append @cover. Compare coarse to coarse.",
+    "stations_km": [
+      -11.0,
+      -9.0,
+      -7.0,
+      -5.0,
+      -3.0,
+      -1.0,
+      1.0,
+      3.0,
+      5.0,
+      7.0,
+      9.0,
+      11.0
+    ],
+    "periods_s": [
+      0.001,
+      0.0017782794100389228,
+      0.0031622776601683794,
+      0.005623413251903491,
+      0.01,
+      0.01778279410038923,
+      0.03162277660168379,
+      0.05623413251903491,
+      0.1,
+      0.1778279410038923,
+      0.31622776601683794,
+      0.5623413251903491,
+      1.0,
+      1.7782794100389228,
+      3.1622776601683795,
+      5.623413251903491,
+      10.0
+    ],
+    "sigma_T": [
+      0.02,
+      0.03,
+      0.05
+    ],
+    "sigma_s": [
+      0.0,
+      0.1,
+      0.2
+    ],
+    "rows": "One row per grid/cover, target, sigma_s, sigma_T, mode. No-Tipper rows repeat over sigma_T; Tipper-only rows repeat over sigma_s.",
+    "decision": "D: minimum opposite-label Mahalanobis distance. lower=pair_lower=Phi(-D/2). open_id/connected_id denote negative/positive for the target. i is the singleton opposite j,k. best_three_upper bounds the maximum three-template minimax error, not the full-library risk. audit_three_* uses the fixed M103/M099/M111 support on each fixed-cover core/any row.",
+    "minimax": "Minimax interval = max(pair, Bayes lower) to the best achieved upper from a linear separator, resistivity-group rule, or cover assignment. Only tight intervals identify the full-library risk numerically. A positive cover_bonus protects the cover with the largest conditional upper in the nearest-template log score.",
+    "units": "Risks are probabilities. Gain = Joint minus Joint+Tipper, in percentage points (pp). Pair/three gains compare the corresponding subproblems; only minimax_gain_interval_pp brackets the full-risk gain.",
+    "quadrature": "256-node Hermite initialization, bounded composite Gauss-Legendre risk integration plus independent adaptive quadrature. All 12 fine core joint conditions also use a 200,000-midpoint audit replay. Prior fitting does not replace risk integration. Error allowance is not directed rounding."
+  },
+  "headline_core_any_sigma_T_002": {
+    "TE only": {
+      "D": 0.043262911432591075,
+      "pair_lower": 0.49137097068244123,
+      "three_bayes": 0.49502770300276255,
+      "minimax_lower": 0.4950277029921941,
+      "minimax_upper": 0.49919035498434594
+    },
+    "TM only": {
+      "D": 1.1475199268733354,
+      "pair_lower": 0.28306512243069104,
+      "three_bayes": 0.2913065477665111,
+      "minimax_lower": 0.29130654775594267,
+      "minimax_upper": 0.30555488021034694
+    },
+    "Tipper only": {
+      "D": 0.0112188885772113,
+      "pair_lower": 0.4977621672396157,
+      "three_bayes": 0.4986609689870616,
+      "minimax_lower": 0.49866096897649315,
+      "minimax_upper": 0.49988895191221994
+    },
+    "TE + TM (Joint)": {
+      "D": 3.4466651591355664,
+      "pair_lower": 0.04241419968691827,
+      "three_bayes": 0.04566333474604636,
+      "minimax_lower": 0.04566333473547793,
+      "minimax_upper": 0.04566333475661492
+    },
+    "TE + TM + Tipper": {
+      "D": 3.4500976811840682,
+      "pair_lower": 0.04225933553597713,
+      "three_bayes": 0.04554860611908126,
+      "minimax_lower": 0.04554860610851282,
+      "minimax_upper": 0.04554860612964992
+    }
+  },
+  "fine_joint_comparisons": [
+    {
+      "grid": "fine",
+      "cover_ohm_m": 100.0,
+      "library": "core",
+      "target": "any",
+      "sigma_s": 0.0,
+      "sigma_T": 0.02,
+      "joint": {
+        "pair": [
+          "M103",
+          "M099"
+        ],
+        "D": 3.4466651591355664,
+        "pair_lower": 0.04241419968691827,
+        "support": [
+          "M103",
+          "M099",
+          "M111"
+        ],
+        "three_bayes": 0.04566333474604636,
+        "three_lower": 0.04566333473547793,
+        "minimax_interval": [
+          0.04566333473547793,
+          0.04566333475661492
+        ]
+      },
+      "joint_tipper": {
+        "pair": [
+          "M103",
+          "M099"
+        ],
+        "D": 3.4500976811840682,
+        "pair_lower": 0.04225933553597713,
+        "support": [
+          "M103",
+          "M099",
+          "M111"
+        ],
+        "three_bayes": 0.04554860611908126,
+        "three_lower": 0.04554860610851282,
+        "minimax_interval": [
+          0.04554860610851282,
+          0.04554860612964992
+        ]
+      },
+      "pair_gain_pp": 0.015486415094113914,
+      "three_gain_pp": 0.011472862696510627,
+      "minimax_gain_interval_pp": [
+        0.011472860582800726,
+        0.01147286481021012
+      ],
+      "shift_penalty_joint_pp": 0.0,
+      "additional_gain_vs_unshifted_pp": 0.0,
+      "gain_as_percent_of_shift_penalty": null
+    },
+    {
+      "grid": "fine",
+      "cover_ohm_m": 100.0,
+      "library": "core",
+      "target": "any",
+      "sigma_s": 0.0,
+      "sigma_T": 0.03,
+      "joint": {
+        "pair": [
+          "M103",
+          "M099"
+        ],
+        "D": 3.4466651591355664,
+        "pair_lower": 0.04241419968691827,
+        "support": [
+          "M103",
+          "M099",
+          "M111"
+        ],
+        "three_bayes": 0.04566333474604636,
+        "three_lower": 0.04566333473547793,
+        "minimax_interval": [
+          0.04566333473547793,
+          0.04566333475661492
+        ]
+      },
+      "joint_tipper": {
+        "pair": [
+          "M103",
+          "M099"
+        ],
+        "D": 3.4481911463329715,
+        "pair_lower": 0.04234529556177495,
+        "support": [
+          "M103",
+          "M099",
+          "M111"
+        ],
+        "three_bayes": 0.04561228058103711,
+        "three_lower": 0.04561228057046868,
+        "minimax_interval": [
+          0.04561228057046868,
+          0.04561228059160581
+        ]
+      },
+      "pair_gain_pp": 0.006890412514332089,
+      "three_gain_pp": 0.0051054165009251085,
+      "minimax_gain_interval_pp": [
+        0.0051054143872117375,
+        0.005105418614624602
+      ],
+      "shift_penalty_joint_pp": 0.0,
+      "additional_gain_vs_unshifted_pp": 0.0,
+      "gain_as_percent_of_shift_penalty": null
+    },
+    {
+      "grid": "fine",
+      "cover_ohm_m": 100.0,
+      "library": "core",
+      "target": "any",
+      "sigma_s": 0.0,
+      "sigma_T": 0.05,
+      "joint": {
+        "pair": [
+          "M103",
+          "M099"
+        ],
+        "D": 3.4466651591355664,
+        "pair_lower": 0.04241419968691827,
+        "support": [
+          "M103",
+          "M099",
+          "M111"
+        ],
+        "three_bayes": 0.04566333474604636,
+        "three_lower": 0.04566333473547793,
+        "minimax_interval": [
+          0.04566333473547793,
+          0.04566333475661492
+        ]
+      },
+      "joint_tipper": {
+        "pair": [
+          "M103",
+          "M099"
+        ],
+        "D": 3.4472145923456865,
+        "pair_lower": 0.04238938024736994,
+        "support": [
+          "M103",
+          "M099",
+          "M111"
+        ],
+        "three_bayes": 0.045644943477065714,
+        "three_lower": 0.04564494346649728,
+        "minimax_interval": [
+          0.04564494346649728,
+          0.04564494348763446
+        ]
+      },
+      "pair_gain_pp": 0.00248194395483306,
+      "three_gain_pp": 0.00183912689806498,
+      "minimax_gain_interval_pp": [
+        0.0018391247843467518,
+        0.0018391290117644732
+      ],
+      "shift_penalty_joint_pp": 0.0,
+      "additional_gain_vs_unshifted_pp": 0.0,
+      "gain_as_percent_of_shift_penalty": null
+    },
+    {
+      "grid": "fine",
+      "cover_ohm_m": 100.0,
+      "library": "core",
+      "target": "any",
+      "sigma_s": 0.1,
+      "sigma_T": 0.02,
+      "joint": {
+        "pair": [
+          "M103",
+          "M099"
+        ],
+        "D": 3.4366883268712654,
+        "pair_lower": 0.04286692921544554,
+        "support": [
+          "M103",
+          "M099",
+          "M111"
+        ],
+        "three_bayes": 0.04616548555286634,
+        "three_lower": 0.04616548554229791,
+        "minimax_interval": [
+          0.04616548554229791,
+          0.04616548556343483
+        ]
+      },
+      "joint_tipper": {
+        "pair": [
+          "M103",
+          "M099"
+        ],
+        "D": 3.440130803700043,
+        "pair_lower": 0.04271027694908384,
+        "support": [
+          "M103",
+          "M099",
+          "M111"
+        ],
+        "three_bayes": 0.04605170139226346,
+        "three_lower": 0.04605170138169502,
+        "minimax_interval": [
+          0.04605170138169502,
+          0.046051701402831956
+        ]
+      },
+      "pair_gain_pp": 0.01566522663617037,
+      "three_gain_pp": 0.011378416060288388,
+      "minimax_gain_interval_pp": [
+        0.01137841394659514,
+        0.011378418173980942
+      ],
+      "shift_penalty_joint_pp": 0.05021508068199787,
+      "additional_gain_vs_unshifted_pp": -9.444663622223959e-05,
+      "gain_as_percent_of_shift_penalty": 22.659360307206587
+    },
+    {
+      "grid": "fine",
+      "cover_ohm_m": 100.0,
+      "library": "core",
+      "target": "any",
+      "sigma_s": 0.1,
+      "sigma_T": 0.03,
+      "joint": {
+        "pair": [
+          "M103",
+          "M099"
+        ],
+        "D": 3.4366883268712654,
+        "pair_lower": 0.04286692921544554,
+        "support": [
+          "M103",
+          "M099",
+          "M111"
+        ],
+        "three_bayes": 0.04616548555286634,
+        "three_lower": 0.04616548554229791,
+        "minimax_interval": [
+          0.04616548554229791,
+          0.04616548556343483
+        ]
+      },
+      "joint_tipper": {
+        "pair": [
+          "M103",
+          "M099"
+        ],
+        "D": 3.4382187420964523,
+        "pair_lower": 0.04279722938742984,
+        "support": [
+          "M103",
+          "M099",
+          "M111"
+        ],
+        "three_bayes": 0.046114850887950386,
+        "three_lower": 0.04611485087738195,
+        "minimax_interval": [
+          0.04611485087738195,
+          0.04611485089851888
+        ]
+      },
+      "pair_gain_pp": 0.006969982801570407,
+      "three_gain_pp": 0.005063466491595642,
+      "minimax_gain_interval_pp": [
+        0.0050634643779023936,
+        0.005063468605288196
+      ],
+      "shift_penalty_joint_pp": 0.05021508068199787,
+      "additional_gain_vs_unshifted_pp": -4.1950009329466686e-05,
+      "gain_as_percent_of_shift_penalty": 10.083557415075303
+    },
+    {
+      "grid": "fine",
+      "cover_ohm_m": 100.0,
+      "library": "core",
+      "target": "any",
+      "sigma_s": 0.1,
+      "sigma_T": 0.05,
+      "joint": {
+        "pair": [
+          "M103",
+          "M099"
+        ],
+        "D": 3.4366883268712654,
+        "pair_lower": 0.04286692921544554,
+        "support": [
+          "M103",
+          "M099",
+          "M111"
+        ],
+        "three_bayes": 0.04616548555286634,
+        "three_lower": 0.04616548554229791,
+        "minimax_interval": [
+          0.04616548554229791,
+          0.04616548556343483
+        ]
+      },
+      "joint_tipper": {
+        "pair": [
+          "M103",
+          "M099"
+        ],
+        "D": 3.437239354850816,
+        "pair_lower": 0.04284182314105532,
+        "support": [
+          "M103",
+          "M099",
+          "M111"
+        ],
+        "three_bayes": 0.04614724525249088,
+        "three_lower": 0.046147245241922444,
+        "minimax_interval": [
+          0.046147245241922444,
+          0.04614724526305937
+        ]
+      },
+      "pair_gain_pp": 0.0025106074390220112,
+      "three_gain_pp": 0.0018240300375463314,
+      "minimax_gain_interval_pp": [
+        0.001824027923853777,
+        0.0018240321512388857
+      ],
+      "shift_penalty_joint_pp": 0.05021508068199787,
+      "additional_gain_vs_unshifted_pp": -1.5096860518648558e-05,
+      "gain_as_percent_of_shift_penalty": 3.6324347442505394
+    },
+    {
+      "grid": "fine",
+      "cover_ohm_m": 100.0,
+      "library": "core",
+      "target": "any",
+      "sigma_s": 0.2,
+      "sigma_T": 0.02,
+      "joint": {
+        "pair": [
+          "M103",
+          "M099"
+        ],
+        "D": 3.436578530460005,
+        "pair_lower": 0.04287193320730257,
+        "support": [
+          "M103",
+          "M099",
+          "M111"
+        ],
+        "three_bayes": 0.046171004119529756,
+        "three_lower": 0.04617100410896132,
+        "minimax_interval": [
+          0.04617100410896132,
+          0.04617100413009825
+        ]
+      },
+      "joint_tipper": {
+        "pair": [
+          "M103",
+          "M099"
+        ],
+        "D": 3.4400211171635755,
+        "pair_lower": 0.0427152611624414,
+        "support": [
+          "M103",
+          "M099",
+          "M111"
+        ],
+        "three_bayes": 0.04605723136470819,
+        "three_lower": 0.046057231354139756,
+        "minimax_interval": [
+          0.046057231354139756,
+          0.04605723137527669
+        ]
+      },
+      "pair_gain_pp": 0.015667204486117386,
+      "three_gain_pp": 0.011377275482156446,
+      "minimax_gain_interval_pp": [
+        0.011377273368463198,
+        0.011377277595849694
+      ],
+      "shift_penalty_joint_pp": 0.05076693734833923,
+      "additional_gain_vs_unshifted_pp": -9.558721435418138e-05,
+      "gain_as_percent_of_shift_penalty": 22.410797413463897
+    },
+    {
+      "grid": "fine",
+      "cover_ohm_m": 100.0,
+      "library": "core",
+      "target": "any",
+      "sigma_s": 0.2,
+      "sigma_T": 0.03,
+      "joint": {
+        "pair": [
+          "M103",
+          "M099"
+        ],
+        "D": 3.436578530460005,
+        "pair_lower": 0.04287193320730257,
+        "support": [
+          "M103",
+          "M099",
+          "M111"
+        ],
+        "three_bayes": 0.046171004119529756,
+        "three_lower": 0.04617100410896132,
+        "minimax_interval": [
+          0.04617100410896132,
+          0.04617100413009825
+        ]
+      },
+      "joint_tipper": {
+        "pair": [
+          "M103",
+          "M099"
+        ],
+        "D": 3.438108994559181,
+        "pair_lower": 0.042802224577935054,
+        "support": [
+          "M103",
+          "M099",
+          "M111"
+        ],
+        "three_bayes": 0.04612037452114047,
+        "three_lower": 0.046120374510572035,
+        "minimax_interval": [
+          0.046120374510572035,
+          0.046120374531708946
+        ]
+      },
+      "pair_gain_pp": 0.006970862936751809,
+      "three_gain_pp": 0.005062959838928599,
+      "minimax_gain_interval_pp": [
+        0.0050629577252374325,
+        0.005062961952621847
+      ],
+      "shift_penalty_joint_pp": 0.05076693734833923,
+      "additional_gain_vs_unshifted_pp": -4.245666199650944e-05,
+      "gain_as_percent_of_shift_penalty": 9.972947164783472
+    },
+    {
+      "grid": "fine",
+      "cover_ohm_m": 100.0,
+      "library": "core",
+      "target": "any",
+      "sigma_s": 0.2,
+      "sigma_T": 0.05,
+      "joint": {
+        "pair": [
+          "M103",
+          "M099"
+        ],
+        "D": 3.436578530460005,
+        "pair_lower": 0.04287193320730257,
+        "support": [
+          "M103",
+          "M099",
+          "M111"
+        ],
+        "three_bayes": 0.046171004119529756,
+        "three_lower": 0.04617100410896132,
+        "minimax_interval": [
+          0.04617100410896132,
+          0.04617100413009825
+        ]
+      },
+      "joint_tipper": {
+        "pair": [
+          "M103",
+          "M099"
+        ],
+        "D": 3.437129576041713,
+        "pair_lower": 0.042846823962412225,
+        "support": [
+          "M103",
+          "M099",
+          "M111"
+        ],
+        "three_bayes": 0.04615276564256881,
+        "three_lower": 0.046152765632000374,
+        "minimax_interval": [
+          0.046152765632000374,
+          0.04615276565313732
+        ]
+      },
+      "pair_gain_pp": 0.002510924489034644,
+      "three_gain_pp": 0.0018238476960946715,
+      "minimax_gain_interval_pp": [
+        0.0018238455824000355,
+        0.0018238498097879197
+      ],
+      "shift_penalty_joint_pp": 0.05076693734833923,
+      "additional_gain_vs_unshifted_pp": -1.527920197030852e-05,
+      "gain_as_percent_of_shift_penalty": 3.5925895698223287
+    },
+    {
+      "grid": "fine",
+      "cover_ohm_m": 100.0,
+      "library": "core",
+      "target": "basal",
+      "sigma_s": 0.0,
+      "sigma_T": 0.02,
+      "joint": {
+        "pair": [
+          "M108",
+          "M111"
+        ],
+        "D": 1.3236757858986519,
+        "pair_lower": 0.2540375591996964,
+        "support": [
+          "M111",
+          "M106",
+          "M108"
+        ],
+        "three_bayes": 0.2547957018885778,
+        "three_lower": 0.2547957018780094,
+        "minimax_interval": [
+          0.2547957018780094,
+          0.39845026958670354
+        ]
+      },
+      "joint_tipper": {
+        "pair": [
+          "M108",
+          "M111"
+        ],
+        "D": 1.3239242591478722,
+        "pair_lower": 0.2539977461928476,
+        "support": [
+          "M111",
+          "M106",
+          "M108"
+        ],
+        "three_bayes": 0.2547555611863857,
+        "three_lower": 0.25475556117581727,
+        "minimax_interval": [
+          0.25475556117581727,
+          0.3971981088472173
+        ]
+      },
+      "pair_gain_pp": 0.003981300684879896,
+      "three_gain_pp": 0.004014070219210408,
+      "minimax_gain_interval_pp": [
+        0.0,
+        14.369470841088628
+      ]
+    },
+    {
+      "grid": "fine",
+      "cover_ohm_m": 100.0,
+      "library": "core",
+      "target": "basal",
+      "sigma_s": 0.0,
+      "sigma_T": 0.03,
+      "joint": {
+        "pair": [
+          "M108",
+          "M111"
+        ],
+        "D": 1.3236757858986519,
+        "pair_lower": 0.2540375591996964,
+        "support": [
+          "M111",
+          "M106",
+          "M108"
+        ],
+        "three_bayes": 0.2547957018885778,
+        "three_lower": 0.2547957018780094,
+        "minimax_interval": [
+          0.2547957018780094,
+          0.39845026958670354
+        ]
+      },
+      "joint_tipper": {
+        "pair": [
+          "M108",
+          "M111"
+        ],
+        "D": 1.3237862242116583,
+        "pair_lower": 0.2540198632032207,
+        "support": [
+          "M111",
+          "M106",
+          "M108"
+        ],
+        "three_bayes": 0.2547778602482656,
+        "three_lower": 0.25477786023769716,
+        "minimax_interval": [
+          0.25477786023769716,
+          0.39786331811611514
+        ]
+      },
+      "pair_gain_pp": 0.001769599647571951,
+      "three_gain_pp": 0.0017841640312210583,
+      "minimax_gain_interval_pp": [
+        0.0,
+        14.367240934900638
+      ]
+    },
+    {
+      "grid": "fine",
+      "cover_ohm_m": 100.0,
+      "library": "core",
+      "target": "basal",
+      "sigma_s": 0.0,
+      "sigma_T": 0.05,
+      "joint": {
+        "pair": [
+          "M108",
+          "M111"
+        ],
+        "D": 1.3236757858986519,
+        "pair_lower": 0.2540375591996964,
+        "support": [
+          "M111",
+          "M106",
+          "M108"
+        ],
+        "three_bayes": 0.2547957018885778,
+        "three_lower": 0.2547957018780094,
+        "minimax_interval": [
+          0.2547957018780094,
+          0.39845026958670354
+        ]
+      },
+      "joint_tipper": {
+        "pair": [
+          "M108",
+          "M111"
+        ],
+        "D": 1.3237155447527782,
+        "pair_lower": 0.2540311883963795,
+        "support": [
+          "M111",
+          "M106",
+          "M108"
+        ],
+        "three_bayes": 0.2547892786532105,
+        "three_lower": 0.25478927864264206,
+        "minimax_interval": [
+          0.25478927864264206,
+          0.39823286803859015
+        ]
+      },
+      "pair_gain_pp": 0.0006370803316890772,
+      "three_gain_pp": 0.0006423235367314373,
+      "minimax_gain_interval_pp": [
+        0.0,
+        14.366099094406149
+      ]
+    },
+    {
+      "grid": "fine",
+      "cover_ohm_m": 100.0,
+      "library": "core",
+      "target": "basal",
+      "sigma_s": 0.1,
+      "sigma_T": 0.02,
+      "joint": {
+        "pair": [
+          "M108",
+          "M111"
+        ],
+        "D": 1.3206716131425063,
+        "pair_lower": 0.25451917843893496,
+        "support": [
+          "M111",
+          "M106",
+          "M108"
+        ],
+        "three_bayes": 0.2553208830844547,
+        "three_lower": 0.2553208830738863,
+        "minimax_interval": [
+          0.2553208830738863,
+          0.40018222965232353
+        ]
+      },
+      "joint_tipper": {
+        "pair": [
+          "M108",
+          "M111"
+        ],
+        "D": 1.320920651495107,
+        "pair_lower": 0.2544792352409668,
+        "support": [
+          "M111",
+          "M106",
+          "M108"
+        ],
+        "three_bayes": 0.2552805958261555,
+        "three_lower": 0.25528059581558704,
+        "minimax_interval": [
+          0.25528059581558704,
+          0.39899816699586255
+        ]
+      },
+      "pair_gain_pp": 0.003994319796818413,
+      "three_gain_pp": 0.004028725829924307,
+      "minimax_gain_interval_pp": [
+        0.0,
+        14.490163383673648
+      ]
+    },
+    {
+      "grid": "fine",
+      "cover_ohm_m": 100.0,
+      "library": "core",
+      "target": "basal",
+      "sigma_s": 0.1,
+      "sigma_T": 0.03,
+      "joint": {
+        "pair": [
+          "M108",
+          "M111"
+        ],
+        "D": 1.3206716131425063,
+        "pair_lower": 0.25451917843893496,
+        "support": [
+          "M111",
+          "M106",
+          "M108"
+        ],
+        "three_bayes": 0.2553208830844547,
+        "three_lower": 0.2553208830738863,
+        "minimax_interval": [
+          0.2553208830738863,
+          0.40018222965232353
+        ]
+      },
+      "joint_tipper": {
+        "pair": [
+          "M108",
+          "M111"
+        ],
+        "D": 1.3207823026519454,
+        "pair_lower": 0.25450142457118585,
+        "support": [
+          "M111",
+          "M106",
+          "M108"
+        ],
+        "three_bayes": 0.25530297629931165,
+        "three_lower": 0.2553029762887432,
+        "minimax_interval": [
+          0.2553029762887432,
+          0.399626970136105
+        ]
+      },
+      "pair_gain_pp": 0.0017753867749104035,
+      "three_gain_pp": 0.0017906785143073645,
+      "minimax_gain_interval_pp": [
+        0.0,
+        14.487925336358032
+      ]
+    },
+    {
+      "grid": "fine",
+      "cover_ohm_m": 100.0,
+      "library": "core",
+      "target": "basal",
+      "sigma_s": 0.1,
+      "sigma_T": 0.05,
+      "joint": {
+        "pair": [
+          "M108",
+          "M111"
+        ],
+        "D": 1.3206716131425063,
+        "pair_lower": 0.25451917843893496,
+        "support": [
+          "M111",
+          "M106",
+          "M108"
+        ],
+        "three_bayes": 0.2553208830844547,
+        "three_lower": 0.2553208830738863,
+        "minimax_interval": [
+          0.2553208830738863,
+          0.40018222965232353
+        ]
+      },
+      "joint_tipper": {
+        "pair": [
+          "M108",
+          "M111"
+        ],
+        "D": 1.320711462434608,
+        "pair_lower": 0.25451278680038264,
+        "support": [
+          "M111",
+          "M106",
+          "M108"
+        ],
+        "three_bayes": 0.25531443639532875,
+        "three_lower": 0.2553144363847603,
+        "minimax_interval": [
+          0.2553144363847603,
+          0.39997651872010404
+        ]
+      },
+      "pair_gain_pp": 0.0006391638552316614,
+      "three_gain_pp": 0.0006446689125971794,
+      "minimax_gain_interval_pp": [
+        0.0,
+        14.486779326756322
+      ]
+    },
+    {
+      "grid": "fine",
+      "cover_ohm_m": 100.0,
+      "library": "core",
+      "target": "basal",
+      "sigma_s": 0.2,
+      "sigma_T": 0.02,
+      "joint": {
+        "pair": [
+          "M108",
+          "M111"
+        ],
+        "D": 1.3206385622937935,
+        "pair_lower": 0.25452447970302283,
+        "support": [
+          "M111",
+          "M106",
+          "M108"
+        ],
+        "three_bayes": 0.25532667617148996,
+        "three_lower": 0.25532667616092153,
+        "minimax_interval": [
+          0.25532667616092153,
+          0.40020168041435533
+        ]
+      },
+      "joint_tipper": {
+        "pair": [
+          "M108",
+          "M111"
+        ],
+        "D": 1.3208876068777564,
+        "pair_lower": 0.2544845350697269,
+        "support": [
+          "M111",
+          "M106",
+          "M108"
+        ],
+        "three_bayes": 0.25528638729321856,
+        "three_lower": 0.25528638728265013,
+        "minimax_interval": [
+          0.25528638728265013,
+          0.399018369672976
+        ]
+      },
+      "pair_gain_pp": 0.003994463329592968,
+      "three_gain_pp": 0.004028887827139949,
+      "minimax_gain_interval_pp": [
+        0.0,
+        14.49152931317052
+      ]
+    },
+    {
+      "grid": "fine",
+      "cover_ohm_m": 100.0,
+      "library": "core",
+      "target": "basal",
+      "sigma_s": 0.2,
+      "sigma_T": 0.03,
+      "joint": {
+        "pair": [
+          "M108",
+          "M111"
+        ],
+        "D": 1.3206385622937935,
+        "pair_lower": 0.25452447970302283,
+        "support": [
+          "M111",
+          "M106",
+          "M108"
+        ],
+        "three_bayes": 0.25532667617148996,
+        "three_lower": 0.25532667616092153,
+        "minimax_interval": [
+          0.25532667616092153,
+          0.40020168041435533
+        ]
+      },
+      "joint_tipper": {
+        "pair": [
+          "M108",
+          "M111"
+        ],
+        "D": 1.3207492545731618,
+        "pair_lower": 0.2545067251972558,
+        "support": [
+          "M111",
+          "M106",
+          "M108"
+        ],
+        "three_bayes": 0.25530876866626173,
+        "three_lower": 0.2553087686556933,
+        "minimax_interval": [
+          0.2553087686556933,
+          0.39964677095857665
+        ]
+      },
+      "pair_gain_pp": 0.0017754505767020312,
+      "three_gain_pp": 0.0017907505228231813,
+      "minimax_gain_interval_pp": [
+        0.0,
+        14.489291175866203
+      ]
+    },
+    {
+      "grid": "fine",
+      "cover_ohm_m": 100.0,
+      "library": "core",
+      "target": "basal",
+      "sigma_s": 0.2,
+      "sigma_T": 0.05,
+      "joint": {
+        "pair": [
+          "M108",
+          "M111"
+        ],
+        "D": 1.3206385622937935,
+        "pair_lower": 0.25452447970302283,
+        "support": [
+          "M111",
+          "M106",
+          "M108"
+        ],
+        "three_bayes": 0.25532667617148996,
+        "three_lower": 0.25532667616092153,
+        "minimax_interval": [
+          0.25532667616092153,
+          0.40020168041435533
+        ]
+      },
+      "joint_tipper": {
+        "pair": [
+          "M108",
+          "M111"
+        ],
+        "D": 1.3206784125831499,
+        "pair_lower": 0.2545180878347666,
+        "support": [
+          "M111",
+          "M106",
+          "M108"
+        ],
+        "three_bayes": 0.2553202292231156,
+        "three_lower": 0.25532022921254716,
+        "minimax_interval": [
+          0.25532022921254716,
+          0.3999960986395288
+        ]
+      },
+      "pair_gain_pp": 0.0006391868256239164,
+      "three_gain_pp": 0.0006446948374372319,
+      "minimax_gain_interval_pp": [
+        0.0,
+        14.488145120180818
+      ]
+    },
+    {
+      "grid": "fine",
+      "cover_ohm_m": 100.0,
+      "library": "complete",
+      "target": "any",
+      "sigma_s": 0.0,
+      "sigma_T": 0.02,
+      "joint": {
+        "pair": [
+          "M143",
+          "M111"
+        ],
+        "D": 0.15565244740669862,
+        "pair_lower": 0.46898314310569766,
+        "support": [
+          "M143",
+          "M111",
+          "M127"
+        ],
+        "three_bayes": 0.4739358775017873,
+        "three_lower": 0.47393587749121885,
+        "minimax_interval": [
+          0.47393587749121885,
+          0.4997665492991172
+        ]
+      },
+      "joint_tipper": {
+        "pair": [
+          "M143",
+          "M111"
+        ],
+        "D": 0.15662074530142767,
+        "pair_lower": 0.46879058331060347,
+        "support": [
+          "M143",
+          "M111",
+          "M127"
+        ],
+        "three_bayes": 0.4738709525830545,
+        "three_lower": 0.47387095257248607,
+        "minimax_interval": [
+          0.47387095257248607,
+          0.4997173377527469
+        ]
+      },
+      "pair_gain_pp": 0.019255979509419374,
+      "three_gain_pp": 0.006492491873277828,
+      "minimax_gain_interval_pp": [
+        0.0,
+        2.589559672663111
+      ]
+    },
+    {
+      "grid": "fine",
+      "cover_ohm_m": 100.0,
+      "library": "complete",
+      "target": "any",
+      "sigma_s": 0.0,
+      "sigma_T": 0.03,
+      "joint": {
+        "pair": [
+          "M143",
+          "M111"
+        ],
+        "D": 0.15565244740669862,
+        "pair_lower": 0.46898314310569766,
+        "support": [
+          "M143",
+          "M111",
+          "M127"
+        ],
+        "three_bayes": 0.4739358775017873,
+        "three_lower": 0.47393587749121885,
+        "minimax_interval": [
+          0.47393587749121885,
+          0.4997665492991172
+        ]
+      },
+      "joint_tipper": {
+        "pair": [
+          "M143",
+          "M111"
+        ],
+        "D": 0.15608354363878846,
+        "pair_lower": 0.4688974125956791,
+        "support": [
+          "M143",
+          "M111",
+          "M127"
+        ],
+        "three_bayes": 0.47390705924307713,
+        "three_lower": 0.4739070592325087,
+        "minimax_interval": [
+          0.4739070592325087,
+          0.49974046234978386
+        ]
+      },
+      "pair_gain_pp": 0.0085730510018589,
+      "three_gain_pp": 0.0028818258710150424,
+      "minimax_gain_interval_pp": [
+        0.0,
+        2.585949006660848
+      ]
+    },
+    {
+      "grid": "fine",
+      "cover_ohm_m": 100.0,
+      "library": "complete",
+      "target": "any",
+      "sigma_s": 0.0,
+      "sigma_T": 0.05,
+      "joint": {
+        "pair": [
+          "M143",
+          "M111"
+        ],
+        "D": 0.15565244740669862,
+        "pair_lower": 0.46898314310569766,
+        "support": [
+          "M143",
+          "M111",
+          "M127"
+        ],
+        "three_bayes": 0.4739358775017873,
+        "three_lower": 0.47393587749121885,
+        "minimax_interval": [
+          0.47393587749121885,
+          0.4997665492991172
+        ]
+      },
+      "joint_tipper": {
+        "pair": [
+          "M143",
+          "M111"
+        ],
+        "D": 0.15580777945824092,
+        "pair_lower": 0.4689522526303255,
+        "support": [
+          "M143",
+          "M111",
+          "M127"
+        ],
+        "three_bayes": 0.4739255096937332,
+        "three_lower": 0.47392550968316477,
+        "minimax_interval": [
+          0.47392550968316477,
+          0.499755668020139
+        ]
+      },
+      "pair_gain_pp": 0.0030890475372191695,
+      "three_gain_pp": 0.001036780805407922,
+      "minimax_gain_interval_pp": [
+        0.0,
+        2.584103961595241
+      ]
+    },
+    {
+      "grid": "fine",
+      "cover_ohm_m": 100.0,
+      "library": "complete",
+      "target": "any",
+      "sigma_s": 0.1,
+      "sigma_T": 0.02,
+      "joint": {
+        "pair": [
+          "M143",
+          "M111"
+        ],
+        "D": 0.15425444393726692,
+        "pair_lower": 0.4692611687483546,
+        "support": [
+          "M143",
+          "M111",
+          "M127"
+        ],
+        "three_bayes": 0.47406882140657847,
+        "three_lower": 0.47406882139601003,
+        "minimax_interval": [
+          0.47406882139601003,
+          0.4997690105532023
+        ]
+      },
+      "joint_tipper": {
+        "pair": [
+          "M143",
+          "M111"
+        ],
+        "D": 0.15523146249866687,
+        "pair_lower": 0.46906686420216787,
+        "support": [
+          "M143",
+          "M111",
+          "M127"
+        ],
+        "three_bayes": 0.4740039961555169,
+        "three_lower": 0.4740039961449485,
+        "minimax_interval": [
+          0.4740039961449485,
+          0.49971905818141343
+        ]
+      },
+      "pair_gain_pp": 0.019430454618674098,
+      "three_gain_pp": 0.0064825251061551015,
+      "minimax_gain_interval_pp": [
+        0.0,
+        2.5765014408253792
+      ]
+    },
+    {
+      "grid": "fine",
+      "cover_ohm_m": 100.0,
+      "library": "complete",
+      "target": "any",
+      "sigma_s": 0.1,
+      "sigma_T": 0.03,
+      "joint": {
+        "pair": [
+          "M143",
+          "M111"
+        ],
+        "D": 0.15425444393726692,
+        "pair_lower": 0.4692611687483546,
+        "support": [
+          "M143",
+          "M111",
+          "M127"
+        ],
+        "three_bayes": 0.47406882140657847,
+        "three_lower": 0.47406882139601003,
+        "minimax_interval": [
+          0.47406882139601003,
+          0.4997690105532023
+        ]
+      },
+      "joint_tipper": {
+        "pair": [
+          "M143",
+          "M111"
+        ],
+        "D": 0.154689436244179,
+        "pair_lower": 0.4691746587554292,
+        "support": [
+          "M143",
+          "M111",
+          "M127"
+        ],
+        "three_bayes": 0.4740400444161697,
+        "three_lower": 0.47404004440560127,
+        "minimax_interval": [
+          0.47404004440560127,
+          0.49974253146845904
+        ]
+      },
+      "pair_gain_pp": 0.008650999292542094,
+      "three_gain_pp": 0.0028776990408763137,
+      "minimax_gain_interval_pp": [
+        0.0,
+        2.5728966147601007
+      ]
+    },
+    {
+      "grid": "fine",
+      "cover_ohm_m": 100.0,
+      "library": "complete",
+      "target": "any",
+      "sigma_s": 0.1,
+      "sigma_T": 0.05,
+      "joint": {
+        "pair": [
+          "M143",
+          "M111"
+        ],
+        "D": 0.15425444393726692,
+        "pair_lower": 0.4692611687483546,
+        "support": [
+          "M143",
+          "M111",
+          "M127"
+        ],
+        "three_bayes": 0.47406882140657847,
+        "three_lower": 0.47406882139601003,
+        "minimax_interval": [
+          0.47406882139601003,
+          0.4997690105532023
+        ]
+      },
+      "joint_tipper": {
+        "pair": [
+          "M143",
+          "M111"
+        ],
+        "D": 0.15441118233602186,
+        "pair_lower": 0.46922999690831363,
+        "support": [
+          "M143",
+          "M111",
+          "M127"
+        ],
+        "three_bayes": 0.4740584678774455,
+        "three_lower": 0.47405846786687705,
+        "minimax_interval": [
+          0.47405846786687705,
+          0.49975796340231826
+        ]
+      },
+      "pair_gain_pp": 0.0031171840040977727,
+      "three_gain_pp": 0.0010353529132978156,
+      "minimax_gain_interval_pp": [
+        0.0,
+        2.571054268632522
+      ]
+    },
+    {
+      "grid": "fine",
+      "cover_ohm_m": 100.0,
+      "library": "complete",
+      "target": "any",
+      "sigma_s": 0.2,
+      "sigma_T": 0.02,
+      "joint": {
+        "pair": [
+          "M143",
+          "M111"
+        ],
+        "D": 0.15423901087400652,
+        "pair_lower": 0.4692642380573476,
+        "support": [
+          "M143",
+          "M111",
+          "M127"
+        ],
+        "three_bayes": 0.4740702841789562,
+        "three_lower": 0.47407028416838776,
+        "minimax_interval": [
+          0.47407028416838776,
+          0.4997690382011968
+        ]
+      },
+      "joint_tipper": {
+        "pair": [
+          "M143",
+          "M111"
+        ],
+        "D": 0.15521612657991274,
+        "pair_lower": 0.4690699140759015,
+        "support": [
+          "M143",
+          "M111",
+          "M127"
+        ],
+        "three_bayes": 0.4740054598257699,
+        "three_lower": 0.4740054598152015,
+        "minimax_interval": [
+          0.4740054598152015,
+          0.49971907761400375
+        ]
+      },
+      "pair_gain_pp": 0.019432398144614282,
+      "three_gain_pp": 0.006482435318627688,
+      "minimax_gain_interval_pp": [
+        0.0,
+        2.57635783859953
+      ]
+    },
+    {
+      "grid": "fine",
+      "cover_ohm_m": 100.0,
+      "library": "complete",
+      "target": "any",
+      "sigma_s": 0.2,
+      "sigma_T": 0.03,
+      "joint": {
+        "pair": [
+          "M143",
+          "M111"
+        ],
+        "D": 0.15423901087400652,
+        "pair_lower": 0.4692642380573476,
+        "support": [
+          "M143",
+          "M111",
+          "M127"
+        ],
+        "three_bayes": 0.4740702841789562,
+        "three_lower": 0.47407028416838776,
+        "minimax_interval": [
+          0.47407028416838776,
+          0.4997690382011968
+        ]
+      },
+      "joint_tipper": {
+        "pair": [
+          "M143",
+          "M111"
+        ],
+        "D": 0.1546740465835765,
+        "pair_lower": 0.4691777193811396,
+        "support": [
+          "M143",
+          "M111",
+          "M127"
+        ],
+        "three_bayes": 0.474041507551669,
+        "three_lower": 0.4740415075411006,
+        "minimax_interval": [
+          0.4740415075411006,
+          0.49974255482640206
+        ]
+      },
+      "pair_gain_pp": 0.00865186762080139,
+      "three_gain_pp": 0.0028776627287174783,
+      "minimax_gain_interval_pp": [
+        0.0,
+        2.5727530660096196
+      ]
+    },
+    {
+      "grid": "fine",
+      "cover_ohm_m": 100.0,
+      "library": "complete",
+      "target": "any",
+      "sigma_s": 0.2,
+      "sigma_T": 0.05,
+      "joint": {
+        "pair": [
+          "M143",
+          "M111"
+        ],
+        "D": 0.15423901087400652,
+        "pair_lower": 0.4692642380573476,
+        "support": [
+          "M143",
+          "M111",
+          "M127"
+        ],
+        "three_bayes": 0.4740702841789562,
+        "three_lower": 0.47407028416838776,
+        "minimax_interval": [
+          0.47407028416838776,
+          0.4997690382011968
+        ]
+      },
+      "joint_tipper": {
+        "pair": [
+          "M143",
+          "M111"
+        ],
+        "D": 0.15439576493999005,
+        "pair_lower": 0.46923306308288454,
+        "support": [
+          "M143",
+          "M111",
+          "M127"
+        ],
+        "three_bayes": 0.4740599307736943,
+        "three_lower": 0.47405993076312586,
+        "minimax_interval": [
+          0.47405993076312586,
+          0.49975798940035504
+        ]
+      },
+      "pair_gain_pp": 0.003117497446308848,
+      "three_gain_pp": 0.0010353405261898097,
+      "minimax_gain_interval_pp": [
+        0.0,
+        2.570910743807092
+      ]
+    }
+  ],
+  "coarse_core_cover_comparisons_sigma_T_002": [
+    {
+      "grid": "coarse",
+      "cover_ohm_m": 80.0,
+      "library": "core",
+      "target": "any",
+      "sigma_s": 0.0,
+      "sigma_T": 0.02,
+      "joint": {
+        "pair": [
+          "M103",
+          "M099"
+        ],
+        "D": 2.8899218126526653,
+        "pair_lower": 0.07423443342049342,
+        "support": [
+          "M103",
+          "M099",
+          "M111"
+        ],
+        "three_bayes": 0.07593558524101508,
+        "three_lower": 0.07593558523044665,
+        "minimax_interval": [
+          0.07593558523044665,
+          0.07593558525158435
+        ]
+      },
+      "joint_tipper": {
+        "pair": [
+          "M103",
+          "M099"
+        ],
+        "D": 2.8927990428150023,
+        "pair_lower": 0.07403258801177957,
+        "support": [
+          "M103",
+          "M099",
+          "M111"
+        ],
+        "three_bayes": 0.07576943693239564,
+        "three_lower": 0.07576943692182721,
+        "minimax_interval": [
+          0.07576943692182721,
+          0.07576943694296422
+        ]
+      },
+      "pair_gain_pp": 0.02018454087138466,
+      "three_gain_pp": 0.01661483086194404,
+      "minimax_gain_interval_pp": [
+        0.01661482874824316,
+        0.01661483297571431
+      ],
+      "shift_penalty_joint_pp": 0.0,
+      "additional_gain_vs_unshifted_pp": 0.0,
+      "gain_as_percent_of_shift_penalty": null
+    },
+    {
+      "grid": "coarse",
+      "cover_ohm_m": 80.0,
+      "library": "core",
+      "target": "any",
+      "sigma_s": 0.1,
+      "sigma_T": 0.02,
+      "joint": {
+        "pair": [
+          "M103",
+          "M099"
+        ],
+        "D": 2.888372655275836,
+        "pair_lower": 0.07434328488916465,
+        "support": [
+          "M103",
+          "M099",
+          "M111"
+        ],
+        "three_bayes": 0.0762040477433895,
+        "three_lower": 0.07620404773282106,
+        "minimax_interval": [
+          0.07620404773282106,
+          0.07620404775396224
+        ]
+      },
+      "joint_tipper": {
+        "pair": [
+          "M103",
+          "M099"
+        ],
+        "D": 2.8912514270832466,
+        "pair_lower": 0.07414110523031187,
+        "support": [
+          "M103",
+          "M099",
+          "M111"
+        ],
+        "three_bayes": 0.07604125536243372,
+        "three_lower": 0.07604125535186529,
+        "minimax_interval": [
+          0.07604125535186529,
+          0.07604125537300271
+        ]
+      },
+      "pair_gain_pp": 0.020217965885278855,
+      "three_gain_pp": 0.016279238095577575,
+      "minimax_gain_interval_pp": [
+        0.01627923598183506,
+        0.01627924020969479
+      ],
+      "shift_penalty_joint_pp": 0.026846250237441693,
+      "additional_gain_vs_unshifted_pp": -0.00033559276636646596,
+      "gain_as_percent_of_shift_penalty": 60.63877804757027
+    },
+    {
+      "grid": "coarse",
+      "cover_ohm_m": 80.0,
+      "library": "core",
+      "target": "any",
+      "sigma_s": 0.2,
+      "sigma_T": 0.02,
+      "joint": {
+        "pair": [
+          "M103",
+          "M099"
+        ],
+        "D": 2.8883556269529342,
+        "pair_lower": 0.07434448206028085,
+        "support": [
+          "M103",
+          "M099",
+          "M111"
+        ],
+        "three_bayes": 0.07620709241933042,
+        "three_lower": 0.07620709240876199,
+        "minimax_interval": [
+          0.07620709240876199,
+          0.07620709242990323
+        ]
+      },
+      "joint_tipper": {
+        "pair": [
+          "M103",
+          "M099"
+        ],
+        "D": 2.8912344157152674,
+        "pair_lower": 0.07414229872463184,
+        "support": [
+          "M103",
+          "M099",
+          "M111"
+        ],
+        "three_bayes": 0.07604433914879279,
+        "three_lower": 0.07604433913822435,
+        "minimax_interval": [
+          0.07604433913822435,
+          0.07604433915936175
+        ]
+      },
+      "pair_gain_pp": 0.020218333564901714,
+      "three_gain_pp": 0.016275327053763555,
+      "minimax_gain_interval_pp": [
+        0.016275324940023816,
+        0.01627532916788771
+      ],
+      "shift_penalty_joint_pp": 0.027150717831533888,
+      "additional_gain_vs_unshifted_pp": -0.00033950380818048576,
+      "gain_as_percent_of_shift_penalty": 59.94437110189685
+    },
+    {
+      "grid": "coarse",
+      "cover_ohm_m": 100.0,
+      "library": "core",
+      "target": "any",
+      "sigma_s": 0.0,
+      "sigma_T": 0.02,
+      "joint": {
+        "pair": [
+          "M103",
+          "M099"
+        ],
+        "D": 3.4292014664395216,
+        "pair_lower": 0.043209227115377474,
+        "support": [
+          "M103",
+          "M099",
+          "M111"
+        ],
+        "three_bayes": 0.04649228260828426,
+        "three_lower": 0.046492282597715824,
+        "minimax_interval": [
+          0.046492282597715824,
+          0.046492282618852875
+        ]
+      },
+      "joint_tipper": {
+        "pair": [
+          "M103",
+          "M099"
+        ],
+        "D": 3.432650871226004,
+        "pair_lower": 0.04305124770673016,
+        "support": [
+          "M103",
+          "M099",
+          "M111"
+        ],
+        "three_bayes": 0.04637508829157509,
+        "three_lower": 0.04637508828100666,
+        "minimax_interval": [
+          0.04637508828100666,
+          0.04637508830214364
+        ]
+      },
+      "pair_gain_pp": 0.015797940864731297,
+      "three_gain_pp": 0.011719431670916686,
+      "minimax_gain_interval_pp": [
+        0.01171942955721858,
+        0.01171943378462173
+      ],
+      "shift_penalty_joint_pp": 0.0,
+      "additional_gain_vs_unshifted_pp": 0.0,
+      "gain_as_percent_of_shift_penalty": null
+    },
+    {
+      "grid": "coarse",
+      "cover_ohm_m": 100.0,
+      "library": "core",
+      "target": "any",
+      "sigma_s": 0.1,
+      "sigma_T": 0.02,
+      "joint": {
+        "pair": [
+          "M103",
+          "M099"
+        ],
+        "D": 3.419258755798677,
+        "pair_lower": 0.04366721478250424,
+        "support": [
+          "M103",
+          "M099",
+          "M111"
+        ],
+        "three_bayes": 0.04700168307159329,
+        "three_lower": 0.047001683061024854,
+        "minimax_interval": [
+          0.047001683061024854,
+          0.047001683082161794
+        ]
+      },
+      "joint_tipper": {
+        "pair": [
+          "M103",
+          "M099"
+        ],
+        "D": 3.4227181808328297,
+        "pair_lower": 0.0435074221475842,
+        "support": [
+          "M103",
+          "M099",
+          "M111"
+        ],
+        "three_bayes": 0.04688546388655102,
+        "three_lower": 0.04688546387598259,
+        "minimax_interval": [
+          0.04688546387598259,
+          0.04688546389711953
+        ]
+      },
+      "pair_gain_pp": 0.015979263492003903,
+      "three_gain_pp": 0.011621918504226697,
+      "minimax_gain_interval_pp": [
+        0.011621916390532755,
+        0.011621920617920639
+      ],
+      "shift_penalty_joint_pp": 0.050940046330903016,
+      "additional_gain_vs_unshifted_pp": -9.751316668998866e-05,
+      "gain_as_percent_of_shift_penalty": 22.81489582622583
+    },
+    {
+      "grid": "coarse",
+      "cover_ohm_m": 100.0,
+      "library": "core",
+      "target": "any",
+      "sigma_s": 0.2,
+      "sigma_T": 0.02,
+      "joint": {
+        "pair": [
+          "M103",
+          "M099"
+        ],
+        "D": 3.419149334634409,
+        "pair_lower": 0.043672276718801584,
+        "support": [
+          "M103",
+          "M099",
+          "M111"
+        ],
+        "three_bayes": 0.04700728168983019,
+        "three_lower": 0.047007281679261756,
+        "minimax_interval": [
+          0.047007281679261756,
+          0.04700728170039868
+        ]
+      },
+      "joint_tipper": {
+        "pair": [
+          "M103",
+          "M099"
+        ],
+        "D": 3.4226088702667443,
+        "pair_lower": 0.043512464028178814,
+        "support": [
+          "M103",
+          "M099",
+          "M111"
+        ],
+        "three_bayes": 0.046891074274155745,
+        "three_lower": 0.04689107426358731,
+        "minimax_interval": [
+          0.04689107426358731,
+          0.04689107428472426
+        ]
+      },
+      "pair_gain_pp": 0.015981269062276954,
+      "three_gain_pp": 0.011620741567444637,
+      "minimax_gain_interval_pp": [
+        0.011620739453749307,
+        0.011620743681137191
+      ],
+      "shift_penalty_joint_pp": 0.05149990815459318,
+      "additional_gain_vs_unshifted_pp": -9.869010347204887e-05,
+      "gain_as_percent_of_shift_penalty": 22.56458697472105
+    },
+    {
+      "grid": "coarse",
+      "cover_ohm_m": 120.0,
+      "library": "core",
+      "target": "any",
+      "sigma_s": 0.0,
+      "sigma_T": 0.02,
+      "joint": {
+        "pair": [
+          "M106",
+          "M111"
+        ],
+        "D": 3.8223372010681627,
+        "pair_lower": 0.027991458801191086,
+        "support": [
+          "M103",
+          "M099",
+          "M111"
+        ],
+        "three_bayes": 0.030949359712071203,
+        "three_lower": 0.03094935970150277,
+        "minimax_interval": [
+          0.03094935970150277,
+          0.030949359722640325
+        ]
+      },
+      "joint_tipper": {
+        "pair": [
+          "M106",
+          "M111"
+        ],
+        "D": 3.8226143741478613,
+        "pair_lower": 0.0279825580000146,
+        "support": [
+          "M103",
+          "M099",
+          "M111"
+        ],
+        "three_bayes": 0.030867243550088207,
+        "three_lower": 0.03086724353951977,
+        "minimax_interval": [
+          0.03086724353951977,
+          0.030867243560657648
+        ]
+      },
+      "pair_gain_pp": 0.0008900801176485451,
+      "three_gain_pp": 0.00821161619829966,
+      "minimax_gain_interval_pp": [
+        0.008211614084512042,
+        0.008211618312055358
+      ],
+      "shift_penalty_joint_pp": 0.0,
+      "additional_gain_vs_unshifted_pp": 0.0,
+      "gain_as_percent_of_shift_penalty": null
+    },
+    {
+      "grid": "coarse",
+      "cover_ohm_m": 120.0,
+      "library": "core",
+      "target": "any",
+      "sigma_s": 0.1,
+      "sigma_T": 0.02,
+      "joint": {
+        "pair": [
+          "M106",
+          "M111"
+        ],
+        "D": 3.8117973525504376,
+        "pair_lower": 0.028331676420431908,
+        "support": [
+          "M103",
+          "M099",
+          "M111"
+        ],
+        "three_bayes": 0.03155255639134922,
+        "three_lower": 0.031552556380780784,
+        "minimax_interval": [
+          0.031552556380780784,
+          0.03155255640191801
+        ]
+      },
+      "joint_tipper": {
+        "pair": [
+          "M106",
+          "M111"
+        ],
+        "D": 3.81207529197454,
+        "pair_lower": 0.028322660786591014,
+        "support": [
+          "M103",
+          "M099",
+          "M111"
+        ],
+        "three_bayes": 0.03146950966850137,
+        "three_lower": 0.03146950965793294,
+        "minimax_interval": [
+          0.03146950965793294,
+          0.031469509679070355
+        ]
+      },
+      "pair_gain_pp": 0.0009015633840894072,
+      "three_gain_pp": 0.008304672284784737,
+      "minimax_gain_interval_pp": [
+        0.008304670171042916,
+        0.008304674398507128
+      ],
+      "shift_penalty_joint_pp": 0.06031966792780161,
+      "additional_gain_vs_unshifted_pp": 9.305608648507713e-05,
+      "gain_as_percent_of_shift_penalty": 13.767768573800579
+    },
+    {
+      "grid": "coarse",
+      "cover_ohm_m": 120.0,
+      "library": "core",
+      "target": "any",
+      "sigma_s": 0.2,
+      "sigma_T": 0.02,
+      "joint": {
+        "pair": [
+          "M106",
+          "M111"
+        ],
+        "D": 3.8116813681465835,
+        "pair_lower": 0.02833543935980529,
+        "support": [
+          "M103",
+          "M099",
+          "M111"
+        ],
+        "three_bayes": 0.03155919644670676,
+        "three_lower": 0.031559196436138325,
+        "minimax_interval": [
+          0.031559196436138325,
+          0.031559196457275604
+        ]
+      },
+      "joint_tipper": {
+        "pair": [
+          "M106",
+          "M111"
+        ],
+        "D": 3.8119593160273975,
+        "pair_lower": 0.028326422455107077,
+        "support": [
+          "M103",
+          "M099",
+          "M111"
+        ],
+        "three_bayes": 0.031476139826973865,
+        "three_lower": 0.03147613981640543,
+        "minimax_interval": [
+          0.03147613981640543,
+          0.031476139837542785
+        ]
+      },
+      "pair_gain_pp": 0.0009016904698212758,
+      "three_gain_pp": 0.008305661973289497,
+      "minimax_gain_interval_pp": [
+        0.008305659859553921,
+        0.00830566408701744
+      ],
+      "shift_penalty_joint_pp": 0.06098367346355563,
+      "additional_gain_vs_unshifted_pp": 9.404577498983713e-05,
+      "gain_as_percent_of_shift_penalty": 13.61948453015549
+    },
+    {
+      "grid": "coarse",
+      "cover_ohm_m": "unknown",
+      "library": "core",
+      "target": "any",
+      "sigma_s": 0.0,
+      "sigma_T": 0.02,
+      "joint": {
+        "pair": [
+          "M103@80",
+          "M099@80"
+        ],
+        "D": 2.8899218126526653,
+        "pair_lower": 0.07423443342049342,
+        "support": [
+          "M103@80",
+          "M099@80",
+          "M111@80"
+        ],
+        "three_bayes": 0.07593558524101508,
+        "three_lower": 0.07593558523044665,
+        "minimax_interval": [
+          0.07593558523044665,
+          0.07593558526158435
+        ]
+      },
+      "joint_tipper": {
+        "pair": [
+          "M103@80",
+          "M099@80"
+        ],
+        "D": 2.8927990428150023,
+        "pair_lower": 0.07403258801177957,
+        "support": [
+          "M103@80",
+          "M099@80",
+          "M111@80"
+        ],
+        "three_bayes": 0.07576943693239564,
+        "three_lower": 0.07576943692182721,
+        "minimax_interval": [
+          0.07576943692182721,
+          0.07576943695296422
+        ]
+      },
+      "pair_gain_pp": 0.02018454087138466,
+      "three_gain_pp": 0.01661483086194404,
+      "minimax_gain_interval_pp": [
+        0.016614827748243077,
+        0.016614833975714394
+      ],
+      "shift_penalty_joint_pp": 0.0,
+      "additional_gain_vs_unshifted_pp": 0.0,
+      "gain_as_percent_of_shift_penalty": null
+    },
+    {
+      "grid": "coarse",
+      "cover_ohm_m": "unknown",
+      "library": "core",
+      "target": "any",
+      "sigma_s": 0.1,
+      "sigma_T": 0.02,
+      "joint": {
+        "pair": [
+          "M103@80",
+          "M099@80"
+        ],
+        "D": 2.888372655275836,
+        "pair_lower": 0.07434328488916465,
+        "support": [
+          "M103@80",
+          "M099@80",
+          "M111@80"
+        ],
+        "three_bayes": 0.0762040477433895,
+        "three_lower": 0.07620404773282106,
+        "minimax_interval": [
+          0.07620404773282106,
+          0.07620404776396224
+        ]
+      },
+      "joint_tipper": {
+        "pair": [
+          "M103@80",
+          "M099@80"
+        ],
+        "D": 2.8912514270832466,
+        "pair_lower": 0.07414110523031187,
+        "support": [
+          "M103@80",
+          "M099@80",
+          "M111@80"
+        ],
+        "three_bayes": 0.07604125536243372,
+        "three_lower": 0.07604125535186529,
+        "minimax_interval": [
+          0.07604125535186529,
+          0.07604125538300271
+        ]
+      },
+      "pair_gain_pp": 0.020217965885278855,
+      "three_gain_pp": 0.016279238095577575,
+      "minimax_gain_interval_pp": [
+        0.016279234981834978,
+        0.016279241209694872
+      ],
+      "shift_penalty_joint_pp": 0.026846250237441693,
+      "additional_gain_vs_unshifted_pp": -0.00033559276636646596,
+      "gain_as_percent_of_shift_penalty": 60.63877804757027
+    },
+    {
+      "grid": "coarse",
+      "cover_ohm_m": "unknown",
+      "library": "core",
+      "target": "any",
+      "sigma_s": 0.2,
+      "sigma_T": 0.02,
+      "joint": {
+        "pair": [
+          "M103@80",
+          "M099@80"
+        ],
+        "D": 2.8883556269529342,
+        "pair_lower": 0.07434448206028085,
+        "support": [
+          "M103@80",
+          "M099@80",
+          "M111@80"
+        ],
+        "three_bayes": 0.07620709241933042,
+        "three_lower": 0.07620709240876199,
+        "minimax_interval": [
+          0.07620709240876199,
+          0.07620709272285266
+        ]
+      },
+      "joint_tipper": {
+        "pair": [
+          "M103@80",
+          "M099@80"
+        ],
+        "D": 2.8912344157152674,
+        "pair_lower": 0.07414229872463184,
+        "support": [
+          "M103@80",
+          "M099@80",
+          "M111@80"
+        ],
+        "three_bayes": 0.07604433914879279,
+        "three_lower": 0.07604433913822435,
+        "minimax_interval": [
+          0.07604433913822435,
+          0.07604433917694223
+        ]
+      },
+      "pair_gain_pp": 0.020218333564901714,
+      "three_gain_pp": 0.016275327053763555,
+      "minimax_gain_interval_pp": [
+        0.016275323181975943,
+        0.01627535846283057
+      ],
+      "shift_penalty_joint_pp": 0.027150717831533888,
+      "additional_gain_vs_unshifted_pp": -0.00033950380818048576,
+      "gain_as_percent_of_shift_penalty": 59.94437110189685
+    }
+  ],
+  "checks": {
+    "all_passed": true,
+    "maxima": {
+      "layered_1D_max_abs_Tzy": 0.0,
+      "layered_1D_max_relative_Z_error": 4.498416954749199e-16,
+      "antisymmetry_max_abs_sum": 0.0,
+      "center_max_abs_Tzy": 0.0,
+      "TE_Z_vs_solver_max_abs_logrho_or_deg": 7.105427357601002e-14,
+      "finite_difference_Tzy_max_abs_error": 8.329081353600993e-12,
+      "TE_vs_reference_max_abs_logrho_or_deg": 0.0,
+      "cover_TM_max_relative_residual": 4.5910798372481753e-14,
+      "magnetic_ratio_max_abs_error": 0.0,
+      "saved_fields_vs_te_check": 6.394884621840902e-14,
+      "mesh_max_abs_delta_Tzy": 2.8116246562848817e-06,
+      "mesh_max_full_vector_L2_over_sigma": 0.0004742371566441628,
+      "mesh_contrast_L2_over_sigma": 3.2196662426490995e-05,
+      "whitening_vs_decision_max_abs_D": 3.2807090377673376e-14,
+      "whitening_vs_Cholesky_max_abs_D": 9.869882688917642e-14,
+      "decision_and_controls_max_abs_D_or_risk": 8.881784197001252e-15,
+      "audit_core_rule_max_abs_bayes_or_prior": 2.7755575615628914e-16,
+      "audit_200k_midpoint_max_abs_bayes_delta": 9.922618282587337e-16,
+      "audit_200k_midpoint_max_support_risk_spread": 1.915134717478395e-15,
+      "three_point_independent_quad_max_difference": 4.9182879990894435e-14,
+      "three_point_max_risk_spread": 4.807765296988009e-12,
+      "best_three_point_max_bracket": 2.3084062439338027e-11,
+      "fixed_cover_core_joint_max_minimax_bracket": 2.1141241535183042e-11,
+      "unknown_cover_core_joint_max_minimax_bracket": 3.14090670139322e-10,
+      "static_shift_tipper_invariance": 0.0,
+      "max_information_monotonicity_violation": 0.0,
+      "max_unknown_cover_nesting_violation": 0.0
+    },
+    "peak_abs_Tzy": 0.12721235482237797,
+    "peak_model": "M025",
+    "peak_period_s": 10.0,
+    "peak_station_km": -11.0,
+    "max_mesh_delta_over_sigma_min": 0.0001405812328142441,
+    "max_fixed_core_joint_width": 2.1141241535183042e-11,
+    "max_unknown_cover_core_joint_width": 3.14090670139322e-10,
+    "integration_limit": 10.0,
+    "legendre_order": 24,
+    "roundoff_pad": 1e-11
+  },
+  "provenance": {
+    "python": "3.13.12",
+    "numpy": "2.3.5",
+    "scipy": "1.16.3",
+    "env": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "NUMBA_NUM_THREADS": "1",
+      "SOURCE_DATE_EPOCH": "0"
+    },
+    "input_sha256": {
+      "design.py": "34e5c3fea8546ad8696829a14ac3f0dd278a0cbe3fd767bfcfc0a0736ac5cd1f",
+      "forward_te.py": "5ff73a8bfb9544e0d0497ebb1b957d6fee05324606dc143e63941afa9feba0b6",
+      "forward_tm.py": "2385c4794e5f8c1ca1f832d4de24f32eedc248b4c979f60de850ac7363be757b",
+      "pilot/mt2d_pair.py": "77fa8f09e48252ebd45253e96509ecdfca1904db3085041d6c0568e87858acfb",
+      "pilot/tm_fv.py": "b55f8cb6518b63839287537f52466382547bec3894f05903f3fda3aaef830c94",
+      "data/models.csv": "7182894612b33e5c268944dff7107b4c1d3446595d8e63e887730db8d25d594b",
+      "data/te.npz": "ecc2c621f4b7a58c617a6625c7b5fbf908cd3dbf5c2ebea572db6c4a0aa69469",
+      "data/te_check.npz": "3ee285b6d81c3322990335a67bdd255ebd65c856998b6a0f5dbe697dab538add",
+      "data/tm.npz": "33b32a3673cd46d6a23439d66093ef6e6cd09da50d6d4dd76f636d672cc43412",
+      "data/tm_fine.npz": "cee17e059c13e03c7e6be6104e562765ea4a793bfcef1c2298c074f00c351fac",
+      "data/cover_library.npz": "ba1e5ab263fbbd7c31128a83824c7966533dadd3c445805b3a88f1cd673ad27e",
+      "decision.py": "196f3094acf9d16b951c600535479d12ad950f2043f81b47a5c727fba6d8d776",
+      "audit_core_rule.py": "7f59d6355ae69133a4eab553f12d5dbbbbcbf3fbfa9a61636fcf4b2702b841ed",
+      "controls.py": "b2126d3c65b8b5efa332d99b5ca406204e7106479c3f84d3f7b96b16a875955e",
+      "data/bounds.csv": "5b385e8e10bedad810d55ee330fb0e4490a8134c4d9bf0949d420f330ecf1eb5",
+      "data/controls.csv": "34a4dfb90090880f9c3c17d7f7d51ddaa4b107b347f06646359d0da171f65d30",
+      "data/audit_core_rule.csv": "77c70d35ba7c0942734c356680d3c29a9cdedff5dd4f898567e010c6dde85c85"
+    },
+    "sha256": {
+      "tipper_analysis.py": "7677fc158415d476a15e39ba99bc6ff66fd73bb1b6200fc5e1b181515b71cd7d",
+      "tipper_responses.npz": "93d79f4090aff3262c40651ec66a91f0900edf796599039e74c11a1ef014e106",
+      "tipper_validation.csv": "fa76f056b4ab8abc125678f1e9e8317539af2ec039daaecf86c2f532a8887d7c",
+      "tipper_bounds.csv": "fe1053f572f70ec49e04bcded3d8697d57da5f09371b84596daa0274a6947f4f"
+    }
+  }
+}

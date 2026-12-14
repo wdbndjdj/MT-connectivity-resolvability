@@ -1,0 +1,59 @@
+% Shared single-column review typography. Both documents compile independently.
+\usepackage[a4paper,inner=27mm,outer=24mm,top=23mm,bottom=25mm,footskip=13mm]{geometry}
+\usepackage[fleqn]{amsmath}
+\setlength{\mathindent}{0pt}
+\usepackage{amssymb,graphicx,booktabs,array,xcolor}
+\usepackage[round,authoryear]{natbib}
+\usepackage{setspace}
+\usepackage{lineno}
+\usepackage[unicode,hidelinks,pdfencoding=auto]{hyperref}
+\hypersetup{pdfauthor={Hanlin Wu},pdftitle={\doctitle}}
+\urlstyle{same}
+\frenchspacing
+\bibpunct{(}{)}{;}{a}{}{,}
+\renewcommand{\bibsection}{\section*{References}}
+\setlength{\bibsep}{5pt plus 1pt}
+\renewcommand{\bibfont}{\normalfont\normalsize\raggedright\interlinepenalty=10000}
+\setlength{\bibhang}{1.5em}
+\newcommand{\paperdoi}[1]{\href{https://doi.org/#1}{\mbox{doi:\nolinkurl{#1}}}}
+\newcommand{\ohm}{\ensuremath{\Omega\,\mathrm{m}}}
+\newcommand{\Rstar}{R^{\star}}
+\newcommand{\pr}{\mathbb{P}}
+\newcommand{\N}{\mathcal{N}}
+\newcommand{\sref}[1]{Text~S1, Section~S#1}
+\newcommand{\fig}[4]{%
+  \begin{figure}[!htbp]
+    \centering\includegraphics[width=#1\linewidth]{figures/#2.pdf}
+    \caption{#3}\label{fig:#2}
+    \par\smallskip\raggedright\textbf{Alt text:} #4\par
+  \end{figure}}
+\newcommand{\reviewtitle}[1]{{\raggedright
+  \setlength{\parindent}{0pt}\setstretch{1.12}
+  \fontsize{19}{23}\selectfont\bfseries #1\par}\medskip
+  \input{authorship.tex}\medskip}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{2.8em}
+\setlength{\linenumbersep}{11pt}
+\renewcommand{\linenumberfont}{\normalfont\sffamily\scriptsize\color[gray]{.4}}
+\setlength{\textfloatsep}{15pt plus 3pt minus 3pt}
+\setlength{\intextsep}{14pt plus 3pt minus 2pt}
+\setlength{\floatsep}{16pt plus 3pt minus 2pt}
+\setlength{\abovecaptionskip}{8pt}
+\setlength{\belowcaptionskip}{2pt}
+\setlength{\jot}{4pt}
+\renewcommand{\arraystretch}{1.23}
+\renewcommand{\topfraction}{.93}
+\renewcommand{\bottomfraction}{.87}
+\renewcommand{\textfraction}{.055}
+\renewcommand{\floatpagefraction}{.66}
+\setcounter{topnumber}{2}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{3}
+\setcounter{secnumdepth}{2}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=9500
+\raggedbottom
+\pagestyle{plain}
+\doublespacing

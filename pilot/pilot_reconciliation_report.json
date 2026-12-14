@@ -1,0 +1,120 @@
+{
+  "checks": {
+    "distributed_inputs": 17,
+    "forward_reverse_byte_replay": true,
+    "npz_generation_manifest_consistent": true,
+    "r2_pilots_match_gji_bytes": true,
+    "source_inputs": 17,
+    "translated_inputs": [
+      "pilot/mt2d_pair.py",
+      "pilot/tm_fv.py"
+    ],
+    "unexplained_hash_mismatches": 0
+  },
+  "comparison": "SHA-256 of exact bytes. Compare ast.dump(include_attributes=False) after removing only leading module/class/function docstrings. Also compare token types and spellings after newline normalization, omitting comments and masking only those docstring tokens.",
+  "distributed_roots": [
+    "final_release/github_repo",
+    "final_release/Data_S1.zip"
+  ],
+  "finding": "The recorded inputs match MT-connectivity-GJI and MT-connectivity-R2. The English public pilots match Data_S1.zip and github_repo. Docstrings change raw ASTs; comments and line endings do not change executable logic.",
+  "generating_input_sha256": {
+    "audit_core_rule.py": "7f59d6355ae69133a4eab553f12d5dbbbbcbf3fbfa9a61636fcf4b2702b841ed",
+    "controls.py": "b2126d3c65b8b5efa332d99b5ca406204e7106479c3f84d3f7b96b16a875955e",
+    "data/audit_core_rule.csv": "77c70d35ba7c0942734c356680d3c29a9cdedff5dd4f898567e010c6dde85c85",
+    "data/bounds.csv": "5b385e8e10bedad810d55ee330fb0e4490a8134c4d9bf0949d420f330ecf1eb5",
+    "data/controls.csv": "34a4dfb90090880f9c3c17d7f7d51ddaa4b107b347f06646359d0da171f65d30",
+    "data/cover_library.npz": "ba1e5ab263fbbd7c31128a83824c7966533dadd3c445805b3a88f1cd673ad27e",
+    "data/models.csv": "7182894612b33e5c268944dff7107b4c1d3446595d8e63e887730db8d25d594b",
+    "data/te.npz": "ecc2c621f4b7a58c617a6625c7b5fbf908cd3dbf5c2ebea572db6c4a0aa69469",
+    "data/te_check.npz": "3ee285b6d81c3322990335a67bdd255ebd65c856998b6a0f5dbe697dab538add",
+    "data/tm.npz": "33b32a3673cd46d6a23439d66093ef6e6cd09da50d6d4dd76f636d672cc43412",
+    "data/tm_fine.npz": "cee17e059c13e03c7e6be6104e562765ea4a793bfcef1c2298c074f00c351fac",
+    "decision.py": "196f3094acf9d16b951c600535479d12ad950f2043f81b47a5c727fba6d8d776",
+    "design.py": "34e5c3fea8546ad8696829a14ac3f0dd278a0cbe3fd767bfcfc0a0736ac5cd1f",
+    "forward_te.py": "5ff73a8bfb9544e0d0497ebb1b957d6fee05324606dc143e63941afa9feba0b6",
+    "forward_tm.py": "2385c4794e5f8c1ca1f832d4de24f32eedc248b4c979f60de850ac7363be757b",
+    "pilot/mt2d_pair.py": "77fa8f09e48252ebd45253e96509ecdfca1904db3085041d6c0568e87858acfb",
+    "pilot/tm_fv.py": "b55f8cb6518b63839287537f52466382547bec3894f05903f3fda3aaef830c94"
+  },
+  "generating_pilot_roots": [
+    "MT-connectivity-GJI",
+    "MT-connectivity-R2"
+  ],
+  "patch": {
+    "bytes": 9544,
+    "direction": "generating -> distributed",
+    "encoding": "utf-8",
+    "filename": "pilot_comments_diff.patch",
+    "sha256": "f4abfd4f988aa29b86c919a2c53010b6a7597b5b3b49a9a96b9602b5e8685e5f",
+    "unified_diff": "--- a/pilot/mt2d_pair.py\n+++ b/pilot/mt2d_pair.py\n@@ -1,7 +1,7 @@\n-\"\"\"有限宽导体的二维 MT (TE) 二点试算。Python 3.9+ 和 NumPy。\n-\n-在脚本目录运行 python -B mt2d_pair.py，写入同目录 mt2d_pair.csv。\n-详见 ../notes/mt2d.md。长度用 km，阻抗用 Ω，电导率用 S/m。\n+\"\"\"Two-model 2-D MT (TE) test for a finite-width conductor. Python 3.9+ and NumPy.\n+\n+Run python -B mt2d_pair.py here to write mt2d_pair.csv alongside the script.\n+Lengths in km, impedance in ohms and conductivity in S/m.\n \"\"\"\n import csv\n from functools import lru_cache\n@@ -11,17 +11,17 @@\n from statistics import NormalDist\n import time\n \n-# 许多中等规模的复矩阵分解，避免多线程启动成本。\n+# Avoid thread startup costs for repeated medium-sized complex factorizations.\n for key in (\"OPENBLAS_NUM_THREADS\", \"MKL_NUM_THREADS\", \"OMP_NUM_THREADS\"):\n     os.environ[key] = \"1\"\n import numpy as np\n \n MU = math.pi * 4e-7\n RHO = (1.0, 4.0)\n-SCALES = np.array([0.05, 1.5])   # ln rho_a 和相位角（度）的标准差\n+SCALES = np.array([0.05, 1.5])   # Standard deviations of log apparent resistivity and phase (degrees).\n STATIONS = np.arange(-11, 12, 2, dtype=float)\n PERIODS = 10.0 ** (np.arange(-12, 5) / 4)\n-CUTS = [12, 13, 14, 15, 16, 17]  # 周期数，前 16 个周期删去末 4 个即 12\n+CUTS = [12, 13, 14, 15, 16, 17]  # Retained periods: dropping four of the first 16 leaves 12.\n MASKS = {\n     \"all\": np.ones(len(STATIONS), dtype=bool),\n     \"omit_center\": abs(STATIONS) > 1,\n@@ -38,13 +38,13 @@\n \n @lru_cache(maxsize=12)\n def geometry(L, n, w):\n-    \"\"\"半域 [0,L]，保留 n 个正交余弦基。w 为导体半宽度。\"\"\"\n+    \"\"\"Half-domain [0,L], n orthogonal cosine modes, conductor half-width w.\"\"\"\n     assert 0 <= w <= L and L >= max(abs(STATIONS))\n     m = np.arange(n)\n     k = math.pi * m / L\n     c = np.full(n, math.sqrt(2.0))\n     c[0] = 1.0\n-    # 在 [0,w] 上精确积分 phi_i phi_j / L，避免边界像素化。\n+    # Integrate phi_i phi_j / L exactly on [0,w] to avoid pixelating the boundary.\n     frac = w / L\n     gram = 0.5 * frac * c[:, None] * c * (\n         np.sinc(frac * (m[:, None] - m)) + np.sinc(frac * (m[:, None] + m)))\n@@ -53,23 +53,23 @@\n \n \n def response(T, rho, L, n, w):\n-    \"\"\"按层匹配 E_y 和 q=-dE_y/dz。空气与底部半空间解析消去。\"\"\"\n+    \"\"\"Match E_y and q=-dE_y/dz by layer; eliminate air and the lower half-space analytically.\"\"\"\n     k, gram, phi = geometry(L, n, w)\n     a = 1j * (2 * math.pi * MU * 1e6 / T)\n     p = np.sqrt(k ** 2 + a / 100)\n     b = np.sqrt(k ** 2 + a / 300)\n-    # 中层的 Galerkin 方程 E''=A E，衰减支 Re sqrt(lambda)>0。\n+    # Middle-layer Galerkin equation E''=A E; use the decaying branch with Re sqrt(lambda)>0.\n     A = np.diag(b ** 2) + a * (1 / rho - 1 / 300) * gram\n     lam, V = np.linalg.eig(A)\n     s = np.sqrt(lam)\n     t = np.exp(-5 * s)\n     vs = V * s\n     bv = b[:, None] * V\n-    # 中层底面上行振幅 v=R u，u 为中层顶面的下行振幅。\n+    # At the lower face, v=R u is upgoing; u is downgoing at the upper face.\n     R = np.linalg.solve(vs + bv, (vs - bv) * t)\n     M = V + (V * t) @ R\n     N = vs - (vs * t) @ R\n-    # 地表 q + k E = p0 e0。上层的上行波从 z=10 传回地表。\n+    # Surface condition q + k E = p0 e0. Propagate the upgoing wave from z=10 to the surface.\n     d = np.exp(-10 * p)\n     r = (p - k) / (p + k)\n     g = 1 + r * d ** 2\n@@ -87,7 +87,7 @@\n \n \n def layered_test():\n-    \"\"\"同一几何取满宽，和独立一维递推比较全部周期，两种电阻率。\"\"\"\n+    \"\"\"Fill the width and compare both resistivities with a 1-D recursion at all periods.\"\"\"\n     from mt_pair import forward\n     err = max(float(np.max(abs((response(T, rho, 48, 16, 48) -\n                                 np.array(forward(T, rho))) / SCALES)))\n@@ -98,10 +98,10 @@\n \n \n def born_test():\n-    \"\"\"有限宽弱扰动，独立 Green 恒等式检查非零波数的振幅和地表阻抗。\"\"\"\n+    \"\"\"Check nonzero wave numbers and surface impedance by a weak-contrast Green identity.\"\"\"\n     L, n, w = 48, 96, 6\n     k, _, phi = geometry(L, n, w)\n-    # 精确的矩形指示函数余弦系数。\n+    # Exact cosine coefficients of a rectangular indicator.\n     m = np.arange(n)\n     coeff = np.sqrt(2.) * w/L * np.sinc(m * w/L)\n     coeff[0] = w/L\n@@ -109,7 +109,7 @@\n     for T in (1., math.sqrt(10.), 10.):\n         a = 1j * 2 * math.pi * MU * 1e6 / T\n         p, b = (np.sqrt(k*k + a/rho) for rho in (100, 300))\n-        # 背景从 z=10 km 起全为 300 Ωm。h_k(10)=1, h'_k(10)=-b_k。\n+        # Background 300 ohm m below 10 km; h_k(10)=1, h'_k(10)=-b_k.\n         D = (p + k*b/p)*np.sinh(10*p) + (b+k)*np.cosh(10*p)\n         E10 = p[0]/D[0]\n         E0 = E10 * (np.cosh(10*p[0]) + b[0]/p[0]*np.sinh(10*p[0]))\n@@ -135,7 +135,7 @@\n \n \n def bound(d):\n-    \"\"\"等先验、共同已知协方差，90% 平均覆盖。\"\"\"\n+    \"\"\"Equal priors, known common covariance and 90% mean coverage.\"\"\"\n     return GAP * max(0, NORMAL.cdf(Q - d) - ALPHA)\n \n \n@@ -151,7 +151,7 @@\n     for cut in CUTS:\n         for name, keep in MASKS.items():\n             yield name, (np.arange(len(PERIODS))[:, None] < cut) & keep\n-    # 同样补十个站×周期。基线是外侧十站，最长 1.778 s。\n+    # Add ten site-period observations to an outer ten-site baseline ending at 1.778 s.\n     keep = (np.arange(len(PERIODS))[:, None] < 14) & MASKS[\"omit_center\"]\n     keep[9:14, abs(STATIONS) == 1] = True\n     assert keep.sum() == 150\n@@ -159,7 +159,7 @@\n \n \n def whiten(z, keep, noise):\n-    \"\"\"先选出实际观测，再对白化协方差做 Cholesky。\"\"\"\n+    \"\"\"Subset the observations first; use Cholesky factorization for whitening.\"\"\"\n     gamma, tau = NOISE[noise]\n     T, X = np.nonzero(keep)\n     y = z[:, keep, :].copy()\n@@ -174,7 +174,7 @@\n \n \n def common_components(z, keep):\n-    \"\"\"矩形测网且静态位移为零，分解各周期各通道的跨站均值和站间偏差。\"\"\"\n+    \"\"\"Split the station mean and deviations at each channel and period, with no static shift.\"\"\"\n     if not np.array_equal(keep, keep.any(axis=1)[:, None] & keep.any(axis=0)):\n         return \"\", \"\"\n     data = (z[0] - z[1])[keep].reshape(-1, int(keep.any(axis=0).sum()), 2)\n@@ -190,7 +190,7 @@\n     d = float(np.linalg.norm(diff))\n     e = float(np.linalg.norm(diff - refdiff))\n     e0, e1 = (float(np.linalg.norm(v)) for v in y - yref)\n-    # 两次正演差的变化量不是连续解的误差上界。\n+    # The change in response differences is not an error bound for the continuous solution.\n     assert abs(d - np.linalg.norm(refdiff)) <= e + 1e-10\n     return [d, 0.5 * math.erfc(d / math.sqrt(8)), bound(d), e0, e1, e]\n \n@@ -239,6 +239,6 @@\n \n \n if __name__ == \"__main__\":\n-    main()\r\n-\r\n-\r\n+    main()\n+\n+\n--- a/pilot/tm_fv.py\n+++ b/pilot/tm_fv.py\n@@ -1,4 +1,4 @@\n-\"\"\"独立的二维 TM 有限体积计算。仅需 NumPy 和 SciPy，输出 tm_fv.csv。\"\"\"\n+\"\"\"Independent 2-D finite-volume TM calculation with NumPy and SciPy. Writes tm_fv.csv.\"\"\"\n import csv\n import os\n from pathlib import Path\n@@ -18,13 +18,13 @@\n \n \n def mesh(m, L, B):\n-    \"\"\"非均匀网格，物性突变处为单元面，尖角附近加密。长度均为 km。\"\"\"\n+    \"\"\"Nonuniform grid in km with interfaces at cell faces and refinement near corners.\"\"\"\n     def segment(a, b, n):\n         u = np.arange(n*m)/(n*m)\n         return a + (b-a) * u*u*(3-2*u)\n \n     def tail(a, b):\n-        # 随边界外推保留内部网格，末尾单元过短时合并。\n+        # Keep the interior grid as boundaries move out; merge short terminal cells.\n         x = a + .35*np.expm1(np.arange(0, 10*m*8)/(8*m))\n         x = x[x < b]\n         if b-x[-1] < .4*(x[-1]-x[-2]):\n@@ -32,7 +32,7 @@\n         return np.r_[x, b]\n \n     x = np.r_[segment(0, 1, 8), segment(1, 6, 24), segment(6, 7, 8), tail(7, L)]\n-    # 近地表几何加密，兼顾最短周期 0.001 s。\n+    # Geometric refinement near the surface resolves the 0.001 s period.\n     top = .05*np.expm1(np.arange(32*m)*np.log(61)/(32*m))\n     u = np.arange(36*m)/(36*m)\n     z = np.r_[top, 3+7*u*(2-u), segment(10, 11, 8), segment(11, 14, 20),\n@@ -54,7 +54,7 @@\n \n \n def solve(x, z, name, T):\n-    \"\"\"单元中心两点通量，各内边仅组装一次，底部使用垂直衰减阻抗。\"\"\"\n+    \"\"\"Cell-centred two-point flux: assemble each interior face once and use a decaying impedance at depth.\"\"\"\n     rho = material(x, z, name)\n     dx, dz = np.diff(x), np.diff(z)[:, None]\n     nx = dx.size\n@@ -81,7 +81,7 @@\n \n \n def reference(name, T):\n-    \"\"\"一维解析层状解，SI 单位。\"\"\"\n+    \"\"\"Analytic 1-D layered solution in SI units.\"\"\"\n     a = 2j*np.pi*MU/T\n     Z = np.sqrt(a*300.)\n     for rho, t in [(1. if name == \"layer\" else 300., 5000.), (100., 10000.)]:\n@@ -92,7 +92,7 @@\n \n \n def distance(v, both=False):\n-    \"\"\"半域白化差数组 (T,x,通道)，镜像后按 12 站的协方差计算。\"\"\"\n+    \"\"\"Half-domain whitened differences (period, x, channel); reflect for the 12-site covariance.\"\"\"\n     if not both:\n         return np.sqrt(2*np.sum(v**2))\n     nt, nx, _ = v.shape\n@@ -107,7 +107,7 @@\n def run(m, L, B, periods):\n     x, z = mesh(m, L, B)\n     rows, contrasts = [], []\n-    # 狭长二维网格做一维基准，使用同一组深度层。\n+    # Use a narrow 2-D mesh with the same depth layers for the 1-D benchmark.\n     for T in periods:\n         err1 = max(np.max(abs((solve(np.arange(0., 15., 2.), z, k, T)[0]-reference(k, T))/SIG))\n                    for k in (\"layer\", \"background\"))\n"
+  },
+  "pilots": {
+    "pilot/mt2d_pair.py": {
+      "changed_comments": 11,
+      "changed_docstrings": 8,
+      "distributed_bytes": 9478,
+      "distributed_crlf_lines": 0,
+      "distributed_raw_ast_sha256": "dbdbe52eb919134e4a95d578d3b919fce1af9edb09158f1d1b0a150cc0a8dcbd",
+      "distributed_sha256": "908366c01c611fde5a24f4ca3126a9b7ba46268ae86519f4a55f603e0131b8c9",
+      "executable_ast_equal": true,
+      "executable_ast_sha256": "57edcb9739392b1373d7cb8f3ae595c8cd3b12fb0235322794f7d1c88862c280",
+      "executable_tokens_equal": true,
+      "generating_bytes": 9342,
+      "generating_crlf_lines": 3,
+      "generating_raw_ast_sha256": "67518ddef61aef6664fe644c6f356d86360e17c5759eb9a6cada8be077a0d537",
+      "generating_sha256": "77fa8f09e48252ebd45253e96509ecdfca1904db3085041d6c0568e87858acfb",
+      "raw_ast_equal": false
+    },
+    "pilot/tm_fv.py": {
+      "changed_comments": 3,
+      "changed_docstrings": 5,
+      "distributed_bytes": 6553,
+      "distributed_crlf_lines": 0,
+      "distributed_raw_ast_sha256": "d66f527e4c80eaa5bfa117d7265746b23fe4b88c5a94041a954ca8c04036165b",
+      "distributed_sha256": "1a70ec4d1080e82d60451ae99de795bba10a0e7c1d1828770a7e23c2f7415a0c",
+      "executable_ast_equal": true,
+      "executable_ast_sha256": "d78b6bb7ee6840f83cc9a296af8bea6f10f9ebbe386ab677a7b1feabb2d6506b",
+      "executable_tokens_equal": true,
+      "generating_bytes": 6499,
+      "generating_crlf_lines": 0,
+      "generating_raw_ast_sha256": "be0309c15099a641c4cd362f2962280c2f9b37bdaaba38ecb3d80fc2dfcbd4c8",
+      "generating_sha256": "b55f8cb6518b63839287537f52466382547bec3894f05903f3fda3aaef830c94",
+      "raw_ast_equal": false
+    }
+  },
+  "python": "3.13.12",
+  "responses": "MT-connectivity-GJI/data/tipper_responses.npz",
+  "responses_sha256": "93d79f4090aff3262c40651ec66a91f0900edf796599039e74c11a1ef014e106",
+  "schema": "pilot-reconciliation-1",
+  "stage_b": {
+    "instructions": "Merge only these additions into the public summary's provenance. Preserve input_sha256 and the embedded NPZ manifest as generation evidence. Check public bytes against distributed_input_sha256. Ship this report at package root and extract its patch there with --export-patch PACKAGE_ROOT. Reverse the patch in a separate copy for exact-source --reuse.",
+    "provenance_additions": {
+      "distributed_input_sha256": {
+        "audit_core_rule.py": "7f59d6355ae69133a4eab553f12d5dbbbbcbf3fbfa9a61636fcf4b2702b841ed",
+        "controls.py": "b2126d3c65b8b5efa332d99b5ca406204e7106479c3f84d3f7b96b16a875955e",
+        "data/audit_core_rule.csv": "77c70d35ba7c0942734c356680d3c29a9cdedff5dd4f898567e010c6dde85c85",
+        "data/bounds.csv": "5b385e8e10bedad810d55ee330fb0e4490a8134c4d9bf0949d420f330ecf1eb5",
+        "data/controls.csv": "34a4dfb90090880f9c3c17d7f7d51ddaa4b107b347f06646359d0da171f65d30",
+        "data/cover_library.npz": "ba1e5ab263fbbd7c31128a83824c7966533dadd3c445805b3a88f1cd673ad27e",
+        "data/models.csv": "7182894612b33e5c268944dff7107b4c1d3446595d8e63e887730db8d25d594b",
+        "data/te.npz": "ecc2c621f4b7a58c617a6625c7b5fbf908cd3dbf5c2ebea572db6c4a0aa69469",
+        "data/te_check.npz": "3ee285b6d81c3322990335a67bdd255ebd65c856998b6a0f5dbe697dab538add",
+        "data/tm.npz": "33b32a3673cd46d6a23439d66093ef6e6cd09da50d6d4dd76f636d672cc43412",
+        "data/tm_fine.npz": "cee17e059c13e03c7e6be6104e562765ea4a793bfcef1c2298c074f00c351fac",
+        "decision.py": "196f3094acf9d16b951c600535479d12ad950f2043f81b47a5c727fba6d8d776",
+        "design.py": "34e5c3fea8546ad8696829a14ac3f0dd278a0cbe3fd767bfcfc0a0736ac5cd1f",
+        "forward_te.py": "5ff73a8bfb9544e0d0497ebb1b957d6fee05324606dc143e63941afa9feba0b6",
+        "forward_tm.py": "2385c4794e5f8c1ca1f832d4de24f32eedc248b4c979f60de850ac7363be757b",
+        "pilot/mt2d_pair.py": "908366c01c611fde5a24f4ca3126a9b7ba46268ae86519f4a55f603e0131b8c9",
+        "pilot/tm_fv.py": "1a70ec4d1080e82d60451ae99de795bba10a0e7c1d1828770a7e23c2f7415a0c"
+      },
+      "pilot_reconciliation": {
+        "patch": "pilot_comments_diff.patch",
+        "patch_sha256": "f4abfd4f988aa29b86c919a2c53010b6a7597b5b3b49a9a96b9602b5e8685e5f",
+        "report": "pilot_reconciliation_report.json"
+      }
+    }
+  },
+  "summary": "MT-connectivity-GJI/data/tipper_summary.json",
+  "summary_before_merge_sha256": "5f4e0f06343dbe49b06f9a16cc68b1e4217b366eff4525e2f434b2dde6218173"
+}
