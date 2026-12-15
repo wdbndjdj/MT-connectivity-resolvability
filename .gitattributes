@@ -1,0 +1,16 @@
+# Enforce consistent line endings across Windows, macOS, and Linux.
+# Active source, TeX, Markdown, JSON, and verification files use LF.
+* text=auto eol=lf
+
+# Preserve binary archives and vector/raster artifacts verbatim.
+*.npz binary
+*.pdf binary
+*.png binary
+*.zip binary
+*.docx binary
+
+# Preserve frozen Wave 4 provenance-pinned files byte-for-byte verbatim so
+# cross-platform SHA-256 baseline checks match identically across OSes.
+data/*.csv -text
+forward_tm.py -text
+pilot/* -text

@@ -23,13 +23,14 @@ import numpy as np
 import scipy
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent.parent
-REPO = ROOT / "MT-connectivity-GJI"
+STANDALONE = (HERE.parent / "field_profile_demo.py").is_file()
+REPO = HERE.parent if STANDALONE else (HERE.parent.parent / "MT-connectivity-GJI")
+SHARDS = (HERE / "shards") if STANDALONE else HERE
 sys.path.insert(0, str(REPO))
 import field_profile_demo as fpd
 
-JSON_PATH = HERE / "uma_5pct.json"
-NPZ_PATH = HERE / "uma_5pct.npz"
+JSON_PATH = SHARDS / "uma_5pct.json"
+NPZ_PATH = SHARDS / "uma_5pct.npz"
 ARCHIVE_SHA = "802f2aeb64a65c3a7e8d6824f9cbd8f36a08cc2f840839951defdc44d957d7ec"
 ERR, CAP, PG_TOL, GAP_TOL = 1, 240, 1.e-5, 1.e-6
 SHORT = ("free", "conn", "disconn")
@@ -332,9 +333,9 @@ def main():
     fine = fpd.ProfileEngine(engine.sites, engine.periods, level=2)
     config = {"max_steps": CAP, "step_tol": fpd.STEP_TOL, "pg_tol": PG_TOL,
               "lambda": fpd.LAMBDA, "tv_eps": fpd.TV_EPS, "j_consistency_tol": GAP_TOL,
-              "masks_source": fpd.MODELS.relative_to(ROOT).as_posix()}
+              "masks_source": fpd.MODELS.relative_to(REPO).as_posix()}
     env = dict(python=platform.python_version(), numpy=np.__version__, scipy=scipy.__version__)
-    doc = dict(shard="5pct", command="python -B wave5_work/shards/run_uma_5pct.py",
+    doc = dict(shard="5pct", command="python -B wave5/run_uma_5pct.py",
                environment=env, config=config, groups=[])
     arrays = {}
     with ThreadPoolExecutor(max_workers=3) as pool:

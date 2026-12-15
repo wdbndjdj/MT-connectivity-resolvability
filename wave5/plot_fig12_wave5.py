@@ -1,7 +1,7 @@
 """Render Figure 12 from selected Wave 5 fits and finite-strike tests.
 
-    python -B wave5_work/shards/plot_fig12_wave5.py --check
-    python -B wave5_work/shards/plot_fig12_wave5.py
+    python -B wave5/plot_fig12_wave5.py --check
+    python -B wave5/plot_fig12_wave5.py
 
 The Wave 4 figure module supplies the layout, colours, base curves and risk
 denominators. Only joint, 3-D S1--S4 rows are marked on the fine mesh; the
@@ -26,8 +26,8 @@ elif (HERE.parent / "plot_fig12.py").is_file():
     ROOT = HERE.parent
     PREVIEW = HERE / "fig12_preview.png"
 else:
-    ROOT = HERE.parents[1] / "MT-connectivity-GJI"
-    PREVIEW = ROOT.parent / "wave5_work" / "fig12_preview.png"
+    ROOT = HERE.parent
+    PREVIEW = HERE / "fig12_preview.png"
 DATA = ROOT / "data"
 PDF = ROOT / "figures" / "fig12.pdf"
 

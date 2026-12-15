@@ -19,8 +19,9 @@ from pathlib import Path
 from time import perf_counter
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
-REPO = ROOT / "MT-connectivity-GJI"
+STANDALONE = (HERE.parent / "field_profile_demo.py").is_file()
+REPO = HERE.parent if STANDALONE else (HERE.parents[1] / "MT-connectivity-GJI")
+SHARDS = (HERE / "shards") if STANDALONE else HERE
 sys.path.insert(0, str(REPO))
 
 import field_profile_demo as fpd
@@ -28,7 +29,7 @@ import numpy as np
 import scipy
 
 TAG = "10pct_IRLS"
-OUT = HERE / ("uma_" + TAG + ".json")
+OUT = SHARDS / ("uma_" + TAG + ".json")
 ARCHIVE = OUT.with_suffix(".npz")
 SOURCE = REPO / "data" / "umatilla_profile_models.npz"
 SOURCE_SHA = "802f2aeb64a65c3a7e8d6824f9cbd8f36a08cc2f840839951defdc44d957d7ec"
@@ -373,10 +374,10 @@ def main():
         replay(engine, a, pool, group, arrays, selected)
     group["notes"] = notes(group, arrays, selected, l2delta)
     config = dict(max_steps=MAX_STEPS, step_tol=fpd.STEP_TOL, pg_tol=PG_TOL, tv_eps=fpd.TV_EPS,
-                  j_consistency_tol=J_TOL, masks_source=SOURCE.relative_to(ROOT).as_posix())
+                  j_consistency_tol=J_TOL, masks_source=SOURCE.relative_to(REPO).as_posix())
     config["lambda"] = fpd.LAMBDA
     env = dict(python=platform.python_version(), numpy=np.__version__, scipy=scipy.__version__)
-    data = dict(shard=TAG, command="python -B wave5_work/shards/run_uma_10pct_IRLS.py",
+    data = dict(shard=TAG, command="python -B wave5/run_uma_10pct_IRLS.py",
                 environment=env, config=config, groups=[group])
     payload = json.dumps(data, default=fpd.as_json, indent=2, allow_nan=False) + "\n"
     OUT.write_text(payload, encoding="utf-8", newline="\n")

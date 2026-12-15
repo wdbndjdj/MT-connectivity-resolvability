@@ -1,7 +1,10 @@
 cff-version: 1.2.0
 message: Please cite this research software and the accompanying manuscript when using the benchmark.
 type: software
-title: When can two-dimensional magnetotellurics resolve a conductive bridge? — Data S1
+title: Testing conductive connectivity in two-dimensional magnetotelluric inversion — Data S1
+version: 1.0.1
+doi: 10.5281/zenodo.25200455
+repository-code: https://github.com/wdbndjdj/MT-connectivity-resolvability
 authors:
 - family-names: Wu
   given-names: Hanlin
@@ -9,11 +12,12 @@ authors:
     130026, China
   email: wuhl2325@mails.jlu.edu.cn
 abstract: Synthetic magnetotelluric response libraries, finite-strike receiver tables,
-  observed Umatilla impedances, constrained inversions and statistical decision rules
-  for testing conductive paths.
+  observed Umatilla impedances, constrained inversions, standardized residual diagnostics
+  and statistical decision rules for testing conductive paths.
 keywords:
 - magnetotellurics
-- conductive connectivity
-- inverse theory
-- numerical modelling
+- electrical connectivity
+- two-dimensional inversion
+- survey design
+- resolution analysis
 license: MIT

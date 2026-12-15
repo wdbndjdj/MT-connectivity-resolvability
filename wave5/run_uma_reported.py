@@ -1,6 +1,6 @@
 """Wave 5: reported-error Umatilla multistart fits on the fixed Wave 4 target.
 
-From the project root: python -B wave5_work/shards/run_uma_reported.py
+From the project root: python -B wave5/run_uma_reported.py
 The upstream solver is imported read-only. Neither fit_all nor audit is called:
 both would select a target, whereas this experiment must keep the original one.
 """
@@ -23,15 +23,17 @@ import numpy as np
 import scipy
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
-sys.path.insert(0, str(ROOT / "MT-connectivity-GJI"))
+STANDALONE = (HERE.parent / "field_profile_demo.py").is_file()
+REPO = HERE.parent if STANDALONE else (HERE.parents[1] / "MT-connectivity-GJI")
+SHARDS = (HERE / "shards") if STANDALONE else HERE
+sys.path.insert(0, str(REPO))
 import field_profile_demo as fpd
 
-SOURCE = "MT-connectivity-GJI/data/umatilla_profile_models.npz"
-ARCHIVE = ROOT / SOURCE
+SOURCE = "data/umatilla_profile_models.npz"
+ARCHIVE = REPO / SOURCE
 ARCHIVE_SHA = "802f2aeb64a65c3a7e8d6824f9cbd8f36a08cc2f840839951defdc44d957d7ec"
-JSON = HERE / "uma_reported.json"
-NPZ = HERE / "uma_reported.npz"
+JSON = SHARDS / "uma_reported.json"
+NPZ = SHARDS / "uma_reported.npz"
 ERROR, MAX_STEPS, PG_TOL, J_TOL = 0, 240, 1.e-5, 1.e-6
 MASKS = ("roi", "anchors", "link", "barrier")
 SHORT = ("free", "conn", "disconn")
@@ -320,7 +322,7 @@ def main():
     fine = fpd.ProfileEngine(engine.sites, engine.periods, level=2)
     assert fine.modes == 2*engine.modes and fine.ids.shape == tuple(2*n for n in engine.ids.shape)
     arrays = {}
-    report = dict(shard="reported", command="python -B wave5_work/shards/run_uma_reported.py",
+    report = dict(shard="reported", command="python -B wave5/run_uma_reported.py",
                   environment=dict(python=platform.python_version(), numpy=np.__version__,
                                    scipy=scipy.__version__),
                   config={"max_steps": MAX_STEPS, "step_tol": fpd.STEP_TOL, "pg_tol": PG_TOL,

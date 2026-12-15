@@ -1,4 +1,4 @@
-"""Emit natbib-compatible GJI author-year lists from the three small BibTeX files.
+"""Emit natbib-compatible author-year reference lists from the three small BibTeX files.
 
 The generated .tex lists ship with the sources. Rerun after changing citations
 or bibliography. No TeX style downloads or proprietary fonts are required.
@@ -60,7 +60,7 @@ def entry(key, r):
     short = joined(family) if len(family)<3 else family[0]+r' et~al.'
     year, title = r['year'], r['title']
     lines = [r'\bibitem['+short+'('+year+')]'+'{'+key+'}',
-             (r'\textup{[dataset]} ' if key=='peacock2024' else '')+joined(author)+', '+year+'. '+title+(' ' if title.endswith('?') else ', ')]
+             (r'\textup{[dataset]} ' if key in ('peacock2024', 'wu2026data') else '')+joined(author)+', '+year+'. '+title+(' ' if title.endswith('?') else ', ')]
     if r['kind']=='article':
         journal = SHORT.get(r['journal'], r['journal'])
         journal = re.sub(r"Annales de l'Institut Henri .*", "Ann. Inst. H. Poincaré Probab. Stat.", journal)

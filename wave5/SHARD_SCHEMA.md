@@ -1,19 +1,19 @@
-# Wave 5 Parallel Shard Data Contract
+# Wave 5 Shard Data Contract
 
-All agents work inside `D:\Geo_Papers_Upgrade_2026\Paper3_MT_Connectivity_PEPI_Wave5`.
-Wave 4 files under `MT-connectivity-GJI\data\` (`umatilla_profile_*`, `wave4_3d_*`, `strike_*`) are READ-ONLY. Never overwrite or modify them.
+All commands are run from the repository root directory.
+The Wave 4 baseline files under `data/` (`umatilla_profile_*`, `wave4_3d_*`, `strike_*`) are read-only reference inputs and must not be overwritten.
 
-## 1. Umatilla Multi-Start Shards (Agents 1–4)
-Output files per shard `<tag>` in `{reported, 5pct, 10pct_L2, 10pct_IRLS}`:
-- `wave5_work/shards/run_uma_<tag>.py`
-- `wave5_work/shards/uma_<tag>.json`
-- `wave5_work/shards/uma_<tag>.npz`
+## 1. Umatilla Multi-Start Shards
+Producer scripts and archived shard outputs for `<tag>` in `{reported, 5pct, 10pct_L2, 10pct_IRLS}`:
+- Script: `wave5/run_uma_<tag>.py`
+- Archived shard JSON: `wave5/shards/uma_<tag>.json`
+- Archived shard NPZ: `wave5/shards/uma_<tag>.npz`
 
-### JSON structure (`uma_<tag>.json`)
+### JSON structure (`wave5/shards/uma_<tag>.json`)
 ```json
 {
   "shard": "<tag>",
-  "command": "python -B wave5_work/shards/run_uma_<tag>.py",
+  "command": "python -B wave5/run_uma_<tag>.py",
   "environment": {"python": "...", "numpy": "...", "scipy": "..."},
   "config": {
     "max_steps": 240,
@@ -22,7 +22,7 @@ Output files per shard `<tag>` in `{reported, 5pct, 10pct_L2, 10pct_IRLS}`:
     "lambda": 4.0,
     "tv_eps": 0.05,
     "j_consistency_tol": 1e-6,
-    "masks_source": "MT-connectivity-GJI/data/umatilla_profile_models.npz"
+    "masks_source": "data/umatilla_profile_models.npz"
   },
   "groups": [
     {
@@ -40,7 +40,7 @@ Output files per shard `<tag>` in `{reported, 5pct, 10pct_L2, 10pct_IRLS}`:
         {
           "run_id": "free_halfspace_100",
           "phase": "multistart_free|closure_free|final_constrained|start_constrained_check",
-          "init_label": "halfspace_100|wave4_free|wave4_conn_unconstrained|wave4_disconn_unconstrained|best_free|closure_from_conn|closure_from_disconn|...",
+          "init_label": "halfspace_100|wave4_free|wave4_conn_unconstrained|wave4_disconn_unconstrained|best_free|closure_from_conn|closure_from_disconn",
           "constraint": "free|connected|disconnected",
           "steps": 0,
           "stop_reason": "stationary|stable_objective_and_wrms|iteration_limit",
@@ -85,28 +85,28 @@ Output files per shard `<tag>` in `{reported, 5pct, 10pct_L2, 10pct_IRLS}`:
   ]
 }
 ```
-### NPZ structure (`uma_<tag>.npz`)
+### NPZ structure (`wave5/shards/uma_<tag>.npz`)
 For every run in `runs`, using its `npz_key`:
 - `<npz_key>__log_rho`: shape `(15, 26)` float64
 - `<npz_key>__predicted`: shape `(2, 20, 8, 2)` float64
-- `<npz_key>__trace`: shape `(steps + 1, 9)` float64 (matching `fpd.TRACE` column order, ZERO truncation!)
+- `<npz_key>__trace`: shape `(steps + 1, 9)` float64 (matching `fpd.TRACE` column order, without truncation)
 
-## 2. 3-D Fine-Grid H/zt = 1 Shards (Agents 5–6)
-Output files:
-- Part 1 (periods indices `12, 13, 14`): `wave5_work/shards/fine3d_part1.json` & `.npz`
-- Part 2 (periods indices `15, 16`): `wave5_work/shards/fine3d_part2.json` & `.npz`
+## 2. 3-D Fine-Grid H/zt = 1 Shards
+Producer scripts and archived shard outputs:
+- Part 1 (period indices `12, 13, 14`): `wave5/run_fine3d_part1.py` -> `wave5/shards/fine3d_part1.json` & `.npz`
+- Part 2 (period indices `15, 16`): `wave5/run_fine3d_part2.py` -> `wave5/shards/fine3d_part2.json` & `.npz`
 
-### JSON structure (`fine3d_part{1,2}.json`)
+### JSON structure (`wave5/shards/fine3d_part{1,2}.json`)
 ```json
 {
   "shard": "part1|part2",
-  "command": "python -B wave5_work/shards/run_fine3d_part{1,2}.py",
+  "command": "python -B wave5/run_fine3d_part{1,2}.py",
   "environment": {"python": "...", "numpy": "...", "scipy": "..."},
   "grid": {"name": "fine", "m": 4, "extent_km": 120.0, "air_Sm": 1e-8},
   "aspect": 1.0,
   "length_km": 20.0,
   "period_indices": [12, 13, 14],
-  "periods_s": [...],
+  "periods_s": [],
   "model_ids": [0, 1, 13, 47, 49, 62],
   "solves": [
     {
@@ -127,8 +127,8 @@ Output files:
   }
 }
 ```
-### NPZ structure (`fine3d_part{1,2}.npz`)
-- `period_indices`: 1D int array (e.g. `[12, 13, 14]` or `[15, 16]`)
+### NPZ structure (`wave5/shards/fine3d_part{1,2}.npz`)
+- `period_indices`: 1D int array (`[12, 13, 14]` or `[15, 16]`)
 - `model_ids`: 1D int array `[0, 1, 13, 47, 49, 62]`
 - `centre_TE`: shape `(n_periods, 6, 12, 2)` float64 (bias-corrected, full 12-station mirrored array, ordered by `period_indices` and `model_ids`)
 - `centre_TM`: shape `(n_periods, 6, 12, 2)` float64

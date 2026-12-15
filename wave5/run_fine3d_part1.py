@@ -1,6 +1,6 @@
 """Wave 5: H/z_t=1 fine-grid blind tests, periods 12, 13 and 14.
 
-From the project root: python -B wave5_work/shards/run_fine3d_part1.py
+From the project root: python -B wave5/run_fine3d_part1.py
 Only the parent process writes the two part1 data files.
 """
 import os
@@ -17,7 +17,9 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / "MT-connectivity-GJI"))
+REPO = HERE.parent if (HERE.parent / "wave4_3d_blind.py").is_file() else (HERE.parents[1] / "MT-connectivity-GJI")
+SHARDS = (HERE / "shards") if (HERE.parent / "wave4_3d_blind.py").is_file() else HERE
+sys.path.insert(0, str(REPO))
 
 import numpy as np
 import scipy
@@ -33,8 +35,8 @@ MODES = ("TM", "TE")  # offset_tensor returns these two columns in this order.
 OFFSET_IDS = (0, 13)
 ASPECT = 1.0
 LENGTH = 2 * TOP * ASPECT
-JSON_PATH = HERE / "fine3d_part1.json"
-NPZ_PATH = HERE / "fine3d_part1.npz"
+JSON_PATH = SHARDS / "fine3d_part1.json"
+NPZ_PATH = SHARDS / "fine3d_part1.npz"
 
 
 def check_inputs():
@@ -159,7 +161,7 @@ def main():
         (p, i) for p in PERIOD_INDICES for i in OFFSET_IDS]
     m, extent, air = configs["fine"]
     report = dict(
-        shard="part1", command="python -B wave5_work/shards/run_fine3d_part1.py",
+        shard="part1", command="python -B wave5/run_fine3d_part1.py",
         environment=dict(python=platform.python_version(), numpy=np.__version__,
                          scipy=scipy.__version__),
         grid=dict(name="fine", m=m, extent_km=extent, air_Sm=air),

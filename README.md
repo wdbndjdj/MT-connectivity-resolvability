@@ -1,4 +1,4 @@
-# When can two-dimensional magnetotellurics resolve a conductive bridge?
+# Testing conductive connectivity in two-dimensional magnetotelluric inversion: Resolution limits and a field example
 
 **Data S1 · Hanlin Wu · Jilin University**  
 Correspondence: wuhl2325@mails.jlu.edu.cn
@@ -14,7 +14,7 @@ python -m pip install -r requirements.txt
 python -B reproduce.py verify
 ```
 
-After installation the default check runs offline, without a field solve, inversion or network fit. It tests geometry, decision rules, EDI data, references and figure coverage. It also reads every CSV and NPZ, checks the three saved images, and recomputes the strike statistics from the receiver tables. It also checks pilot provenance, the saved profile fits, the gap-test rankings and the blind-transfer probabilities described below. Keep assertions enabled. Success means all checks finish and the exit status is zero. Where available, run `sha256sum -c MANIFEST.sha256` before rebuilding to check every other file in this distribution.
+After installation the default check runs offline, without a field solve, inversion or network fit. It tests geometry, decision rules, EDI data, references, figure coverage, Wave 4 controls, and Wave 5 stored trajectories, 3-D mesh tables, Figure 12, Highlights, and LaTeX source checks (`wave5/verify_wave5.py --stored-only`). Keep assertions enabled. Success means all checks finish and the exit status is zero. Where available, run `sha256sum -c MANIFEST.sha256` before rebuilding to check every other file in this distribution.
 
 ## Reading the results
 
@@ -23,9 +23,9 @@ After installation the default check runs offline, without a field solve, invers
 - **Finite strike.** Select grid `fine`, mode `Joint` and templates `2D` in `data/strike_summary.csv`. Compare errors conditional on a true bridge with rejection based on profile fit. Aspect is strike half-length divided by the 10 km depth to the conductor top. The infinite-strike control is marked `inf`. See [the strike figure](figures/fig_strike_sweep.pdf).
 - **Unseen models.** Distinguish the [32 exploratory triplets](offgrid_plan.md) from the [64 independent confirmation triplets](confirmation_plan.md). The paired cover comparison is in `data/confirm_summary.csv`, with environment `both`, group `balanced` and metric `error`.
 
-## Reading Figure 11 and Table 3
+## Reading Figure 9 and Table 4
 
-[Figure 11](figures/fig_tipper_constrained.pdf) separates three questions: how much a magnetic channel adds, whether a gap penalty distinguishes two truths, and whether the result requires mirror symmetry.
+[Figure 9](figures/fig_tipper_constrained.pdf) separates three questions: how much a magnetic channel adds, whether a gap penalty distinguishes two truths, and whether the result requires mirror symmetry.
 
 | Test | Where to look | Interpretation |
 | --- | --- | --- |
@@ -49,15 +49,15 @@ The first command checks the stored magnetic fields, distance and risk calculati
 
 The separate generators are `tipper_analysis.py`, `inversion_ensemble.py` and `asymmetric_test.py`. They are not required for plotting or verification. To reproduce the published asymmetric experiment in a separate working copy, its grid option is `--coarse-only`. The inversion generator expects all three ensemble outputs to be absent for a new run. The tipper generator's `--reuse` option requires the exact generating source bytes. Two public pilot modules have English comments and docstrings in place of the original text; the stored generation hashes were retained. The read-only verifier recognizes the two exact translation hashes. Use this verifier for the distributed archive rather than `--reuse`.
 
-## Reading Figure 12, Table 4, and Tables S17–S18 (Wave 5)
+## Reading Figures 12–13, Table 5, and Tables S17–S18 (Wave 5)
 
-[Figure 12](figures/fig12.pdf) compares observed fits with two synthetic tests. Its panels have different denominators. For read-only verification of both the preserved Wave 4 baseline and the Wave 5 multi-start / fine-grid results, run these commands from the package root:
+[Figure 12](figures/fig12.pdf) compares observed fits with two synthetic tests, and [Figure 13](figures/fig_umatilla_residuals.pdf) maps station-by-period standardized residuals for the lowest-misfit selected Umatilla fit (`10% floor, L1/IRLS free, WRMS = 3.3378`). For read-only verification of both the preserved Wave 4 baseline and the Wave 5 multi-start / fine-grid results, run these commands from the package root:
 
 ```sh
-python -B pilot/verify_provenance.py
-python -B verify_wave4.py
+python -B reproduce.py verify
 python -B wave5/verify_wave5.py --data-only --stored-only
 python -B wave5/plot_fig12_wave5.py --check
+python -B plot_umatilla_residuals.py
 ```
 
 Omit `--data-only` to also verify Figure 12, `Highlights.txt`, and the LaTeX sources (`manuscript.tex` and `validation.tex`). Omit `--stored-only` to recompute the forward responses of all 72 terminal Umatilla models on the inversion grid without re-running the inversions.
@@ -85,7 +85,7 @@ The 147 sections in `data/models.csv` form three 49-section resistivity groups. 
 - `data/mlp_*.npz` and `robust_frozen.npz` store weights and calibration. The three `shift_*.csv` matrices have a commented first line.
 - `data/smooth_*.npz` store log-resistivity images, edges, truth means, observations and predictions. Each response has 2 modes × 17 periods × 12 sites × 2 channels. The companion CSVs record iteration histories, derivative checks and sensitivity.
 - The reference strike tables separate primary-field corrections, station responses, solver diagnostics and conditional risks. A blank conditional error means that the probability of issuing a label is too small for a stable ratio.
-- [Source attribution](data/source/README.md) documents the EDI archive. The earlier small benchmarks are in `pilot/`. All fourteen vector figures (12 in the paper and two in Text S1) are in `figures/`.
+- [Source attribution](data/source/README.md) documents the EDI archive. The earlier small benchmarks are in `pilot/`. All fifteen vector figures (13 in the paper and two in Text S1) are in `figures/`.
 
 ## Rebuilding in a working copy
 
@@ -108,7 +108,7 @@ Figures 11 and 12 use only archived results. The separate profile and blind-tran
 
 ## Citation and rights
 
-Use [CITATION.cff](CITATION.cff) to cite the software. Cite the accompanying paper and, for the EDI records, the [USGS data release](https://doi.org/10.5066/P9DQJTL9). The author's code is under the [MIT License](LICENSE). The bundled line-numbering package retains its [own licence](LICENSE-lineno.txt); the EDI records retain their [source terms](data/source/README.md). The software licence does not assign rights in the article or third-party works.
+Use [CITATION.cff](CITATION.cff) to cite the software and data archive (published v1.0.1 Zenodo DOI: `https://doi.org/10.5281/zenodo.25200455`; GitHub: `https://github.com/wdbndjdj/MT-connectivity-resolvability`). Cite the accompanying paper and, for the EDI records, the [USGS data release](https://doi.org/10.5066/P9DQJTL9). The author's code is under the [MIT License](LICENSE). The bundled line-numbering package retains its [own licence](LICENSE-lineno.txt); the EDI records retain their [source terms](data/source/README.md). The software licence does not assign rights in the article or third-party works.
 
 ## Use of generative AI
 

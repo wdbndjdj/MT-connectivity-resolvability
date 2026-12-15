@@ -90,6 +90,7 @@ def main():
         calc('verify_controls')
         calc('pilot/verify_provenance')
         calc('verify_wave4')
+        run(sys.executable, '-B', '-u', 'wave5/verify_wave5.py', '--stored-only')
     if args.replay:
         calc('smooth_inversion_compare','--replay','--workers','1')
 

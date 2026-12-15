@@ -14,7 +14,9 @@ from pathlib import Path
 from time import perf_counter
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / "MT-connectivity-GJI"))
+REPO = HERE.parent if (HERE.parent / "wave4_3d_blind.py").is_file() else (HERE.parents[1] / "MT-connectivity-GJI")
+SHARDS = (HERE / "shards") if (HERE.parent / "wave4_3d_blind.py").is_file() else HERE
+sys.path.insert(0, str(REPO))
 
 import numpy as np
 import scipy
@@ -31,8 +33,8 @@ JOBS = [(p, mode) for p in PERIOD_INDICES for mode in MODES]
 OFFSET_IDS = (0, 13)
 LENGTH = 20.0  # Full strike length (km); H = 10 km, offset y = H/2.
 M, EXTENT, AIR = configs["fine"]
-JSON_PATH = HERE / "fine3d_part2.json"
-NPZ_PATH = HERE / "fine3d_part2.npz"
+JSON_PATH = SHARDS / "fine3d_part2.json"
+NPZ_PATH = SHARDS / "fine3d_part2.npz"
 
 
 def check_grid():
@@ -156,7 +158,7 @@ def main():
         results = dict(zip(JOBS, pool.map(solve_job, JOBS), strict=True))
     arrays, offsets, bias_diff = assemble(results)
     report = dict(
-        shard="part2", command="python -B wave5_work/shards/run_fine3d_part2.py",
+        shard="part2", command="python -B wave5/run_fine3d_part2.py",
         environment=dict(python=platform.python_version(), numpy=np.__version__,
                          scipy=scipy.__version__),
         grid=dict(name="fine", m=M, extent_km=EXTENT, air_Sm=AIR),

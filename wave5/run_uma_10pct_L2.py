@@ -1,6 +1,6 @@
 """Umatilla 10% L2: frozen Wave 4 target, paired starts, bound releases and replay.
 
-Run from the project root: python -B wave5_work/shards/run_uma_10pct_L2.py
+Run from the project root: python -B wave5/run_uma_10pct_L2.py
 Add --verify to replay the saved shard without running any inversions or writing files.
 """
 import os
@@ -22,15 +22,17 @@ import numpy as np
 import scipy
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
-sys.path.insert(0, str(ROOT / "MT-connectivity-GJI"))
+STANDALONE = (HERE.parent / "field_profile_demo.py").is_file()
+REPO = HERE.parent if STANDALONE else (HERE.parents[1] / "MT-connectivity-GJI")
+SHARDS = (HERE / "shards") if STANDALONE else HERE
+sys.path.insert(0, str(REPO))
 import field_profile_demo as fpd
 
 
 TAG = "10pct_L2"
-OUT = HERE / ("uma_" + TAG)
+OUT = SHARDS / ("uma_" + TAG)
 REPORT, ARCHIVE = OUT.with_suffix(".json"), OUT.with_suffix(".npz")
-COMMAND = "python -B wave5_work/shards/run_uma_10pct_L2.py"
+COMMAND = "python -B wave5/run_uma_10pct_L2.py"
 ERR, REG = 2, 0
 MAX_STEPS, MAX_ROUNDS = 240, 4
 PG_TOL, J_TOL = 1.e-5, 1.e-6
@@ -43,7 +45,7 @@ MASKS = ("roi", "anchors", "link", "barrier")
 W4_SHA256 = "802f2aeb64a65c3a7e8d6824f9cbd8f36a08cc2f840839951defdc44d957d7ec"
 CONFIG = dict(max_steps=MAX_STEPS, step_tol=fpd.STEP_TOL, pg_tol=PG_TOL,
               **{"lambda": fpd.LAMBDA}, tv_eps=fpd.TV_EPS, j_consistency_tol=J_TOL,
-              masks_source="MT-connectivity-GJI/data/umatilla_profile_models.npz")
+              masks_source="data/umatilla_profile_models.npz")
 
 
 def check(ok, message):
@@ -73,7 +75,7 @@ def check_trace(t, n, reason, cap):
 
 
 def input_data():
-    check(fpd.MODELS.resolve() == ROOT / CONFIG["masks_source"], "Unexpected source")
+    check(fpd.MODELS.resolve() == REPO / CONFIG["masks_source"], "Unexpected source")
     check(hashlib.sha256(fpd.MODELS.read_bytes()).hexdigest() == W4_SHA256, "Wave 4 NPZ changed")
     check((fpd.ERRORS[ERR], fpd.PENALTIES[REG]) == ("10pct", "L2"), "Error/penalty index")
     check((fpd.STEP_TOL, fpd.LAMBDA, fpd.TV_EPS, fpd.HOST) == (1.e-5, 4., .05, 100.),
@@ -284,7 +286,10 @@ class Experiment:
         json.dumps(result, allow_nan=False)
         if expected is not None:
             check(result == expected, "JSON round trip")
-        check(result["shard"] == TAG and result["config"] == CONFIG, "Shard config")
+        cfg = result["config"]
+        check(result["shard"] == TAG and cfg.keys() == CONFIG.keys() and
+              all((str(cfg[k]).endswith("data/umatilla_profile_models.npz") if k == "masks_source"
+                   else cfg[k] == CONFIG[k]) for k in CONFIG), "Shard config")
         g, = result["groups"]
         if expected is None:
             check(self.baseline() == g["wave4_baseline"], "Baseline changed")

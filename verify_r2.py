@@ -147,14 +147,15 @@ def run():
     tex='\n'.join((ROOT/f).read_text(encoding='utf-8') for f in ['manuscript.tex','validation.tex'])
     cites={s for a in re.findall(r'\\citep(?:\[[^\]]*\])?\{([^}]+)\}',tex) for s in a.split(',')}
     refs={s for f in ['refs.bib','methods.bib','data/field_refs.bib'] for s in re.findall(r'@\w+\{([^,]+),',(ROOT/f).read_text(encoding='utf-8'))}
-    # The 23 R2 titles must remain cited; add the smooth comparison and the phase tensor.
-    added = {'constable1987','degroot1990','caldwell2004'}
+    # The 23 R2 titles must remain cited; add smooth comparison, phase tensor and data archive.
+    added = {'constable1987','degroot1990','caldwell2004','wu2026data'}
     assert len(refs-added)==23 and added<=cites and cites==refs,(len(cites), cites^refs)
     figures=re.findall(r'\\fig\{[.\d]+\}\{([^}]+)\}',tex)
     original = {'geometry','responses','decision','bounds','omission','transfer',
                 'selective','confirmation','strike','profiles'}
-    assert len(figures)==14 and set(figures)==original|{'fig_smooth_inv','fig_strike_sweep','fig_tipper_constrained','fig_field_and_3d_blind'}
+    expected_figs = original|{'fig_smooth_inv','fig_strike_sweep','fig_tipper_constrained','fig12','fig_umatilla_residuals'}
+    assert len(figures)==15 and set(figures)==expected_figs,(len(figures), set(figures)^expected_figs)
     for name in figures:
         assert (ROOT/'figures'/f'{name}.pdf').read_bytes().startswith(b'%PDF-')
-    print('PASS all 14 vector figure files and 26 cited references')
+    print('PASS all 15 vector figure files and 27 cited references')
 if __name__=='__main__':run()

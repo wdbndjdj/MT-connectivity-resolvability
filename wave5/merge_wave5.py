@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Merge the six Wave 5 shards without rerunning the inversions or 3-D solves.
 
-python -B wave5_work/shards/merge_wave5.py --selftest   # synthetic, RAM only
-python -B wave5_work/shards/merge_wave5.py --dry-run    # real inputs, RAM only
-python -B wave5_work/shards/merge_wave5.py              # verify, then publish
+python -B wave5/merge_wave5.py --selftest   # synthetic, RAM only
+python -B wave5/merge_wave5.py --dry-run    # real inputs, RAM only
+python -B wave5/merge_wave5.py              # verify, then publish
 
 All paths are relative to this script. The original Wave 4 data are *inputs*.
 Manuscript integration is separate: run verify_wave5.py after editing the text.
@@ -27,10 +27,13 @@ for _var in ("OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "OMP_NUM_THREADS", "NUMB
     os.environ[_var] = "1"
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
-REPO = ROOT / "MT-connectivity-GJI"
+STANDALONE = (HERE.parent / "field_profile_demo.py").is_file()
+ROOT = HERE.parent if STANDALONE else HERE.parents[1]
+REPO = ROOT if STANDALONE else (ROOT / "MT-connectivity-GJI")
+SHARDS = (HERE / "shards") if STANDALONE else HERE
 DATA = REPO / "data"
 TABLES = HERE / "generated_tables"
+PREVIEW_PATH = (HERE / "fig12_preview.png") if STANDALONE else (HERE.parent / "fig12_preview.png")
 sys.path[:0] = [str(HERE), str(REPO)]
 
 import numpy as np
@@ -49,7 +52,7 @@ SELECT = ("selected_best_free_run_id", "selected_conn_run_id", "selected_disconn
 STOPS = {"stationary": "P", "stable_objective_and_wrms": "S", "iteration_limit": "L"}
 MASKS = ("roi", "anchors", "link", "barrier")
 CONFIG = dict(max_steps=240, step_tol=1.e-5, pg_tol=1.e-5, tv_eps=.05, j_consistency_tol=1.e-6,
-              masks_source="MT-connectivity-GJI/data/umatilla_profile_models.npz", **{"lambda": 4.})
+              masks_source="data/umatilla_profile_models.npz", **{"lambda": 4.})
 CAPACITY = CONFIG["max_steps"] + 1
 J_TOL = CONFIG["j_consistency_tol"]
 RUN_COLS = ("error_model regularizer init_label constraint phase steps stop_reason final_pg "
@@ -356,7 +359,11 @@ def merge_uma(packets, baseline):
     for tag, expected in UMA.items():
         meta, arrays = packets["uma_" + tag]
         for k, value in CONFIG.items():
-            same(meta["config"][k], value, f"{tag}/{k}", atol=0.)
+            if k == "masks_source":
+                require(str(meta["config"][k]).endswith("data/umatilla_profile_models.npz"),
+                        f"{tag}/{k}: unexpected masks_source {meta['config'][k]!r}")
+            else:
+                same(meta["config"][k], value, f"{tag}/{k}", atol=0.)
         by_group = {(g["error_idx"], g["reg_idx"]): g for g in meta["groups"]}
         require(len(meta["groups"]) == len(expected) and set(by_group) == set(expected),
                 f"{tag}: missing, duplicate or misplaced group")
@@ -917,8 +924,8 @@ def provenance(packets, shard_hashes, baseline):
                 source_sha256={p.relative_to(ROOT).as_posix(): digest(p.read_bytes()) for p in sources},
                 environment=dict(python=platform.python_version(), platform=platform.platform(),
                                  numpy=np.__version__, scipy=scipy.__version__, workers=3, math_threads=1),
-                commands=dict(build="python -B wave5_work/shards/merge_wave5.py",
-                              verify="python -B wave5_work/shards/verify_wave5.py"),
+                commands=dict(build="python -B wave5/merge_wave5.py",
+                              verify="python -B wave5/verify_wave5.py"),
                 shards={k: {field: v for field, v in doc.items()
                             if field not in ("groups", "solves", "offset_checks")}
                         for k, (doc, _) in packets.items()})
@@ -926,7 +933,7 @@ def provenance(packets, shard_hashes, baseline):
 
 def build():
     import verify_wave5 as verify
-    packets, inputs = load_shards(HERE)
+    packets, inputs = load_shards(SHARDS)
     baseline = verify.check_baseline()
     prov = provenance(packets, inputs, baseline)
     locked = unpack((DATA / "umatilla_profile_models.npz").read_bytes())
@@ -952,12 +959,12 @@ def build():
     tables["wave5_key_numbers.json"] = encode(key)
     verify.check_figure(MemoryDir(tables), pdf.getvalue(), preview.getvalue())
     require(verify.check_baseline() == baseline, "Wave 4 baseline changed during merge")
-    require(all(digest((HERE / n).read_bytes()) == h for n, h in inputs.items()),
+    require(all(digest((SHARDS / n).read_bytes()) == h for n, h in inputs.items()),
             "a shard changed mid-merge; rerun after producers finish")
     require(all(digest((ROOT / n).read_bytes()) == h for n, h in prov["source_sha256"].items()),
             "a dependency changed during merge; retry")
     files = {**{DATA / k: v for k, v in data.items()}, **{TABLES / k: v for k, v in tables.items()},
-             REPO / "figures" / "fig12.pdf": pdf.getvalue(), HERE.parent / "fig12_preview.png": preview.getvalue()}
+             REPO / "figures" / "fig12.pdf": pdf.getvalue(), PREVIEW_PATH: preview.getvalue()}
     return files, result
 
 
@@ -1260,7 +1267,7 @@ def main():
         print(f"Published and reopened {len(files)} products ({count} changed).")
         print(f"Data: {DATA}\nTables: {TABLES}\nFigure: {REPO / 'figures' / 'fig12.pdf'}")
         print("Manuscript integration: change the figure basename to fig12 and its references to fig:fig12.")
-        print("After integrating the tables and text, run python -B wave5_work/shards/verify_wave5.py")
+        print("After integrating the tables and text, run python -B wave5/verify_wave5.py")
 
 
 if __name__ == "__main__":
